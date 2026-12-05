@@ -46,6 +46,11 @@ Les composants sont ajoutés au besoin avec la version de CLI validée :
 pnpm dlx shadcn@4.24.1 add button
 ```
 
+## Architecture
+
+Consulte [l'aperçu technique](docs/architecture/overview.md) et les
+[conventions des modules métier](src/modules/README.md).
+
 ## Vérifications
 
 ```bash
