@@ -28,6 +28,7 @@ pnpm install --frozen-lockfile
 ## Développement
 
 ```bash
+cp .env.example .env.local
 pnpm dev
 ```
 
@@ -35,6 +36,12 @@ Ouvre [http://localhost:3000](http://localhost:3000). Next.js choisit un autre
 port si le port 3000 est déjà occupé.
 
 La page d'accueil se trouve dans `src/app/page.tsx`.
+
+Pour le client Supabase local, démarre les services avec `pnpm exec supabase
+start`, puis récupère la clé publique affichée par `pnpm exec supabase status`
+et renseigne `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dans `.env.local`. Seule la
+clé publique est destinée au navigateur; ne copie jamais `SECRET_KEY` ou
+`SERVICE_ROLE_KEY` dans une variable `NEXT_PUBLIC_`.
 
 ## Composants d'interface
 
