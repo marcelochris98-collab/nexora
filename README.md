@@ -56,6 +56,7 @@ schéma](docs/database/schema.md).
 ## Documentation et contribution
 
 - [Avancement du Sprint 0](docs/backlog.md)
+- [Suivi opérationnel du Sprint 0](docs/sprint-0.md)
 - [Contribuer au projet](CONTRIBUTING.md)
 - [Conventions API](docs/api/conventions.md)
 - [Cadre de conformité](docs/legal/compliance.md)

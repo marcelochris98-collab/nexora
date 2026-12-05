@@ -41,6 +41,13 @@ secrets/
 /docs/Nexora_Cahier_des_charges_integral_V4.pdf
 /docs/private/
 
+# Stock photos stay local until publication rights are verified
+/public/images/home/home-hero.jpg
+/public/images/jobs/jobs-hero.webp
+/public/images/services/services-hero.webp
+/public/images/career/career-hero.webp
+/public/images/companies/companies-hero.webp
+
 # debug
 npm-debug.log*
 yarn-debug.log*
