@@ -56,7 +56,14 @@ section sont des WebP optimisés; la photo d'accueil est un JPEG valide. Les
 pages Pexels des photos et de la licence renvoient HTTP 403 dans l'environnement
 de travail : les droits commerciaux, droits à l'image et conditions de
 redistribution dans le dépôt public ne sont donc pas confirmés. Aucun fichier
-photo n'est intégré au code ni publié.
+photo n'est intégré au code dans l'arbre courant.
+
+Le commit `5f9542c` a toutefois inclus les cinq photos et leur référence dans
+la page d'accueil, puis a été poussé sur `origin/chris-ui`. Le correctif courant
+les retire de l'arbre versionné, conserve les copies locales ignorées et retire
+la référence à l'accueil. L'ancien commit demeure dans l'historique public; il
+n'y a eu aucune réécriture d'historique. La vérification des droits et la
+décision sur le traitement de cet ancien historique restent ouvertes.
 
 ### NX-006.4 — Design system
 
@@ -86,9 +93,10 @@ NX-009.
 ## Environnement et branches
 
 - NX-005 a été validé puis intégré localement par fast-forward à `develop`.
-- La branche `chris-ui` a été avancée localement depuis `develop`; aucun push
-  n'a été effectué.
-- Le commit NX-006.4 `53a9177` est sur `chris-ui`; il n'a pas été poussé.
+- Les commits NX-006 sont sur `chris-ui`; cette branche a été poussée sur
+  `origin/chris-ui`. `develop` n'inclut pas encore ces commits.
+- Le correctif de retrait des photos est destiné à être poussé normalement;
+  aucune réécriture ni push forcé n'est autorisé.
 - Les fichiers du cahier des charges V4 et les notes privées restent ignorés
   par Git.
 - Aucune migration Supabase, suite de tests automatisés ou pipeline CI n'est

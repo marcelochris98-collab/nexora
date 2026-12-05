@@ -13,7 +13,6 @@ export const brandConfig = {
     logoStacked: "/brand/logo-stacked.png",
     monogram: "/brand/monogram.png",
     appIcon: "/brand/app-icon.png",
-    homeHero: "/images/home/home-hero.jpg",
   },
 } as const;
 

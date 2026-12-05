@@ -4,11 +4,9 @@ import {
   GraduationCap,
   Wrench,
 } from "lucide-react";
-import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { brandConfig } from "@/config/brand";
 
 const pillars = [
   {
@@ -34,16 +32,7 @@ const pillars = [
 export default function HomePage() {
   return (
     <main id="main-content" className="flex-1">
-      <section className="relative isolate overflow-hidden bg-[#102820] py-20 sm:py-28">
-        <Image
-          alt=""
-          className="object-cover"
-          fill
-          preload
-          sizes="100vw"
-          src={brandConfig.assets.homeHero}
-        />
-        <div aria-hidden="true" className="absolute inset-0 bg-[#102820]/65" />
+      <section className="overflow-hidden bg-[#102820] py-20 sm:py-28">
         <Container className="relative">
           <div className="max-w-3xl">
             <p className="mb-5 inline-flex rounded-full border border-white/30 bg-white/10 px-3 py-1 text-sm font-semibold text-white">
