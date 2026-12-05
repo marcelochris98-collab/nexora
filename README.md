@@ -16,8 +16,8 @@ TypeScript, Tailwind CSS et l'App Router.
 
 ## Prérequis
 
-- Node.js 20.9.0 ou supérieur, conformément au minimum requis par Next.js 16.
-- pnpm 12.21.0, version déclarée dans `package.json`.
+- Node.js 26.13.1, épinglé pour le projet dans `.nvmrc`.
+- pnpm 12.21.0, épinglé dans `package.json`.
 
 ## Installation
 
@@ -39,9 +39,17 @@ La page d'accueil se trouve dans `src/app/page.tsx`.
 ## Vérifications
 
 ```bash
-pnpm exec tsc --noEmit
-pnpm exec eslint .
+pnpm typecheck
+pnpm lint
+pnpm format:check
 pnpm build
+```
+
+Pour corriger le formatage et appliquer les corrections ESLint :
+
+```bash
+pnpm format
+pnpm lint:fix
 ```
 
 Pour lancer la version de production localement après le build :
