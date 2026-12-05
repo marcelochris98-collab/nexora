@@ -18,26 +18,27 @@ vérifié; cela ne valide pas les fonctionnalités métier futures.
 
 ## Tickets Sprint 0
 
-| Ticket | Périmètre                               | Statut  |
-| ------ | --------------------------------------- | ------- |
-| NX-002 | TypeScript, ESLint et scripts qualité   | Terminé |
-| NX-003 | Tailwind CSS et shadcn/ui               | Terminé |
-| NX-004 | Architecture modulaire documentée       | Terminé |
-| NX-005 | Documentation V4 et registre            | Terminé |
-| NX-006 | Identité visuelle et composants de base | À faire |
-| NX-007 | Supabase et PostgreSQL                  | À faire |
-| NX-008 | Migrations et modèle de données         | À faire |
-| NX-009 | Tests automatisés                       | À faire |
-| NX-010 | CI/CD et test d'hébergement             | À faire |
-| NX-011 | Audit et validation du Sprint 0         | À faire |
+| Ticket | Périmètre                               | Statut   |
+| ------ | --------------------------------------- | -------- |
+| NX-002 | TypeScript, ESLint et scripts qualité   | Terminé  |
+| NX-003 | Tailwind CSS et shadcn/ui               | Terminé  |
+| NX-004 | Architecture modulaire documentée       | Terminé  |
+| NX-005 | Documentation V4 et registre            | Terminé  |
+| NX-006 | Identité visuelle et composants de base | En cours |
+| NX-007 | Supabase et PostgreSQL                  | À faire  |
+| NX-008 | Migrations et modèle de données         | À faire  |
+| NX-009 | Tests automatisés                       | À faire  |
+| NX-010 | CI/CD et test d'hébergement             | À faire  |
+| NX-011 | Audit et validation du Sprint 0         | À faire  |
 
 Après NX-005, 11 des 17 tâches initiales sont terminées (environ 65 %). Le
 pourcentage ne tient pas compte de l'effort relatif entre tâches.
 
 ## Points ouverts à suivre
 
-- NX-006 : récupérer le logo source validé et les photographies d'origine;
-  vérifier les licences avant intégration.
+- NX-006 : quatre fichiers PNG de marque sont présents localement; confirmer le
+  concept n°3 avant intégration. Les photographies restent à sourcer ou vérifier
+  avec leurs droits et licences avant publication.
 - NX-008/NX-009 : traduire le modèle V4 en migrations puis tester contraintes,
   transactions et RLS. Aucune migration complète n'est encore exécutée.
 - NX-010 : vérifier la compatibilité réelle de Next.js avec l'adaptateur
