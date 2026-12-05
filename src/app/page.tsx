@@ -1,69 +1,103 @@
-import Image from "next/image";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  GraduationCap,
+  Wrench,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Container } from "@/components/layout/container";
+import { SectionHeading } from "@/components/shared/section-heading";
 
-export default function Home() {
+const pillars = [
+  {
+    id: "jobs",
+    title: "Jobs",
+    description: "L’emploi et les opportunités professionnelles.",
+    icon: BriefcaseBusiness,
+  },
+  {
+    id: "services",
+    title: "Services",
+    description: "Les compétences et les prestations de services.",
+    icon: Wrench,
+  },
+  {
+    id: "career",
+    title: "Career",
+    description: "L’apprentissage et l’évolution professionnelle.",
+    icon: GraduationCap,
+  },
+] as const;
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main id="main-content" className="flex-1">
+      <section className="relative overflow-hidden border-b border-border bg-background py-20 sm:py-28">
+        <div
+          aria-hidden="true"
+          className="absolute -right-32 -top-32 size-96 rounded-full bg-primary/10 blur-3xl"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+        <Container className="relative">
+          <div className="max-w-3xl">
+            <p className="mb-5 inline-flex rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-semibold text-primary">
+              Jobs <span className="mx-2 text-muted-foreground">·</span>{" "}
+              Services
+              <span className="mx-2 text-muted-foreground">·</span> Career
+            </p>
+            <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              Ton talent mérite une opportunité.
+            </h1>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
+              Nexora réunit l’emploi, les services professionnels et l’évolution
+              de carrière dans une même vision.
+            </p>
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              href="#jobs"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              Découvrir les univers
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </a>
+          </div>
+        </Container>
+      </section>
+
+      <section aria-labelledby="pillars-heading" className="py-16 sm:py-20">
+        <Container>
+          <SectionHeading
+            description="Trois piliers complémentaires pour accompagner les talents et les organisations."
+            eyebrow="La vision Nexora"
+            title="Des voies pour avancer"
+            headingId="pillars-heading"
+          />
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {pillars.map(({ description, icon: Icon, id, title }) => (
+              <Card
+                className="h-full transition-shadow hover:shadow-md"
+                id={id}
+                key={id}
+              >
+                <CardHeader>
+                  <div
+                    aria-hidden="true"
+                    className="mb-3 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                  >
+                    <Icon className="size-5" />
+                  </div>
+                  <CardTitle className="font-heading text-xl font-semibold">
+                    {title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    {description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </Container>
+      </section>
+    </main>
   );
 }

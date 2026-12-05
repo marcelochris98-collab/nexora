@@ -21,13 +21,13 @@ exécutées ne sont pas déclarées comme réussies.
 
 ## NX-006 — Identité visuelle
 
-| Sous-étape                             | État    | Notes                                                      |
-| -------------------------------------- | ------- | ---------------------------------------------------------- |
-| NX-006.1 — Préparation des ressources  | Terminé | Dossiers brand, images et design préparés.                 |
-| NX-006.2 — Logo officiel               | Terminé | Concept n°3 confirmé; PNG intégrés sans modification.      |
-| NX-006.3 — Photographies               | À faire | Sources, licence et droits à vérifier avant publication.   |
-| NX-006.4 — Design system               | À faire | Palette et tokens prescrits; ne pas créer de pages métier. |
-| NX-006.5 — Documentation et validation | À faire | À compléter après les étapes précédentes.                  |
+| Sous-étape                             | État    | Notes                                                        |
+| -------------------------------------- | ------- | ------------------------------------------------------------ |
+| NX-006.1 — Préparation des ressources  | Terminé | Dossiers brand, images et design préparés.                   |
+| NX-006.2 — Logo officiel               | Terminé | Concept n°3 confirmé; PNG intégrés sans modification.        |
+| NX-006.3 — Photographies               | Bloqué  | Droits à vérifier avant publication; images gardées locales. |
+| NX-006.4 — Design system               | Terminé | Tokens, polices et composants partagés intégrés.             |
+| NX-006.5 — Documentation et validation | À faire | À compléter après les étapes précédentes.                    |
 
 Le porteur a confirmé le concept n°3 avant l'intégration. Les fichiers PNG
 fournis ont été validés comme images et conservés sans transformation :
@@ -39,13 +39,39 @@ fournis ont été validés comme images et conservés sans transformation :
 | `monogram.png`        | 325 × 273  |
 | `app-icon.png`        | 235 × 235  |
 
-L'icône navigateur et l'icône Apple touch utilisent `app-icon.png`. Aucun SVG
-source n'a été fourni; les composants Header/Footer utiliseront les fichiers PNG
-à NX-006.4. L'icône PWA reste à configurer avec le manifeste éventuel.
+L'icône navigateur et l'icône Apple touch utilisent `app-icon.png`. Les
+composants Header/Footer affichent `logo-horizontal.png`. Aucun SVG source n'a
+été fourni; l'icône PWA reste à configurer avec le manifeste éventuel.
 
 Vérifications NX-006.2 réussies : `pnpm lint`, `pnpm typecheck`,
 `pnpm format:check` et `pnpm build`. Le HTML de production référence l'icône
 navigateur et l'icône Apple touch depuis `/brand/app-icon.png`.
+
+### NX-006.3 — Photographies (bloqué)
+
+Les choix visuels sont le Pexels #3862090 pour l'accueil, #5439455 pour Jobs,
+#7675023 pour Services, #6279774 pour Career et #30688593 pour Companies.
+Les cinq fichiers restent locaux et non suivis par Git. Les quatre images de
+section sont des WebP optimisés; la photo d'accueil est un JPEG valide. Les
+pages Pexels des photos et de la licence renvoient HTTP 403 dans l'environnement
+de travail : les droits commerciaux, droits à l'image et conditions de
+redistribution dans le dépôt public ne sont donc pas confirmés. Aucun fichier
+photo n'est intégré au code ni publié.
+
+### NX-006.4 — Design system
+
+La palette Nexora est exposée par les tokens sémantiques Tailwind/shadcn; Inter
+et Plus Jakarta Sans sont auto-hébergées via `next/font`. `src/config/brand.ts`
+centralise le slogan, la palette, les chemins PNG de marque et la navigation.
+Le Header, le Footer, le menu mobile, Container, SectionHeading, PageHeader,
+LoadingState, EmptyState et ErrorState sont disponibles. La page racine est un
+aperçu léger des trois piliers, sans fonctionnalité métier.
+
+Vérifications NX-006.4 réussies : `pnpm lint`, `pnpm typecheck`,
+`pnpm format:check` et `pnpm build`. Le rendu de production a été vérifié en
+390 px et 1280 px : navigation adaptée, menu mobile utilisable au clavier et
+aucun débordement horizontal. Les principaux couples de texte/couleur mesurés
+dépassent le contraste WCAG AA de 4,5:1.
 
 ## Environnement et branches
 
