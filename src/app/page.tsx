@@ -4,9 +4,11 @@ import {
   GraduationCap,
   Wrench,
 } from "lucide-react";
+import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { brandConfig } from "@/config/brand";
 
 const pillars = [
   {
@@ -32,27 +34,31 @@ const pillars = [
 export default function HomePage() {
   return (
     <main id="main-content" className="flex-1">
-      <section className="relative overflow-hidden border-b border-border bg-background py-20 sm:py-28">
-        <div
-          aria-hidden="true"
-          className="absolute -right-32 -top-32 size-96 rounded-full bg-primary/10 blur-3xl"
+      <section className="relative isolate overflow-hidden bg-[#102820] py-20 sm:py-28">
+        <Image
+          alt=""
+          className="object-cover"
+          fill
+          preload
+          sizes="100vw"
+          src={brandConfig.assets.homeHero}
         />
+        <div aria-hidden="true" className="absolute inset-0 bg-[#102820]/65" />
         <Container className="relative">
           <div className="max-w-3xl">
-            <p className="mb-5 inline-flex rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-semibold text-primary">
-              Jobs <span className="mx-2 text-muted-foreground">·</span>{" "}
-              Services
-              <span className="mx-2 text-muted-foreground">·</span> Career
+            <p className="mb-5 inline-flex rounded-full border border-white/30 bg-white/10 px-3 py-1 text-sm font-semibold text-white">
+              Jobs <span className="mx-2 text-white/60">·</span> Services
+              <span className="mx-2 text-white/60">·</span> Career
             </p>
-            <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            <h1 className="font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
               Ton talent mérite une opportunité.
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-white/85">
               Nexora réunit l’emploi, les services professionnels et l’évolution
               de carrière dans une même vision.
             </p>
             <a
-              className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-secondary px-5 py-3 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/90"
               href="#jobs"
             >
               Découvrir les univers
