@@ -36,6 +36,16 @@ port si le port 3000 est déjà occupé.
 
 La page d'accueil se trouve dans `src/app/page.tsx`.
 
+## Composants d'interface
+
+shadcn/ui est configuré pour Tailwind CSS 4. La configuration se trouve dans
+`components.json` et les composants réutilisables dans `src/components/ui/`.
+Les composants sont ajoutés au besoin avec la version de CLI validée :
+
+```bash
+pnpm dlx shadcn@4.24.1 add button
+```
+
 ## Vérifications
 
 ```bash
