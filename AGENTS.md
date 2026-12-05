@@ -47,6 +47,17 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   secrets, real personal data, the full V4 PDF, or files under `docs/private/`.
 - Add only dependencies and abstractions required by the active ticket.
 
+## Approved brand and media
+
+- Use the approved Nexora name, slogan, palette, typography and official PNG
+  assets documented in `docs/design/brand-guidelines.md`.
+- Read brand asset paths and identity values from `src/config/brand.ts`; do not
+  redraw, recolor, distort or recompose the official logo.
+- Do not commit or reference stock photographs until commercial use, image
+  rights and redistribution in the public repository are verified and recorded
+  in `docs/design/image-licenses.md`. Keep uncertain files local and untracked.
+- Never present stock-photo subjects as Nexora users, employees or partners.
+
 ## Workflow
 
 - Work only on the active ticket and its acceptance criteria. Report blockers

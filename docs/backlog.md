@@ -36,9 +36,10 @@ pourcentage ne tient pas compte de l'effort relatif entre tâches.
 
 ## Points ouverts à suivre
 
-- NX-006 : quatre fichiers PNG de marque sont présents localement; confirmer le
-  concept n°3 avant intégration. Les photographies restent à sourcer ou vérifier
-  avec leurs droits et licences avant publication.
+- NX-006 : le concept n°3 est confirmé, les PNG officiels sont intégrés et le
+  design system est disponible. NX-006.3 reste bloqué : les photos sélectionnées
+  sont locales et non suivies par Git; leurs droits et conditions de
+  redistribution dans le dépôt public restent à vérifier.
 - NX-008/NX-009 : traduire le modèle V4 en migrations puis tester contraintes,
   transactions et RLS. Aucune migration complète n'est encore exécutée.
 - NX-010 : vérifier la compatibilité réelle de Next.js avec l'adaptateur

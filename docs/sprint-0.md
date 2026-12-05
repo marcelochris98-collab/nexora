@@ -27,7 +27,7 @@ exécutées ne sont pas déclarées comme réussies.
 | NX-006.2 — Logo officiel               | Terminé | Concept n°3 confirmé; PNG intégrés sans modification.        |
 | NX-006.3 — Photographies               | Bloqué  | Droits à vérifier avant publication; images gardées locales. |
 | NX-006.4 — Design system               | Terminé | Tokens, polices et composants partagés intégrés.             |
-| NX-006.5 — Documentation et validation | À faire | À compléter après les étapes précédentes.                    |
+| NX-006.5 — Documentation et validation | Terminé | Guides créés; contrôle complet bloqué par les droits photo.  |
 
 Le porteur a confirmé le concept n°3 avant l'intégration. Les fichiers PNG
 fournis ont été validés comme images et conservés sans transformation :
@@ -73,11 +73,22 @@ Vérifications NX-006.4 réussies : `pnpm lint`, `pnpm typecheck`,
 aucun débordement horizontal. Les principaux couples de texte/couleur mesurés
 dépassent le contraste WCAG AA de 4,5:1.
 
+### NX-006.5 — Documentation et validation
+
+Les guides de marque et de statut des licences sont disponibles dans
+`docs/design/`. Le statut des licences distingue les faits vérifiés des
+informations indisponibles : les photos ne sont pas publiées, et les droits
+commerciaux, droits à l'image et redistribution restent à confirmer. Les
+consignes de marque et de publication des médias sont ajoutées à `AGENTS.md`.
+Les scripts de test automatisé ne sont pas encore configurés; ils relèvent de
+NX-009.
+
 ## Environnement et branches
 
 - NX-005 a été validé puis intégré localement par fast-forward à `develop`.
 - La branche `chris-ui` a été avancée localement depuis `develop`; aucun push
   n'a été effectué.
+- Le commit NX-006.4 `53a9177` est sur `chris-ui`; il n'a pas été poussé.
 - Les fichiers du cahier des charges V4 et les notes privées restent ignorés
   par Git.
 - Aucune migration Supabase, suite de tests automatisés ou pipeline CI n'est
