@@ -49,7 +49,20 @@ pnpm dlx shadcn@4.24.1 add button
 ## Architecture
 
 Consulte [l'aperçu technique](docs/architecture/overview.md) et les
-[conventions des modules métier](src/modules/README.md).
+[conventions des modules métier](src/modules/README.md), ainsi que les
+[décisions d'architecture](docs/architecture/decisions.md) et l'[état du
+schéma](docs/database/schema.md).
+
+## Documentation et contribution
+
+- [Avancement du Sprint 0](docs/backlog.md)
+- [Contribuer au projet](CONTRIBUTING.md)
+- [Conventions API](docs/api/conventions.md)
+- [Cadre de conformité](docs/legal/compliance.md)
+
+Le cahier des charges V4 complet et les notes métier détaillées restent des
+documents locaux non versionnés. Ne pas ajouter le PDF ni le contenu de
+`docs/private/` au dépôt public.
 
 ## Vérifications
 

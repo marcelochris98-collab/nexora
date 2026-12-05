@@ -39,6 +39,7 @@ secrets/
 *credentials*.json
 *service-account*.json
 /docs/Nexora_Cahier_des_charges_integral_V4.pdf
+/docs/private/
 
 # debug
 npm-debug.log*
