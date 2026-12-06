@@ -10,8 +10,8 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | --------------- | -------- | ---------------------------------------------------------------------------------------------------- |
 | NX-002 à NX-005 | Terminés | TypeScript, interface, architecture et documentation de base présents dans `develop`.                |
 | NX-006          | En cours | Les travaux UI sont sur `chris-ui`, non intégrés à `develop`; les droits photo restent non vérifiés. |
-| NX-007          | En cours | NX-007.1 et NX-007.2 sont terminés; NX-007.3 reste à faire.                                          |
-| NX-008          | À faire  | Aucune migration métier n'est présente.                                                              |
+| NX-007          | Terminé  | CLI, services locaux, clients et documentation sont configurés et vérifiés.                          |
+| NX-008          | En cours | Aucune migration métier n'est présente.                                                              |
 | NX-009          | À faire  | Aucun runner de test n'est configuré.                                                                |
 | NX-010          | À faire  | Aucun workflow CI n'est présent.                                                                     |
 | NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
@@ -50,6 +50,18 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
   `.env.local`.
 - Vérifications : lint, typecheck, format et build réussis.
 
+## NX-007.3 — Validation de l'environnement
+
+- La configuration active les confirmations d'adresse email et route les
+  messages du service local vers Mailpit; aucun SMTP de production ni envoi réel
+  n'est configuré.
+- PostgreSQL répond à une requête en lecture seule. Auth, Storage, PostgREST et
+  Mailpit ont répondu avec HTTP 200 après redémarrage de la configuration.
+- Le redémarrage a repris la base depuis sa sauvegarde locale; aucun reset n'a
+  été exécuté.
+- Le guide [Supabase local](database/local-development.md) documente les
+  commandes, URLs, variables publiques et précautions sur les clés locales.
+
 ## Blocages et branches
 
 - `develop` ne contient pas les commits de `chris-ui`; aucune fusion n'a été
@@ -57,7 +69,7 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Les photos Pexels restent locales et ignorées tant que les droits ne sont pas
   confirmés. Un ancien commit les conserve dans l'historique public de
   `chris-ui`; il n'a pas été réécrit.
-- NX-007.3, NX-008, NX-009, NX-010 et NX-011 sont nécessaires avant que S1-01
-  puisse s'appuyer sur un schéma et des politiques RLS validés.
+- NX-008, NX-009, NX-010 et NX-011 restent nécessaires avant que S1-01 puisse
+  s'appuyer sur un schéma et des politiques RLS validés.
 
 La branche `chris-database` a été créée depuis `develop` local (`e1ec2e8`).

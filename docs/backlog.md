@@ -27,8 +27,8 @@ vérifié; cela ne valide pas les fonctionnalités métier futures.
 | NX-004 | Architecture modulaire documentée       | Terminé  |
 | NX-005 | Documentation V4 et registre            | Terminé  |
 | NX-006 | Identité visuelle et composants de base | En cours |
-| NX-007 | Supabase et PostgreSQL                  | En cours |
-| NX-008 | Migrations et modèle de données         | À faire  |
+| NX-007 | Supabase et PostgreSQL                  | Terminé  |
+| NX-008 | Migrations et modèle de données         | En cours |
 | NX-009 | Tests automatisés                       | À faire  |
 | NX-010 | CI/CD et test d'hébergement             | À faire  |
 | NX-011 | Audit et validation du Sprint 0         | À faire  |
@@ -41,10 +41,10 @@ pourcentage ne tient pas compte de l'effort relatif entre tâches.
 - NX-006 : les travaux sont sur `chris-ui` et ne sont pas intégrés à `develop`.
   Les droits photo ne sont pas vérifiés; la pointe de la branche n'inclut plus
   les images, mais l'ancien commit reste dans son historique public.
-- NX-007 : NX-007.1 configure la CLI 3.5.0 et Supabase local sur
-  `chris-database`; NX-007.2 fournit les clients navigateur/serveur et la
-  validation Zod. La validation complète de l'environnement reste à faire
-  (NX-007.3).
+- NX-007 : CLI, stack local, clients et variables d'environnement sont
+  configurés sur `chris-database`; voir
+  [le guide local](database/local-development.md). Aucun environnement distant
+  ou déploiement n'a été configuré.
 - NX-008/NX-009 : traduire le modèle V4 en migrations puis tester contraintes,
   transactions et RLS. Aucune migration complète n'est encore exécutée.
 - NX-010 : vérifier la compatibilité réelle de Next.js avec l'adaptateur
