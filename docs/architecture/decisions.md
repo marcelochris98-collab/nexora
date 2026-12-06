@@ -31,10 +31,14 @@ et tests restent à réaliser dans NX-007 à NX-009. Aucun ORM n'est prévu.
 
 ## D-004 — Hébergement Cloudflare conditionnel
 
-**Statut : à valider.** Cloudflare Workers est une cible envisagée, pas une
-compatibilité acquise. NX-010 doit tester une solution d'adaptation Next.js
-supportée et documenter les limites observées. Ne pas activer de déploiement
-public avant validation explicite.
+**Statut : en attente de validation runtime.** OpenNext `1.20.20` construit
+avec Next.js `16.5.0`, mais son preview local renvoie HTTP 500 avec
+`cacheComponents` activé; l'adaptateur signale que Cache Components n'est pas
+entièrement pris en charge. Wrangler `4.148.0` limite aussi le preview local à
+une date de compatibilité au `2026-10-13`. Cloudflare recommande vinext pour
+les nouvelles applications, mais il est en bêta et n'est pas retenu sans
+validation séparée. Cloudflare Workers reste une cible conditionnelle; aucun
+déploiement public n'est autorisé avant validation explicite.
 
 ## D-005 — Référence documentaire V4
 

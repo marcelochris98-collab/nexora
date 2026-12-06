@@ -13,7 +13,7 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | NX-007          | Terminé  | CLI, services locaux, clients et documentation sont configurés et vérifiés.                          |
 | NX-008          | Terminé  | Schéma, contraintes, RLS, Storage, seed fictif, validation locale et types générés vérifiés.         |
 | NX-009          | Terminé  | Tests unitaires et SQL automatisés; `pnpm test` passe avec le stack Supabase local.                  |
-| NX-010          | À faire  | Aucun workflow CI n'est présent.                                                                     |
+| NX-010          | Bloqué   | CI et build OpenNext ajoutés; le Worker local renvoie 500 avec Cache Components.                     |
 | NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
 
 ## NX-007.1 — Supabase local
@@ -171,6 +171,28 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
   `Database` généré. Validation locale : tests SQL réussis, `supabase db lint`
   sans erreur et types alignés avec le schéma.
 
+## NX-010 — CI et test d'hébergement
+
+- `.github/workflows/ci.yml` exécute les contrôles qualité, tests unitaires,
+  validation Supabase locale et build d'hébergement sur push et pull request.
+  Les permissions GitHub sont limitées à la lecture; aucun secret ni
+  déploiement n'est configuré.
+- `@opennextjs/cloudflare` `1.20.20` accepte Next.js `16.5.0`; le build
+  OpenNext génère bien le Worker. `pnpm hosting:build` réussit localement.
+- L'exécution réelle via `opennextjs-cloudflare preview` échoue : la page
+  d'accueil renvoie HTTP 500 quand `cacheComponents` est activé. OpenNext
+  signale que Cache Components n'est pas entièrement pris en charge sur
+  Cloudflare; le suivi associé est [PR #1318](https://github.com/opennextjs/opennextjs-cloudflare/pull/1318).
+- Wrangler `4.148.0` embarque workerd `1.20261006.1`, qui refuse une date de
+  compatibilité après `2026-10-13`; cette date est conservée pour le preview
+  local. Aucun déploiement Cloudflare n'a été tenté.
+- Cloudflare recommande désormais vinext pour les nouvelles applications,
+  mais celui-ci est en bêta. Il n'est pas adopté sans validation séparée de
+  sa compatibilité.
+- NX-010 reste bloqué jusqu'à ce qu'un preview Worker réponde avec succès
+  avec la configuration Next.js existante. Le CI vérifie le build OpenNext,
+  pas l'exécution Worker.
+
 ## Blocages et branches
 
 - `develop` ne contient pas les commits de `chris-ui`; aucune fusion n'a été
@@ -178,7 +200,8 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Les photos Pexels restent locales et ignorées tant que les droits ne sont pas
   confirmés. Un ancien commit les conserve dans l'historique public de
   `chris-ui`; il n'a pas été réécrit.
-- NX-010 et NX-011 restent nécessaires avant de clôturer le Sprint 0 et
-  d'engager le Sprint 1.
+- NX-010 demeure bloqué par l'exécution Cloudflare; NX-011 et l'intégration
+  NX-006 restent nécessaires avant de clôturer le Sprint 0 et d'engager le
+  Sprint 1.
 
 La branche `chris-database` a été créée depuis `develop` local (`e1ec2e8`).

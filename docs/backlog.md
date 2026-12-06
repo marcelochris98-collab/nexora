@@ -30,7 +30,7 @@ vérifié; cela ne valide pas les fonctionnalités métier futures.
 | NX-007 | Supabase et PostgreSQL                  | Terminé  |
 | NX-008 | Migrations et modèle de données         | Terminé  |
 | NX-009 | Tests automatisés                       | Terminé  |
-| NX-010 | CI/CD et test d'hébergement             | À faire  |
+| NX-010 | CI/CD et test d'hébergement             | Bloqué   |
 | NX-011 | Audit et validation du Sprint 0         | À faire  |
 
 Après NX-005, 11 des 17 tâches initiales sont terminées (environ 65 %). Le
@@ -50,7 +50,8 @@ pourcentage ne tient pas compte de l'effort relatif entre tâches.
 - NX-009 : tests unitaires de validation de l'environnement et tests SQL
   transactionnels pour contraintes, triggers, RLS et Storage; `pnpm test`
   nécessite le stack Supabase local pour la partie base de données.
-- NX-010 : vérifier la compatibilité réelle de Next.js avec l'adaptateur
-  Cloudflare retenu; aucun déploiement public n'est autorisé à ce stade.
+- NX-010 : le CI et le build OpenNext passent localement, mais le preview
+  Cloudflare renvoie HTTP 500 avec Cache Components. La compatibilité runtime
+  reste à valider; aucun déploiement public n'est autorisé.
 - NX-011 : ne clôturer que lorsque les contrôles prévus existent, passent et
   que les blocages sont explicitement résolus.
