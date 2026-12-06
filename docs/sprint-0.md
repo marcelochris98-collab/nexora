@@ -11,7 +11,7 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | NX-002 à NX-005 | Terminés | TypeScript, interface, architecture et documentation de base présents dans `develop`.                |
 | NX-006          | En cours | Les travaux UI sont sur `chris-ui`, non intégrés à `develop`; les droits photo restent non vérifiés. |
 | NX-007          | Terminé  | CLI, services locaux, clients et documentation sont configurés et vérifiés.                          |
-| NX-008          | En cours | Identité, Jobs, Services/Business écrits; Career/Admin et contraintes restent à faire.               |
+| NX-008          | En cours | Les 36 tables sont créées; contraintes, index, RLS, Storage et types restent à faire.                |
 | NX-009          | À faire  | Aucun runner de test n'est configuré.                                                                |
 | NX-010          | À faire  | Aucun workflow CI n'est présent.                                                                     |
 | NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
@@ -88,6 +88,16 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
   historiques, preuves de réalisation, accords et commissions/paiements.
 - Les onze tables ajoutées correspondent au dictionnaire V4; la création a été
   vérifiée après les migrations Identity et Jobs sur PostgreSQL jetable.
+
+## NX-008.4 — Career et Administration
+
+- La migration `career_and_administration_schema` ajoute les six tables Career
+  et les quatre tables Administration décrites dans le dictionnaire V4.
+- Les quatre migrations de domaines s'appliquent dans l'ordre et créent les
+  36 tables sur PostgreSQL jetable. Le passeport professionnel reste une
+  projection; aucune table de passeport dupliquée n'est ajoutée.
+- Les références métier restent non publiées par défaut; les politiques et
+  contraintes de sécurité sont traitées dans les étapes dédiées suivantes.
 
 ## Blocages et branches
 
