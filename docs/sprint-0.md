@@ -11,7 +11,7 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | NX-002 à NX-005 | Terminés | TypeScript, interface, architecture et documentation de base présents dans `develop`.                |
 | NX-006          | En cours | Les travaux UI sont sur `chris-ui`, non intégrés à `develop`; les droits photo restent non vérifiés. |
 | NX-007          | Terminé  | CLI, services locaux, clients et documentation sont configurés et vérifiés.                          |
-| NX-008          | En cours | Les 36 tables sont créées; contraintes, index, RLS, Storage et types restent à faire.                |
+| NX-008          | En cours | Les 36 tables, contraintes, index et triggers sont définis; RLS, Storage et types restent à faire.   |
 | NX-009          | À faire  | Aucun runner de test n'est configuré.                                                                |
 | NX-010          | À faire  | Aucun workflow CI n'est présent.                                                                     |
 | NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
@@ -98,6 +98,19 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
   projection; aucune table de passeport dupliquée n'est ajoutée.
 - Les références métier restent non publiées par défaut; les politiques et
   contraintes de sécurité sont traitées dans les étapes dédiées suivantes.
+
+## NX-008.5 — Contraintes et index
+
+- La migration `constraints_and_indexes` ajoute les codes de rôles autorisés,
+  les statuts vérifiés, les montants/dates valides, les contraintes d'unicité
+  et de cohérence entre propositions, demandes et attributions.
+- Les index couvrent les filtres Jobs/Services et quelques recherches; les
+  triggers maintiennent `updated_at` et vérifient les invariants de référence
+  et d'accord commercial.
+- Les migrations de schéma et de contraintes ont été appliquées ensemble sur
+  PostgreSQL jetable. Des tests avec données fictives ont vérifié le rejet de
+  valeurs invalides, les doublons et les règles de références.
+- La migration a été relue; RLS et Storage demeurent NX-008.6.
 
 ## Blocages et branches
 

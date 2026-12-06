@@ -45,8 +45,10 @@ pourcentage ne tient pas compte de l'effort relatif entre tâches.
   configurés sur `chris-database`; voir
   [le guide local](database/local-development.md). Aucun environnement distant
   ou déploiement n'a été configuré.
-- NX-008/NX-009 : traduire le modèle V4 en migrations puis tester contraintes,
-  transactions et RLS. Aucune migration complète n'est encore exécutée.
+- NX-008 : les 36 tables, contraintes, index et triggers sont définis et validés
+  sur PostgreSQL jetable; RLS, Storage et types restent à terminer.
+- NX-009 : mettre en place les tests reproductibles des contraintes, transactions
+  et permissions après la finalisation des migrations.
 - NX-010 : vérifier la compatibilité réelle de Next.js avec l'adaptateur
   Cloudflare retenu; aucun déploiement public n'est autorisé à ce stade.
 - NX-011 : ne clôturer que lorsque les contrôles prévus existent, passent et
