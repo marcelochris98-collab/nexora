@@ -1,0 +1,1900 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      audit_logs: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          correlation_id: string | null;
+          created_at: string;
+          entity_id: string | null;
+          entity_type: string;
+          id: string;
+          new_state: Json | null;
+          previous_state: Json | null;
+          reason: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          correlation_id?: string | null;
+          created_at?: string;
+          entity_id?: string | null;
+          entity_type: string;
+          id?: string;
+          new_state?: Json | null;
+          previous_state?: Json | null;
+          reason?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          correlation_id?: string | null;
+          created_at?: string;
+          entity_id?: string | null;
+          entity_type?: string;
+          id?: string;
+          new_state?: Json | null;
+          previous_state?: Json | null;
+          reason?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      career_goals: {
+        Row: {
+          description: string | null;
+          id: string;
+          profile_id: string;
+          status: string;
+          target_date: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          description?: string | null;
+          id?: string;
+          profile_id: string;
+          status: string;
+          target_date?: string | null;
+          title: string;
+        };
+        Update: {
+          description?: string | null;
+          id?: string;
+          profile_id?: string;
+          status?: string;
+          target_date?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "career_goals_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "professional_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      categories: {
+        Row: {
+          id: string;
+          is_active: boolean;
+          name: string;
+          parent_id: string | null;
+          slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          parent_id?: string | null;
+          slug: string;
+        };
+        Update: {
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          parent_id?: string | null;
+          slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "categories_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      commercial_agreements: {
+        Row: {
+          agreed_at: string;
+          agreed_by: string;
+          commission_rate: number;
+          evidence_path: string | null;
+          id: string;
+          payer_id: string;
+          proposal_id: string;
+          terms_version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agreed_at?: string;
+          agreed_by: string;
+          commission_rate: number;
+          evidence_path?: string | null;
+          id?: string;
+          payer_id: string;
+          proposal_id: string;
+          terms_version: string;
+        };
+        Update: {
+          agreed_at?: string;
+          agreed_by?: string;
+          commission_rate?: number;
+          evidence_path?: string | null;
+          id?: string;
+          payer_id?: string;
+          proposal_id?: string;
+          terms_version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "commercial_agreements_agreed_by_fkey";
+            columns: ["agreed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commercial_agreements_payer_id_fkey";
+            columns: ["payer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commercial_agreements_proposal_id_fkey";
+            columns: ["proposal_id"];
+            isOneToOne: true;
+            referencedRelation: "service_proposals";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      commercial_prospects: {
+        Row: {
+          category_id: string | null;
+          company_id: string | null;
+          consent_at: string | null;
+          contact_email: string | null;
+          contact_name: string | null;
+          contact_phone: string | null;
+          created_at: string;
+          id: string;
+          next_followup_at: string | null;
+          owner_id: string;
+          stage: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id?: string | null;
+          company_id?: string | null;
+          consent_at?: string | null;
+          contact_email?: string | null;
+          contact_name?: string | null;
+          contact_phone?: string | null;
+          created_at?: string;
+          id?: string;
+          next_followup_at?: string | null;
+          owner_id: string;
+          stage: string;
+        };
+        Update: {
+          category_id?: string | null;
+          company_id?: string | null;
+          consent_at?: string | null;
+          contact_email?: string | null;
+          contact_name?: string | null;
+          contact_phone?: string | null;
+          created_at?: string;
+          id?: string;
+          next_followup_at?: string | null;
+          owner_id?: string;
+          stage?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "commercial_prospects_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commercial_prospects_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commercial_prospects_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      commissions: {
+        Row: {
+          agreed_at: string;
+          assignment_id: string;
+          base_amount: number;
+          commission_amount: number;
+          commission_rate: number;
+          currency: string;
+          due_at: string | null;
+          id: string;
+          payer_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agreed_at: string;
+          assignment_id: string;
+          base_amount: number;
+          commission_amount: number;
+          commission_rate: number;
+          currency?: string;
+          due_at?: string | null;
+          id?: string;
+          payer_id: string;
+          status: string;
+        };
+        Update: {
+          agreed_at?: string;
+          assignment_id?: string;
+          base_amount?: number;
+          commission_amount?: number;
+          commission_rate?: number;
+          currency?: string;
+          due_at?: string | null;
+          id?: string;
+          payer_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "commissions_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: true;
+            referencedRelation: "service_assignments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commissions_payer_id_fkey";
+            columns: ["payer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      companies: {
+        Row: {
+          category_id: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          location_id: string | null;
+          logo_path: string | null;
+          name: string;
+          slug: string;
+          verification_status: string;
+          website_url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          location_id?: string | null;
+          logo_path?: string | null;
+          name: string;
+          slug: string;
+          verification_status: string;
+          website_url?: string | null;
+        };
+        Update: {
+          category_id?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          location_id?: string | null;
+          logo_path?: string | null;
+          name?: string;
+          slug?: string;
+          verification_status?: string;
+          website_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "companies_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "companies_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      company_application_channels: {
+        Row: {
+          acceptance_status: string;
+          channel_type: string;
+          company_id: string;
+          contact_email: string | null;
+          id: string;
+          official_url: string | null;
+          source_url: string | null;
+          verified_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          acceptance_status: string;
+          channel_type: string;
+          company_id: string;
+          contact_email?: string | null;
+          id?: string;
+          official_url?: string | null;
+          source_url?: string | null;
+          verified_at?: string | null;
+        };
+        Update: {
+          acceptance_status?: string;
+          channel_type?: string;
+          company_id?: string;
+          contact_email?: string | null;
+          id?: string;
+          official_url?: string | null;
+          source_url?: string | null;
+          verified_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "company_application_channels_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      company_members: {
+        Row: {
+          company_id: string;
+          membership_role: string;
+          status: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          membership_role: string;
+          status: string;
+          user_id: string;
+        };
+        Update: {
+          company_id?: string;
+          membership_role?: string;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "company_members_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "company_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      educations: {
+        Row: {
+          completed_on: string | null;
+          degree: string;
+          field_of_study: string | null;
+          id: string;
+          institution: string;
+          profile_id: string;
+          started_on: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_on?: string | null;
+          degree: string;
+          field_of_study?: string | null;
+          id?: string;
+          institution: string;
+          profile_id: string;
+          started_on?: string | null;
+        };
+        Update: {
+          completed_on?: string | null;
+          degree?: string;
+          field_of_study?: string | null;
+          id?: string;
+          institution?: string;
+          profile_id?: string;
+          started_on?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "educations_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "professional_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      job_bookmarks: {
+        Row: {
+          created_at: string;
+          job_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          job_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          job_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "job_bookmarks_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "job_offers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_bookmarks_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      job_offers: {
+        Row: {
+          application_url: string | null;
+          category_id: string;
+          company_id: string | null;
+          contract_type: string;
+          created_at: string;
+          created_by: string;
+          currency: string;
+          description: string;
+          education_level: string | null;
+          experience_level: string;
+          experience_min_months: number | null;
+          expires_at: string | null;
+          id: string;
+          location_id: string | null;
+          published_at: string | null;
+          requirements: string | null;
+          salary_max: number | null;
+          salary_min: number | null;
+          salary_period: string | null;
+          slug: string;
+          source_id: string | null;
+          source_reference: string | null;
+          source_url: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+          verified_at: string | null;
+          work_mode: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          application_url?: string | null;
+          category_id: string;
+          company_id?: string | null;
+          contract_type: string;
+          created_at?: string;
+          created_by: string;
+          currency?: string;
+          description: string;
+          education_level?: string | null;
+          experience_level: string;
+          experience_min_months?: number | null;
+          expires_at?: string | null;
+          id?: string;
+          location_id?: string | null;
+          published_at?: string | null;
+          requirements?: string | null;
+          salary_max?: number | null;
+          salary_min?: number | null;
+          salary_period?: string | null;
+          slug: string;
+          source_id?: string | null;
+          source_reference?: string | null;
+          source_url?: string | null;
+          status: string;
+          title: string;
+          updated_at?: string;
+          verified_at?: string | null;
+          work_mode: string;
+        };
+        Update: {
+          application_url?: string | null;
+          category_id?: string;
+          company_id?: string | null;
+          contract_type?: string;
+          created_at?: string;
+          created_by?: string;
+          currency?: string;
+          description?: string;
+          education_level?: string | null;
+          experience_level?: string;
+          experience_min_months?: number | null;
+          expires_at?: string | null;
+          id?: string;
+          location_id?: string | null;
+          published_at?: string | null;
+          requirements?: string | null;
+          salary_max?: number | null;
+          salary_min?: number | null;
+          salary_period?: string | null;
+          slug?: string;
+          source_id?: string | null;
+          source_reference?: string | null;
+          source_url?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          verified_at?: string | null;
+          work_mode?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "job_offers_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_offers_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_offers_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_offers_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_offers_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "job_sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      job_sources: {
+        Row: {
+          authorization_status: string;
+          base_url: string | null;
+          id: string;
+          is_active: boolean;
+          name: string;
+          source_type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          authorization_status: string;
+          base_url?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          source_type: string;
+        };
+        Update: {
+          authorization_status?: string;
+          base_url?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          source_type?: string;
+        };
+        Relationships: [];
+      };
+      job_status_history: {
+        Row: {
+          changed_by: string | null;
+          created_at: string;
+          id: string;
+          job_id: string;
+          new_status: string;
+          previous_status: string | null;
+          reason: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          changed_by?: string | null;
+          created_at?: string;
+          id?: string;
+          job_id: string;
+          new_status: string;
+          previous_status?: string | null;
+          reason?: string | null;
+        };
+        Update: {
+          changed_by?: string | null;
+          created_at?: string;
+          id?: string;
+          job_id?: string;
+          new_status?: string;
+          previous_status?: string | null;
+          reason?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "job_status_history_changed_by_fkey";
+            columns: ["changed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_status_history_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "job_offers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      locations: {
+        Row: {
+          country_code: string;
+          id: string;
+          name: string;
+          parent_id: string | null;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          country_code: string;
+          id?: string;
+          name: string;
+          parent_id?: string | null;
+          type: string;
+        };
+        Update: {
+          country_code?: string;
+          id?: string;
+          name?: string;
+          parent_id?: string | null;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "locations_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          created_at: string;
+          id: string;
+          message: string;
+          metadata: Json | null;
+          read_at: string | null;
+          title: string;
+          type: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          message: string;
+          metadata?: Json | null;
+          read_at?: string | null;
+          title: string;
+          type: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          message?: string;
+          metadata?: Json | null;
+          read_at?: string | null;
+          title?: string;
+          type?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payment_records: {
+        Row: {
+          amount: number;
+          commission_id: string;
+          created_at: string;
+          external_reference: string | null;
+          id: string;
+          paid_at: string | null;
+          payment_method: string;
+          recorded_by: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          commission_id: string;
+          created_at?: string;
+          external_reference?: string | null;
+          id?: string;
+          paid_at?: string | null;
+          payment_method: string;
+          recorded_by: string;
+          status: string;
+        };
+        Update: {
+          amount?: number;
+          commission_id?: string;
+          created_at?: string;
+          external_reference?: string | null;
+          id?: string;
+          paid_at?: string | null;
+          payment_method?: string;
+          recorded_by?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_records_commission_id_fkey";
+            columns: ["commission_id"];
+            isOneToOne: false;
+            referencedRelation: "commissions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_records_recorded_by_fkey";
+            columns: ["recorded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      portfolio_projects: {
+        Row: {
+          completed_on: string | null;
+          description: string | null;
+          id: string;
+          image_path: string | null;
+          profile_id: string;
+          project_url: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_on?: string | null;
+          description?: string | null;
+          id?: string;
+          image_path?: string | null;
+          profile_id: string;
+          project_url?: string | null;
+          title: string;
+        };
+        Update: {
+          completed_on?: string | null;
+          description?: string | null;
+          id?: string;
+          image_path?: string | null;
+          profile_id?: string;
+          project_url?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_projects_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "professional_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      professional_documents: {
+        Row: {
+          created_at: string;
+          document_type: string;
+          id: string;
+          original_name: string;
+          profile_id: string;
+          storage_path: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          document_type: string;
+          id?: string;
+          original_name: string;
+          profile_id: string;
+          storage_path: string;
+          visibility: string;
+        };
+        Update: {
+          created_at?: string;
+          document_type?: string;
+          id?: string;
+          original_name?: string;
+          profile_id?: string;
+          storage_path?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "professional_documents_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "professional_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      professional_experiences: {
+        Row: {
+          description: string | null;
+          ended_on: string | null;
+          id: string;
+          organization_name: string;
+          position: string;
+          profile_id: string;
+          started_on: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          description?: string | null;
+          ended_on?: string | null;
+          id?: string;
+          organization_name: string;
+          position: string;
+          profile_id: string;
+          started_on: string;
+        };
+        Update: {
+          description?: string | null;
+          ended_on?: string | null;
+          id?: string;
+          organization_name?: string;
+          position?: string;
+          profile_id?: string;
+          started_on?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "professional_experiences_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "professional_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      professional_profiles: {
+        Row: {
+          availability: string;
+          bio: string | null;
+          created_at: string;
+          headline: string;
+          id: string;
+          portfolio_url: string | null;
+          updated_at: string;
+          user_id: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          availability: string;
+          bio?: string | null;
+          created_at?: string;
+          headline: string;
+          id?: string;
+          portfolio_url?: string | null;
+          updated_at?: string;
+          user_id?: string;
+          visibility?: string;
+        };
+        Update: {
+          availability?: string;
+          bio?: string | null;
+          created_at?: string;
+          headline?: string;
+          id?: string;
+          portfolio_url?: string | null;
+          updated_at?: string;
+          user_id?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "professional_profiles_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      professional_references: {
+        Row: {
+          assignment_id: string;
+          author_id: string;
+          confirmed_at: string | null;
+          content: string;
+          id: string;
+          revoked_at: string | null;
+          status: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          author_id: string;
+          confirmed_at?: string | null;
+          content: string;
+          id?: string;
+          revoked_at?: string | null;
+          status: string;
+          visibility: string;
+        };
+        Update: {
+          assignment_id?: string;
+          author_id?: string;
+          confirmed_at?: string | null;
+          content?: string;
+          id?: string;
+          revoked_at?: string | null;
+          status?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "professional_references_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "service_assignments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "professional_references_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profile_skills: {
+        Row: {
+          proficiency_level: number | null;
+          profile_id: string;
+          skill_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          proficiency_level?: number | null;
+          profile_id: string;
+          skill_id: string;
+        };
+        Update: {
+          proficiency_level?: number | null;
+          profile_id?: string;
+          skill_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_skills_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "professional_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profile_skills_skill_id_fkey";
+            columns: ["skill_id"];
+            isOneToOne: false;
+            referencedRelation: "skills";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_path: string | null;
+          created_at: string;
+          first_name: string;
+          id: string;
+          last_name: string;
+          location_id: string | null;
+          phone: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_path?: string | null;
+          created_at?: string;
+          first_name: string;
+          id: string;
+          last_name: string;
+          location_id?: string | null;
+          phone?: string | null;
+          status: string;
+          updated_at?: string;
+        };
+        Update: {
+          avatar_path?: string | null;
+          created_at?: string;
+          first_name?: string;
+          id?: string;
+          last_name?: string;
+          location_id?: string | null;
+          phone?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profiles_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      prospect_activities: {
+        Row: {
+          activity_type: string;
+          actor_id: string;
+          created_at: string;
+          id: string;
+          notes: string | null;
+          outcome: string | null;
+          prospect_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_type: string;
+          actor_id: string;
+          created_at?: string;
+          id?: string;
+          notes?: string | null;
+          outcome?: string | null;
+          prospect_id: string;
+        };
+        Update: {
+          activity_type?: string;
+          actor_id?: string;
+          created_at?: string;
+          id?: string;
+          notes?: string | null;
+          outcome?: string | null;
+          prospect_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "prospect_activities_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "prospect_activities_prospect_id_fkey";
+            columns: ["prospect_id"];
+            isOneToOne: false;
+            referencedRelation: "commercial_prospects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reports: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          handled_at: string | null;
+          handled_by: string | null;
+          id: string;
+          job_id: string | null;
+          reason: string;
+          reported_user_id: string | null;
+          reporter_id: string;
+          service_request_id: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          handled_at?: string | null;
+          handled_by?: string | null;
+          id?: string;
+          job_id?: string | null;
+          reason: string;
+          reported_user_id?: string | null;
+          reporter_id: string;
+          service_request_id?: string | null;
+          status: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          handled_at?: string | null;
+          handled_by?: string | null;
+          id?: string;
+          job_id?: string | null;
+          reason?: string;
+          reported_user_id?: string | null;
+          reporter_id?: string;
+          service_request_id?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reports_handled_by_fkey";
+            columns: ["handled_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "job_offers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_reported_user_id_fkey";
+            columns: ["reported_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey";
+            columns: ["reporter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_service_request_id_fkey";
+            columns: ["service_request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      roles: {
+        Row: {
+          code: string;
+          id: string;
+          label: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          id?: string;
+          label: string;
+        };
+        Update: {
+          code?: string;
+          id?: string;
+          label?: string;
+        };
+        Relationships: [];
+      };
+      service_assignments: {
+        Row: {
+          agreed_amount: number;
+          assigned_by: string;
+          completed_at: string | null;
+          completion_confirmed_at: string | null;
+          completion_status: string;
+          currency: string;
+          expected_end_at: string | null;
+          id: string;
+          proposal_id: string;
+          request_id: string;
+          started_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agreed_amount: number;
+          assigned_by: string;
+          completed_at?: string | null;
+          completion_confirmed_at?: string | null;
+          completion_status: string;
+          currency?: string;
+          expected_end_at?: string | null;
+          id?: string;
+          proposal_id: string;
+          request_id: string;
+          started_at?: string | null;
+          status: string;
+        };
+        Update: {
+          agreed_amount?: number;
+          assigned_by?: string;
+          completed_at?: string | null;
+          completion_confirmed_at?: string | null;
+          completion_status?: string;
+          currency?: string;
+          expected_end_at?: string | null;
+          id?: string;
+          proposal_id?: string;
+          request_id?: string;
+          started_at?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_assignments_assigned_by_fkey";
+            columns: ["assigned_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_proposal_id_fkey";
+            columns: ["proposal_id"];
+            isOneToOne: true;
+            referencedRelation: "service_proposals";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_request_proposal_fk";
+            columns: ["request_id", "proposal_id"];
+            isOneToOne: true;
+            referencedRelation: "service_proposals";
+            referencedColumns: ["request_id", "id"];
+          },
+        ];
+      };
+      service_completion_records: {
+        Row: {
+          assignment_id: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision: string;
+          evidence_path: string | null;
+          id: string;
+          reason: string | null;
+          submitted_at: string;
+          submitted_by: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision?: string;
+          evidence_path?: string | null;
+          id?: string;
+          reason?: string | null;
+          submitted_at?: string;
+          submitted_by?: string;
+        };
+        Update: {
+          assignment_id?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision?: string;
+          evidence_path?: string | null;
+          id?: string;
+          reason?: string | null;
+          submitted_at?: string;
+          submitted_by?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_completion_records_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "service_assignments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_completion_records_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_completion_records_submitted_by_fkey";
+            columns: ["submitted_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      service_proposals: {
+        Row: {
+          created_at: string;
+          estimated_duration_days: number | null;
+          id: string;
+          message: string;
+          proposed_amount: number | null;
+          provider_id: string;
+          request_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          estimated_duration_days?: number | null;
+          id?: string;
+          message: string;
+          proposed_amount?: number | null;
+          provider_id: string;
+          request_id: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          estimated_duration_days?: number | null;
+          id?: string;
+          message?: string;
+          proposed_amount?: number | null;
+          provider_id?: string;
+          request_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_proposals_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "professional_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_proposals_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      service_requests: {
+        Row: {
+          beginner_accepted: boolean | null;
+          budget_max: number | null;
+          budget_min: number | null;
+          category_id: string;
+          client_id: string;
+          company_id: string | null;
+          created_at: string;
+          currency: string;
+          deadline: string | null;
+          description: string;
+          expected_deliverables: string | null;
+          id: string;
+          location_id: string | null;
+          prospect_id: string | null;
+          published_at: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+          work_mode: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          beginner_accepted?: boolean | null;
+          budget_max?: number | null;
+          budget_min?: number | null;
+          category_id: string;
+          client_id?: string;
+          company_id?: string | null;
+          created_at?: string;
+          currency?: string;
+          deadline?: string | null;
+          description: string;
+          expected_deliverables?: string | null;
+          id?: string;
+          location_id?: string | null;
+          prospect_id?: string | null;
+          published_at?: string | null;
+          status?: string;
+          title: string;
+          updated_at?: string;
+          work_mode: string;
+        };
+        Update: {
+          beginner_accepted?: boolean | null;
+          budget_max?: number | null;
+          budget_min?: number | null;
+          category_id?: string;
+          client_id?: string;
+          company_id?: string | null;
+          created_at?: string;
+          currency?: string;
+          deadline?: string | null;
+          description?: string;
+          expected_deliverables?: string | null;
+          id?: string;
+          location_id?: string | null;
+          prospect_id?: string | null;
+          published_at?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          work_mode?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_requests_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_requests_client_id_fkey";
+            columns: ["client_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_requests_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_requests_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_requests_prospect_id_fkey";
+            columns: ["prospect_id"];
+            isOneToOne: false;
+            referencedRelation: "commercial_prospects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      service_shortlists: {
+        Row: {
+          created_at: string;
+          id: string;
+          proposal_id: string;
+          request_id: string;
+          selected_by: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          proposal_id: string;
+          request_id: string;
+          selected_by: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          proposal_id?: string;
+          request_id?: string;
+          selected_by?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_shortlists_proposal_id_fkey";
+            columns: ["proposal_id"];
+            isOneToOne: false;
+            referencedRelation: "service_proposals";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_shortlists_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_shortlists_request_proposal_fk";
+            columns: ["request_id", "proposal_id"];
+            isOneToOne: true;
+            referencedRelation: "service_proposals";
+            referencedColumns: ["request_id", "id"];
+          },
+          {
+            foreignKeyName: "service_shortlists_selected_by_fkey";
+            columns: ["selected_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      service_status_history: {
+        Row: {
+          changed_by: string | null;
+          created_at: string;
+          id: string;
+          new_status: string;
+          previous_status: string | null;
+          reason: string | null;
+          request_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          changed_by?: string | null;
+          created_at?: string;
+          id?: string;
+          new_status: string;
+          previous_status?: string | null;
+          reason?: string | null;
+          request_id: string;
+        };
+        Update: {
+          changed_by?: string | null;
+          created_at?: string;
+          id?: string;
+          new_status?: string;
+          previous_status?: string | null;
+          reason?: string | null;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_status_history_changed_by_fkey";
+            columns: ["changed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_status_history_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      skills: {
+        Row: {
+          category_id: string | null;
+          id: string;
+          name: string;
+          slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id?: string | null;
+          id?: string;
+          name: string;
+          slug: string;
+        };
+        Update: {
+          category_id?: string | null;
+          id?: string;
+          name?: string;
+          slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "skills_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      user_consents: {
+        Row: {
+          consent_type: string;
+          granted_at: string;
+          id: string;
+          policy_version: string;
+          user_id: string;
+          withdrawn_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          consent_type: string;
+          granted_at?: string;
+          id?: string;
+          policy_version: string;
+          user_id: string;
+          withdrawn_at?: string | null;
+        };
+        Update: {
+          consent_type?: string;
+          granted_at?: string;
+          id?: string;
+          policy_version?: string;
+          user_id?: string;
+          withdrawn_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_consents_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      user_roles: {
+        Row: {
+          assigned_at: string;
+          role_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assigned_at?: string;
+          role_id: string;
+          user_id: string;
+        };
+        Update: {
+          assigned_at?: string;
+          role_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_role_id_fkey";
+            columns: ["role_id"];
+            isOneToOne: false;
+            referencedRelation: "roles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_roles_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      [_ in never]: never;
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;

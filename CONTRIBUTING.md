@@ -31,11 +31,13 @@ pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm build
+pnpm test:unit
 ```
 
 Exécuter les contrôles ciblés pertinents pour le changement. Les scripts de
-tests, de base de données et E2E seront ajoutés par leurs tickets respectifs;
-ne pas présenter un contrôle inexistant ou non exécuté comme réussi.
+tests unitaires et de base de données sont disponibles via `pnpm test`; la
+partie base de données nécessite le stack Supabase local. Les tests intégration
+et E2E restent à ajouter par leurs tickets respectifs.
 
 ## Sécurité et contenu
 

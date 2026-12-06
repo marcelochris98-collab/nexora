@@ -62,6 +62,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project checks
 
 Install reproducibly with `pnpm install --frozen-lockfile`. Available checks:
-`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, and `pnpm build`.
-Database, unit, integration, and E2E scripts are added by their respective
-Sprint 0 tickets, not assumed to exist beforehand.
+`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, and `pnpm test`.
+`pnpm test` runs unit tests and the local Supabase SQL suite; the database
+portion requires the local stack to be running. Integration and E2E scripts
+must be added by their respective tickets, not assumed to exist beforehand.

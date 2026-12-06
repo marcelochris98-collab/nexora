@@ -35,11 +35,17 @@ projection contrôlée des données Career, pas un duplicata de ces données.
 
 ## État d'avancement
 
-À la création de cette page, aucune migration complète n'a été exécutée et
-aucun type TypeScript n'a été généré depuis la base. NX-007 prépare Supabase;
-NX-008 implémente et vérifie le schéma; NX-009 couvre les contraintes et les
-permissions. Les relations et règles conditionnelles doivent être testées au
-lieu d'être considérées comme garanties par la seule documentation V4.
+NX-007 configure Supabase local. NX-008 implémente le modèle par migrations
+horodatées, puis NX-009 vérifie les contraintes et permissions. Les 36 tables
+des six domaines sont maintenant représentées dans les migrations et ont été
+créées en séquence sur un PostgreSQL jetable et appliquées au Supabase local.
+NX-008.5 ajoute les contraintes métier, index et triggers. NX-008.6 active RLS
+sur les 36 tables publiques et crée les buckets privés; les tests SQL
+transactionnels et `supabase db lint` passent sur le stack local. NX-008.7
+ajoute un seed local fictif et idempotent, les commandes de validation
+reproductibles et les types TypeScript générés depuis le schéma public.
+Les règles conditionnelles doivent être testées au lieu d'être considérées
+comme garanties par la seule documentation V4.
 
 Voir les [décisions d'architecture](../architecture/decisions.md) et le
 [backlog Sprint 0](../backlog.md).

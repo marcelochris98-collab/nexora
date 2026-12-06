@@ -25,16 +25,26 @@ ne constituent pas à elles seules une approbation de production.
 
 ## D-003 — Supabase et PostgreSQL
 
-**Statut : cible validée, intégration non commencée.** Supabase PostgreSQL,
-Auth et Storage sont la cible du Sprint 0. Les migrations, clients, règles RLS
-et tests restent à réaliser dans NX-007 à NX-009. Aucun ORM n'est prévu.
+**Statut : intégration locale du Sprint 0 vérifiée; aucune instance distante
+n'est configurée.** Supabase PostgreSQL, Auth et Storage sont la cible. Les
+migrations, clients, règles RLS et tests locaux ont été réalisés dans NX-007 à
+NX-009. Aucun ORM n'est prévu.
 
 ## D-004 — Hébergement Cloudflare conditionnel
 
-**Statut : à valider.** Cloudflare Workers est une cible envisagée, pas une
-compatibilité acquise. NX-010 doit tester une solution d'adaptation Next.js
-supportée et documenter les limites observées. Ne pas activer de déploiement
-public avant validation explicite.
+**Statut : validation runtime en cours.** L'essai OpenNext `1.20.20` avec
+Next.js `16.5.0` renvoyait HTTP 500 quand Cache Components était activé. Avec
+l'accord du responsable, `cacheComponents` est désactivé pour tester le
+chemin de rendu standard; `partialPrefetching` est aussi retiré, car Next.js
+16.5 exige Cache Components pour cette option. Cette solution réduit les
+capacités de cache et de pré-rendu partiel de Next.js et n'est pas équivalente
+à la configuration précédente.
+
+Wrangler `4.148.0` limite aussi le preview local à une date de compatibilité au
+`2026-10-13`. Cloudflare recommande vinext pour les nouvelles applications,
+mais il est en bêta et n'est pas retenu sans validation séparée. Cloudflare
+Workers reste une cible conditionnelle; aucun déploiement public n'est autorisé
+avant réussite des tests runtime et validation explicite.
 
 ## D-005 — Référence documentaire V4
 
@@ -51,13 +61,12 @@ validation; voir [l'état du schéma](../database/schema.md).
 
 ## D-006 — Ressources de marque
 
-**Statut : exigences validées, fichiers manquants.** La palette et les
-typographies prescrites sont consignées dans le cahier des charges. Aucun logo
-vectoriel Nexora approuvé ni photographie d'accueil originale n'a été retrouvé
-dans les assets du dépôt. Le complément V4 présente le monogramme N comme
-référence de travail sans indiquer explicitement laquelle des propositions est
-retenue. Ne pas choisir ni redessiner le logo : confirmer la variante et
-récupérer le fichier source auprès du responsable. Le prototype historique ne
-constitue pas une source de remplacement. NX-006 doit aussi récupérer les
-photographies d'origine et vérifier les droits de la référence photographique
-avant intégration.
+**Statut : identité intégrée, logo à confirmer.** La palette et les
+typographies prescrites sont implémentées. Inter et Plus Jakarta Sans sont
+hébergées localement sous SIL OFL 1.1. Aucun logo vectoriel Nexora approuvé
+n'est confirmé; le nom est rendu en texte et aucune variante historique n'est
+choisie. La photo d'accueil Pexels #3862090 est intégrée après confirmation
+explicite du responsable, le 2026-12-06, des droits de publication sur le site
+et d'inclusion dans le dépôt public. Cette confirmation n'a pas été vérifiée
+indépendamment. Les quatre autres photos restent locales, ignorées et absentes
+des pages jusqu'à confirmation des droits.

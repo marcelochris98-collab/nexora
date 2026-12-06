@@ -35,6 +35,7 @@ Ne pas choisir, redessiner ou publier un logo en attendant.
 ## Photographies
 
 Le statut et les références sont consignés dans
-[`image-licenses.md`](./image-licenses.md). Les cinq photographies restent
-locales, ignorées par Git et absentes des pages jusqu'à confirmation des droits
-commerciaux, des droits à l'image et de la redistribution publique.
+[`image-licenses.md`](./image-licenses.md). La photo d'accueil est utilisée
+comme arrière-plan du hero après confirmation du responsable. Les photos des
+sections Jobs, Services, Career et Companies restent locales et ignorées par
+Git jusqu'à confirmation des droits correspondants.
