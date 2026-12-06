@@ -11,7 +11,7 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | NX-002 à NX-005 | Terminés | TypeScript, interface, architecture et documentation de base présents dans `develop`.                |
 | NX-006          | En cours | Les travaux UI sont sur `chris-ui`, non intégrés à `develop`; les droits photo restent non vérifiés. |
 | NX-007          | Terminé  | CLI, services locaux, clients et documentation sont configurés et vérifiés.                          |
-| NX-008          | En cours | NX-008.1/.2 identité et Jobs écrits; autres domaines et contraintes à faire.                         |
+| NX-008          | En cours | Identité, Jobs, Services/Business écrits; Career/Admin et contraintes restent à faire.               |
 | NX-009          | À faire  | Aucun runner de test n'est configuré.                                                                |
 | NX-010          | À faire  | Aucun workflow CI n'est présent.                                                                     |
 | NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
@@ -80,6 +80,14 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
   migrations de base.
 - Elle a été exécutée après l'identité sur un PostgreSQL jetable; les sept
   tables sont présentes et les clés étrangères se résolvent.
+
+## NX-008.3 — Services et Business
+
+- La migration `services_and_business_schema` crée d'abord les prospects et
+  leurs activités, puis les demandes, propositions, présélections, attributions,
+  historiques, preuves de réalisation, accords et commissions/paiements.
+- Les onze tables ajoutées correspondent au dictionnaire V4; la création a été
+  vérifiée après les migrations Identity et Jobs sur PostgreSQL jetable.
 
 ## Blocages et branches
 
