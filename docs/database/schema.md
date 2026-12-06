@@ -36,8 +36,9 @@ projection contrôlée des données Career, pas un duplicata de ces données.
 ## État d'avancement
 
 NX-007 configure Supabase local. NX-008 implémente le modèle par migrations
-horodatées, puis NX-009 vérifie les contraintes et permissions. La migration
-initiale des référentiels et de l'identité est en cours; les autres domaines,
+horodatées, puis NX-009 vérifie les contraintes et permissions. Les migrations
+des référentiels, de l'identité et du domaine Jobs sont écrites et validées dans
+un PostgreSQL jetable; les domaines Services, Business, Career et Administration,
 les politiques RLS et les types générés restent à faire. Les règles
 conditionnelles doivent être testées au lieu d'être considérées comme garanties
 par la seule documentation V4.
