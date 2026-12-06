@@ -12,7 +12,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:seed": "supabase db query --file supabase/seed.sql",
+    "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/*.test.mjs",
     "test:db": "node scripts/test-database.mjs",
+    "test": "pnpm test:unit && pnpm test:db",
     "db:types": "node scripts/generate-database-types.mjs",
     "db:types:check": "node scripts/check-database-types.mjs",
     "db:validate": "pnpm db:seed && pnpm test:db && pnpm exec supabase db lint --schema public,private --fail-on error && pnpm db:types:check"

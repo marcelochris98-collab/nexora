@@ -12,7 +12,7 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | NX-006          | En cours | Les travaux UI sont sur `chris-ui`, non intégrés à `develop`; les droits photo restent non vérifiés. |
 | NX-007          | Terminé  | CLI, services locaux, clients et documentation sont configurés et vérifiés.                          |
 | NX-008          | Terminé  | Schéma, contraintes, RLS, Storage, seed fictif, validation locale et types générés vérifiés.         |
-| NX-009          | À faire  | Aucun runner de test n'est configuré.                                                                |
+| NX-009          | Terminé  | Tests unitaires et SQL automatisés; `pnpm test` passe avec le stack Supabase local.                  |
 | NX-010          | À faire  | Aucun workflow CI n'est présent.                                                                     |
 | NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
 
@@ -136,6 +136,26 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Le seed et la génération des types sont finalisés dans NX-008.7; les tests
   automatisés plus larges relèvent de NX-009.
 
+## NX-009 — Tests automatisés
+
+- `supabase/tests/constraints.sql` vérifie les contraintes des rôles, profils,
+  salaires, budgets, propositions, présélections, attributions et références,
+  ainsi que les triggers d'accord commercial et de mise à jour des profils.
+- `supabase/tests/rls.sql` vérifie les accès anonymes, propriétaires, tiers et
+  administrateurs, les restrictions de colonnes et rôles, et l'isolation
+  Storage.
+- `tests/supabase-env.test.mjs` couvre la configuration valide et les cas
+  d'URL ou de clé absentes/invalides avec le runner natif Node, sans dépendance
+  de test supplémentaire.
+- `pnpm test:db` applique deux fois le seed fictif, puis lance les deux fichiers
+  SQL dans des transactions annulées sur Supabase local. Les erreurs attendues
+  sont contrôlées par leur code SQLSTATE; tout échec arrête la commande.
+- `pnpm test` exécute les tests unitaires et SQL. Le lint DB, formatage,
+  ESLint, typecheck et build restent des contrôles distincts; la CI est NX-010.
+- Les tests couvrent les composants d'infrastructure présents au Sprint 0;
+  aucun parcours d'authentification ou de profil du Sprint 1 n'est encore
+  implémenté ni revendiqué comme testé.
+
 ## NX-008.7 — Seed, validation et types
 
 - `supabase/seed.sql` fournit des rôles et références locales marquées
@@ -158,7 +178,7 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Les photos Pexels restent locales et ignorées tant que les droits ne sont pas
   confirmés. Un ancien commit les conserve dans l'historique public de
   `chris-ui`; il n'a pas été réécrit.
-- NX-009, NX-010 et NX-011 restent nécessaires avant de clôturer le Sprint 0
-  et d'engager le Sprint 1.
+- NX-010 et NX-011 restent nécessaires avant de clôturer le Sprint 0 et
+  d'engager le Sprint 1.
 
 La branche `chris-database` a été créée depuis `develop` local (`e1ec2e8`).

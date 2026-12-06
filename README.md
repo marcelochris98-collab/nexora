@@ -80,7 +80,11 @@ pnpm typecheck
 pnpm lint
 pnpm format:check
 pnpm build
+pnpm test:unit
 ```
+
+`pnpm test` exécute les tests unitaires et la suite SQL. Pour exécuter la suite
+complète, démarrez d'abord Supabase local avec `pnpm exec supabase start`.
 
 Pour corriger le formatage et appliquer les corrections ESLint :
 
