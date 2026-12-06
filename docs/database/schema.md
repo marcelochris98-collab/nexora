@@ -35,11 +35,12 @@ projection contrôlée des données Career, pas un duplicata de ces données.
 
 ## État d'avancement
 
-À la création de cette page, aucune migration complète n'a été exécutée et
-aucun type TypeScript n'a été généré depuis la base. NX-007 prépare Supabase;
-NX-008 implémente et vérifie le schéma; NX-009 couvre les contraintes et les
-permissions. Les relations et règles conditionnelles doivent être testées au
-lieu d'être considérées comme garanties par la seule documentation V4.
+NX-007 configure Supabase local. NX-008 implémente le modèle par migrations
+horodatées, puis NX-009 vérifie les contraintes et permissions. La migration
+initiale des référentiels et de l'identité est en cours; les autres domaines,
+les politiques RLS et les types générés restent à faire. Les règles
+conditionnelles doivent être testées au lieu d'être considérées comme garanties
+par la seule documentation V4.
 
 Voir les [décisions d'architecture](../architecture/decisions.md) et le
 [backlog Sprint 0](../backlog.md).

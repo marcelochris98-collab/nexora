@@ -11,7 +11,7 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | NX-002 à NX-005 | Terminés | TypeScript, interface, architecture et documentation de base présents dans `develop`.                |
 | NX-006          | En cours | Les travaux UI sont sur `chris-ui`, non intégrés à `develop`; les droits photo restent non vérifiés. |
 | NX-007          | Terminé  | CLI, services locaux, clients et documentation sont configurés et vérifiés.                          |
-| NX-008          | En cours | Aucune migration métier n'est présente.                                                              |
+| NX-008          | En cours | NX-008.1 référentiels/identité en cours; les autres domaines n'ont pas encore été appliqués.         |
 | NX-009          | À faire  | Aucun runner de test n'est configuré.                                                                |
 | NX-010          | À faire  | Aucun workflow CI n'est présent.                                                                     |
 | NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
@@ -61,6 +61,17 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
   été exécuté.
 - Le guide [Supabase local](database/local-development.md) documente les
   commandes, URLs, variables publiques et précautions sur les clés locales.
+
+## NX-008.1 — Référentiels et identité
+
+- La migration `identity_and_reference_schema` définit les référentiels
+  catégories et localités, les profils liés à `auth.users`, les rôles et
+  associations multi-rôles, les profils professionnels, compétences et liens
+  profil-compétence.
+- Les UUID métier sont générés en base; `profiles.id` est l'identifiant Auth.
+- Cette migration est validée séparément sur un PostgreSQL temporaire jetable.
+  Elle n'a pas encore été appliquée au stack local persistant; les migrations
+  seront appliquées ensemble une fois les couches dépendantes écrites.
 
 ## Blocages et branches
 
