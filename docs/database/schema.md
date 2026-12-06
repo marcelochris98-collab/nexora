@@ -41,10 +41,11 @@ des six domaines sont maintenant représentées dans les migrations et ont été
 créées en séquence sur un PostgreSQL jetable et appliquées au Supabase local.
 NX-008.5 ajoute les contraintes métier, index et triggers. NX-008.6 active RLS
 sur les 36 tables publiques et crée les buckets privés; les tests SQL
-transactionnels et `supabase db lint` passent sur le stack local. Les types
-générés et le seed fictif restent à réaliser dans NX-008.7. Les règles
-conditionnelles doivent être testées au lieu d'être considérées comme garanties
-par la seule documentation V4.
+transactionnels et `supabase db lint` passent sur le stack local. NX-008.7
+ajoute un seed local fictif et idempotent, les commandes de validation
+reproductibles et les types TypeScript générés depuis le schéma public.
+Les règles conditionnelles doivent être testées au lieu d'être considérées
+comme garanties par la seule documentation V4.
 
 Voir les [décisions d'architecture](../architecture/decisions.md) et le
 [backlog Sprint 0](../backlog.md).

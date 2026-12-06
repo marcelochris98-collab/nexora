@@ -50,10 +50,26 @@ Supabase.
 
 ```bash
 pnpm exec supabase db query --read-only "select current_setting('server_version')"
+pnpm db:seed
+pnpm test:db
+pnpm exec supabase db lint --schema public,private --fail-on error
+pnpm db:types:check
+pnpm db:validate
 curl -fsS http://127.0.0.1:54321/auth/v1/health
 curl -fsS http://127.0.0.1:54321/storage/v1/status
 curl -fsS http://127.0.0.1:54321/rest/v1/
 ```
+
+Le seed contient uniquement des références fictives marquées « démo » et des
+rôles, sans créer de comptes utilisateurs. Il est idempotent et lancé par
+`supabase db reset` local; cette commande réinitialise toutefois la base et ne
+doit être utilisée que lorsque ses données peuvent être perdues.
+
+`pnpm test:db` réapplique deux fois le seed, puis exécute les tests SQL RLS avec
+des UUID fictifs dans une transaction annulée. Le script exige un seul stack
+Supabase local actif. `pnpm db:types` régénère les types depuis le schéma local;
+`pnpm db:types:check` détecte les types obsolètes sans modifier le fichier.
+`pnpm db:validate` combine seed, tests, lint et vérification des types.
 
 Arrêter les services sans supprimer les volumes de données :
 

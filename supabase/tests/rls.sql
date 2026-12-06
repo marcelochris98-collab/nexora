@@ -2,6 +2,50 @@ begin;
 
 do $$
 begin
+  if (
+    select count(*)
+    from public.roles
+    where id between '10000000-0000-0000-0000-000000000001'::uuid
+      and '10000000-0000-0000-0000-000000000006'::uuid
+      and code in ('CANDIDATE', 'PROVIDER', 'CLIENT', 'RECRUITER', 'MODERATOR', 'ADMIN')
+  ) <> 6 then
+    raise exception 'The fictional seed must provide each supported role exactly once';
+  end if;
+  if (
+    select count(*)
+    from public.categories
+    where id between '10000000-0000-0000-0000-000000000011'::uuid
+      and '10000000-0000-0000-0000-000000000013'::uuid
+      and slug like 'demo-%'
+  ) <> 3 then
+    raise exception 'The fictional seed must provide all demo categories';
+  end if;
+  if (
+    select count(*)
+    from public.locations
+    where id between '10000000-0000-0000-0000-000000000021'::uuid
+      and '10000000-0000-0000-0000-000000000023'::uuid
+      and name like 'Ville fictive %'
+  ) <> 3 then
+    raise exception 'The fictional seed must provide the demo locations';
+  end if;
+  if (
+    select count(*)
+    from public.skills
+    where id between '10000000-0000-0000-0000-000000000031'::uuid
+      and '10000000-0000-0000-0000-000000000033'::uuid
+      and slug like 'demo-%'
+  ) <> 3 then
+    raise exception 'The fictional seed must provide all demo skills';
+  end if;
+  if (
+    select count(*)
+    from public.job_sources
+    where id = '10000000-0000-0000-0000-000000000041'
+      and name = 'Source locale fictive'
+  ) <> 1 then
+    raise exception 'The fictional seed must provide the demo job source';
+  end if;
   if exists (
     select 1
     from pg_class table_class
@@ -32,19 +76,12 @@ values
   ('00000000-0000-0000-0000-000000000003', 'Test', 'Candidate', 'ACTIVE'),
   ('00000000-0000-0000-0000-000000000004', 'Test', 'Admin', 'ACTIVE');
 
-insert into public.roles (id, code, label)
-values
-  ('00000000-0000-0000-0000-000000000011', 'CLIENT', 'Client'),
-  ('00000000-0000-0000-0000-000000000012', 'PROVIDER', 'Provider'),
-  ('00000000-0000-0000-0000-000000000013', 'CANDIDATE', 'Candidate'),
-  ('00000000-0000-0000-0000-000000000014', 'ADMIN', 'Admin');
-
 insert into public.user_roles (user_id, role_id)
 values
-  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000011'),
-  ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000012'),
-  ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000013'),
-  ('00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000014');
+  ('00000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000003'),
+  ('00000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002'),
+  ('00000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001'),
+  ('00000000-0000-0000-0000-000000000004', '10000000-0000-0000-0000-000000000006');
 
 insert into public.categories (id, name, slug)
 values ('00000000-0000-0000-0000-000000000021', 'Test', 'test');

@@ -45,8 +45,8 @@ pourcentage ne tient pas compte de l'effort relatif entre tâches.
   configurés sur `chris-database`; voir
   [le guide local](database/local-development.md). Aucun environnement distant
   ou déploiement n'a été configuré.
-- NX-008 : les 36 tables, contraintes, index, RLS et Storage sont appliqués et
-  validés localement; le seed fictif et les types générés restent à faire.
+- NX-008 : schéma, contraintes, index, RLS, Storage, seed fictif et types
+  générés sont appliqués et validés sur le stack local.
 - NX-009 : mettre en place les tests reproductibles des contraintes, transactions
   et permissions après la finalisation des migrations.
 - NX-010 : vérifier la compatibilité réelle de Next.js avec l'adaptateur

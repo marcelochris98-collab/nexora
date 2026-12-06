@@ -10,7 +10,12 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:seed": "supabase db query --file supabase/seed.sql",
+    "test:db": "node scripts/test-database.mjs",
+    "db:types": "node scripts/generate-database-types.mjs",
+    "db:types:check": "node scripts/check-database-types.mjs",
+    "db:validate": "pnpm db:seed && pnpm test:db && pnpm exec supabase db lint --schema public,private --fail-on error && pnpm db:types:check"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

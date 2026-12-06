@@ -11,7 +11,7 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | NX-002 à NX-005 | Terminés | TypeScript, interface, architecture et documentation de base présents dans `develop`.                |
 | NX-006          | En cours | Les travaux UI sont sur `chris-ui`, non intégrés à `develop`; les droits photo restent non vérifiés. |
 | NX-007          | Terminé  | CLI, services locaux, clients et documentation sont configurés et vérifiés.                          |
-| NX-008          | En cours | Les 36 tables, contraintes, index, RLS et Storage sont appliqués localement; types générés à faire.  |
+| NX-008          | Terminé  | Schéma, contraintes, RLS, Storage, seed fictif, validation locale et types générés vérifiés.         |
 | NX-009          | À faire  | Aucun runner de test n'est configuré.                                                                |
 | NX-010          | À faire  | Aucun workflow CI n'est présent.                                                                     |
 | NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
@@ -24,7 +24,8 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
   localement avec Docker.
 - Les endpoints Auth, Storage, REST et Mailpit répondent; une requête SQL
   en lecture seule confirme la connexion PostgreSQL.
-- Le seed est désactivé jusqu'à la création des données fictives de NX-008.7.
+- Le seed contient uniquement des références fictives et des rôles; il ne crée
+  aucun compte utilisateur.
 - Aucun secret de statut local n'est versionné. Aucune base n'a été réinitialisée.
 
 Commandes locales :
@@ -132,8 +133,23 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Vérifications : 36/36 tables publiques avec RLS, quatre buckets privés,
   tests SQL réussis et `supabase db lint --schema public,private --fail-on error`
   sans erreur.
-- NX-008.7 (seed fictif et types générés) reste à réaliser; les tests
-  reproductibles étendus relèvent aussi de NX-009.
+- Le seed et la génération des types sont finalisés dans NX-008.7; les tests
+  automatisés plus larges relèvent de NX-009.
+
+## NX-008.7 — Seed, validation et types
+
+- `supabase/seed.sql` fournit des rôles et références locales marquées
+  « démo », sans comptes Auth, enregistrements utilisateur ou données réelles.
+  Les insertions sont idempotentes sur des UUID fixes.
+- La configuration Supabase exécute ce seed lors du reset local. `pnpm test:db`
+  applique le seed deux fois puis exécute les assertions SQL RLS avec des
+  utilisateurs fictifs; les données de test sont annulées.
+- `pnpm db:validate` regroupe le seed, les tests, le lint public/privé et la
+  vérification de fraîcheur des types. `pnpm db:types` régénère
+  `src/lib/supabase/database.types.ts` à partir du schéma public local.
+- Les clients Supabase navigateur et serveur utilisent maintenant le type
+  `Database` généré. Validation locale : tests SQL réussis, `supabase db lint`
+  sans erreur et types alignés avec le schéma.
 
 ## Blocages et branches
 
@@ -142,7 +158,7 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Les photos Pexels restent locales et ignorées tant que les droits ne sont pas
   confirmés. Un ancien commit les conserve dans l'historique public de
   `chris-ui`; il n'a pas été réécrit.
-- NX-008.7, NX-009, NX-010 et NX-011 restent nécessaires avant de clôturer le
-  Sprint 0 et d'engager le Sprint 1.
+- NX-009, NX-010 et NX-011 restent nécessaires avant de clôturer le Sprint 0
+  et d'engager le Sprint 1.
 
 La branche `chris-database` a été créée depuis `develop` local (`e1ec2e8`).
