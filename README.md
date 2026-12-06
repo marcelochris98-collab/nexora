@@ -28,6 +28,7 @@ pnpm install --frozen-lockfile
 ## Développement
 
 ```bash
+cp .env.example .env.local
 pnpm dev
 ```
 
@@ -35,6 +36,12 @@ Ouvre [http://localhost:3000](http://localhost:3000). Next.js choisit un autre
 port si le port 3000 est déjà occupé.
 
 La page d'accueil se trouve dans `src/app/page.tsx`.
+
+Pour le client Supabase local, démarre les services avec `pnpm exec supabase
+start`, puis récupère la clé publique affichée par `pnpm exec supabase status`
+et renseigne `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dans `.env.local`. Seule la
+clé publique est destinée au navigateur; ne copie jamais `SECRET_KEY` ou
+`SERVICE_ROLE_KEY` dans une variable `NEXT_PUBLIC_`.
 
 ## Composants d'interface
 
@@ -56,6 +63,8 @@ schéma](docs/database/schema.md).
 ## Documentation et contribution
 
 - [Avancement du Sprint 0](docs/backlog.md)
+- [Suivi opérationnel du Sprint 0](docs/sprint-0.md)
+- [Développement Supabase local](docs/database/local-development.md)
 - [Contribuer au projet](CONTRIBUTING.md)
 - [Conventions API](docs/api/conventions.md)
 - [Cadre de conformité](docs/legal/compliance.md)
@@ -71,7 +80,11 @@ pnpm typecheck
 pnpm lint
 pnpm format:check
 pnpm build
+pnpm test:unit
 ```
+
+`pnpm test` exécute les tests unitaires et la suite SQL. Pour exécuter la suite
+complète, démarrez d'abord Supabase local avec `pnpm exec supabase start`.
 
 Pour corriger le formatage et appliquer les corrections ESLint :
 

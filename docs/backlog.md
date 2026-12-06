@@ -1,8 +1,7 @@
 # Registre du Sprint 0
 
-Les statuts ci-dessous reflètent le dépôt après la réalisation de NX-005.
-« Terminé » signifie que le périmètre technique correspondant a été réalisé et
-vérifié; cela ne valide pas les fonctionnalités métier futures.
+Les statuts suivent la branche d'intégration Sprint 0. Le suivi détaillé par
+sous-étape se trouve dans [docs/sprint-0.md](sprint-0.md).
 
 ## Initialisation — 7 tâches
 
@@ -24,23 +23,26 @@ vérifié; cela ne valide pas les fonctionnalités métier futures.
 | NX-003 | Tailwind CSS et shadcn/ui               | Terminé |
 | NX-004 | Architecture modulaire documentée       | Terminé |
 | NX-005 | Documentation V4 et registre            | Terminé |
-| NX-006 | Identité visuelle et composants de base | À faire |
-| NX-007 | Supabase et PostgreSQL                  | À faire |
-| NX-008 | Migrations et modèle de données         | À faire |
-| NX-009 | Tests automatisés                       | À faire |
-| NX-010 | CI/CD et test d'hébergement             | À faire |
-| NX-011 | Audit et validation du Sprint 0         | À faire |
+| NX-006 | Identité visuelle et composants de base | Terminé |
+| NX-007 | Supabase et PostgreSQL                  | Terminé |
+| NX-008 | Migrations et modèle de données         | Terminé |
+| NX-009 | Tests automatisés                       | Terminé |
+| NX-010 | CI/CD et test d'hébergement             | Terminé |
+| NX-011 | Audit et validation du Sprint 0         | Terminé |
 
-Après NX-005, 11 des 17 tâches initiales sont terminées (environ 65 %). Le
-pourcentage ne tient pas compte de l'effort relatif entre tâches.
+Les tickets NX-007 à NX-009 ont été intégrés depuis `chris-database` et
+revalidés sur cette branche avec Supabase local.
+
+NX-006 : la page d'accueil, les composants partagés et les polices locales sont
+intégrés. La photo d'accueil est utilisée comme arrière-plan après confirmation
+des droits par le responsable; les autres photos et les variantes de logo non
+confirmées restent exclues.
 
 ## Points ouverts à suivre
 
-- NX-006 : récupérer le logo source validé et les photographies d'origine;
-  vérifier les licences avant intégration.
-- NX-008/NX-009 : traduire le modèle V4 en migrations puis tester contraintes,
-  transactions et RLS. Aucune migration complète n'est encore exécutée.
-- NX-010 : vérifier la compatibilité réelle de Next.js avec l'adaptateur
-  Cloudflare retenu; aucun déploiement public n'est autorisé à ce stade.
-- NX-011 : ne clôturer que lorsque les contrôles prévus existent, passent et
-  que les blocages sont explicitement résolus.
+- NX-006 : récupérer une variante de logo explicitement approuvée.
+- Les photos Jobs, Services, Career et Companies restent locales et ignorées
+  jusqu'à validation des droits.
+- L'ancienne branche publique `chris-ui` conserve des photos non confirmées
+  dans son historique. Elles ne sont pas présentes dans la branche intégrée;
+  l'historique distant n'a pas été réécrit.
