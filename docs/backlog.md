@@ -31,7 +31,7 @@ vérifié; cela ne valide pas les fonctionnalités métier futures.
 | NX-008 | Migrations et modèle de données         | Terminé  |
 | NX-009 | Tests automatisés                       | Terminé  |
 | NX-010 | CI/CD et test d'hébergement             | Bloqué   |
-| NX-011 | Audit et validation du Sprint 0         | À faire  |
+| NX-011 | Audit et validation du Sprint 0         | Bloqué   |
 
 Après NX-005, 11 des 17 tâches initiales sont terminées (environ 65 %). Le
 pourcentage ne tient pas compte de l'effort relatif entre tâches.
@@ -53,5 +53,5 @@ pourcentage ne tient pas compte de l'effort relatif entre tâches.
 - NX-010 : le CI et le build OpenNext passent localement, mais le preview
   Cloudflare renvoie HTTP 500 avec Cache Components. La compatibilité runtime
   reste à valider; aucun déploiement public n'est autorisé.
-- NX-011 : ne clôturer que lorsque les contrôles prévus existent, passent et
-  que les blocages sont explicitement résolus.
+- NX-011 : audit local effectué, mais la clôture reste bloquée par NX-006
+  (UI/assets non intégrés) et NX-010 (preview Cloudflare HTTP 500).

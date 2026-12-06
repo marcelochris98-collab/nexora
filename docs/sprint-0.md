@@ -14,7 +14,7 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | NX-008          | Terminé  | Schéma, contraintes, RLS, Storage, seed fictif, validation locale et types générés vérifiés.         |
 | NX-009          | Terminé  | Tests unitaires et SQL automatisés; `pnpm test` passe avec le stack Supabase local.                  |
 | NX-010          | Bloqué   | CI et build OpenNext ajoutés; le Worker local renvoie 500 avec Cache Components.                     |
-| NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
+| NX-011          | Bloqué   | Audit réalisé; clôture refusée tant que NX-006 et NX-010 ne sont pas résolus.                        |
 
 ## NX-007.1 — Supabase local
 
@@ -193,6 +193,26 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
   avec la configuration Next.js existante. Le CI vérifie le build OpenNext,
   pas l'exécution Worker.
 
+## NX-011 — Audit final et clôture
+
+- Contrôles locaux réussis : `pnpm format:check`, `pnpm lint`,
+  `pnpm typecheck`, quatre tests unitaires, `pnpm db:validate`, `pnpm build`
+  et `pnpm hosting:build`. Le preview Worker retourne toujours HTTP 500.
+- Aucun document privé, PDF V4, fichier `.env` local ou clé privée n'est suivi
+  dans `HEAD`. La recherche de motifs courants de secrets dans l'historique
+  textuel accessible n'a rien trouvé; ce contrôle ciblé ne remplace pas un
+  scanner spécialisé de secrets.
+- `chris-database` et `chris-ui` ne sont pas intégrées dans `develop`.
+  `chris-ui` a six commits d'avance; son arbre courant a retiré les cinq
+  photographies, mais celles-ci demeurent dans son historique public. Les
+  droits ne sont pas confirmés et aucun historique n'a été réécrit.
+- Aucun push, merge vers `develop` ou déploiement n'a été effectué. Le workflow
+  GitHub n'a pas été déclenché à distance; seules ses commandes ont été
+  vérifiées localement.
+- **Décision : ne pas déclarer le Sprint 0 clôturé.** NX-011 est audité, mais
+  reste bloqué par NX-010 (preview Cloudflare en échec) et NX-006 (UI non
+  intégrée, droits des photos et approbation des assets à régler).
+
 ## Blocages et branches
 
 - `develop` ne contient pas les commits de `chris-ui`; aucune fusion n'a été
@@ -200,8 +220,8 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Les photos Pexels restent locales et ignorées tant que les droits ne sont pas
   confirmés. Un ancien commit les conserve dans l'historique public de
   `chris-ui`; il n'a pas été réécrit.
-- NX-010 demeure bloqué par l'exécution Cloudflare; NX-011 et l'intégration
-  NX-006 restent nécessaires avant de clôturer le Sprint 0 et d'engager le
-  Sprint 1.
+- NX-010 et NX-011 restent bloqués pour la clôture du Sprint 0; NX-006 n'est
+  pas intégré. Le Sprint 1 ne doit pas commencer avant résolution et validation
+  de ces blocages.
 
 La branche `chris-database` a été créée depuis `develop` local (`e1ec2e8`).

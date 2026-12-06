@@ -25,9 +25,10 @@ ne constituent pas à elles seules une approbation de production.
 
 ## D-003 — Supabase et PostgreSQL
 
-**Statut : cible validée, intégration non commencée.** Supabase PostgreSQL,
-Auth et Storage sont la cible du Sprint 0. Les migrations, clients, règles RLS
-et tests restent à réaliser dans NX-007 à NX-009. Aucun ORM n'est prévu.
+**Statut : intégration locale du Sprint 0 vérifiée; aucune instance distante
+n'est configurée.** Supabase PostgreSQL, Auth et Storage sont la cible. Les
+migrations, clients, règles RLS et tests locaux ont été réalisés dans NX-007 à
+NX-009. Aucun ORM n'est prévu.
 
 ## D-004 — Hébergement Cloudflare conditionnel
 
