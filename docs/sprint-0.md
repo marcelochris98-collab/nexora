@@ -11,7 +11,7 @@ présents uniquement sur d'autres branches ne sont pas considérés comme intég
 | NX-002 à NX-005 | Terminés | TypeScript, interface, architecture et documentation de base présents dans `develop`.                |
 | NX-006          | En cours | Les travaux UI sont sur `chris-ui`, non intégrés à `develop`; les droits photo restent non vérifiés. |
 | NX-007          | Terminé  | CLI, services locaux, clients et documentation sont configurés et vérifiés.                          |
-| NX-008          | En cours | Les 36 tables, contraintes, index et triggers sont définis; RLS, Storage et types restent à faire.   |
+| NX-008          | En cours | Les 36 tables, contraintes, index, RLS et Storage sont appliqués localement; types générés à faire.  |
 | NX-009          | À faire  | Aucun runner de test n'est configuré.                                                                |
 | NX-010          | À faire  | Aucun workflow CI n'est présent.                                                                     |
 | NX-011          | À faire  | Audit final et clôture non réalisés.                                                                 |
@@ -110,7 +110,30 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Les migrations de schéma et de contraintes ont été appliquées ensemble sur
   PostgreSQL jetable. Des tests avec données fictives ont vérifié le rejet de
   valeurs invalides, les doublons et les règles de références.
-- La migration a été relue; RLS et Storage demeurent NX-008.6.
+
+## NX-008.6 — RLS et Storage
+
+- RLS est activée sur les 36 tables publiques. Les droits SQL sont accordés
+  explicitement; les colonnes d'identification interne sont exclues des lectures
+  publiques lorsque les données sont exposées.
+- Les données personnelles et éléments Career non publics restent réservés au
+  titulaire et aux accès explicitement autorisés. Formation, expériences et
+  portfolio ne sont publics que si le profil l'est; les objectifs de carrière
+  restent privés dans tous les cas. Les rôles ne sont pas modifiables par les
+  utilisateurs.
+- Les buckets `profile-avatars`, `professional-documents`, `service-evidence`
+  et `commercial-agreements` sont privés. Les accès Storage sont limités aux
+  objets sous le dossier UUID de l'utilisateur connecté.
+- La chaîne des six migrations a été appliquée au Supabase local sans reset.
+  Les tests `supabase/tests/rls.sql` utilisent des comptes fictifs et une
+  transaction annulée; ils couvrent les lectures publiques, propriétaire,
+  tiers et administrateur, les modifications de privilèges et l'isolation
+  des fichiers.
+- Vérifications : 36/36 tables publiques avec RLS, quatre buckets privés,
+  tests SQL réussis et `supabase db lint --schema public,private --fail-on error`
+  sans erreur.
+- NX-008.7 (seed fictif et types générés) reste à réaliser; les tests
+  reproductibles étendus relèvent aussi de NX-009.
 
 ## Blocages et branches
 
@@ -119,7 +142,7 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Les photos Pexels restent locales et ignorées tant que les droits ne sont pas
   confirmés. Un ancien commit les conserve dans l'historique public de
   `chris-ui`; il n'a pas été réécrit.
-- NX-008, NX-009, NX-010 et NX-011 restent nécessaires avant que S1-01 puisse
-  s'appuyer sur un schéma et des politiques RLS validés.
+- NX-008.7, NX-009, NX-010 et NX-011 restent nécessaires avant de clôturer le
+  Sprint 0 et d'engager le Sprint 1.
 
 La branche `chris-database` a été créée depuis `develop` local (`e1ec2e8`).

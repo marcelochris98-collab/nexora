@@ -38,11 +38,13 @@ projection contrôlée des données Career, pas un duplicata de ces données.
 NX-007 configure Supabase local. NX-008 implémente le modèle par migrations
 horodatées, puis NX-009 vérifie les contraintes et permissions. Les 36 tables
 des six domaines sont maintenant représentées dans les migrations et ont été
-créées en séquence sur un PostgreSQL jetable. NX-008.5 ajoute les contraintes
-métier, index et triggers; cette migration a aussi été appliquée sur une base
-jetable. RLS, Storage et types générés restent à implémenter et vérifier. Les
-règles conditionnelles doivent être testées au lieu d'être considérées comme
-garanties par la seule documentation V4.
+créées en séquence sur un PostgreSQL jetable et appliquées au Supabase local.
+NX-008.5 ajoute les contraintes métier, index et triggers. NX-008.6 active RLS
+sur les 36 tables publiques et crée les buckets privés; les tests SQL
+transactionnels et `supabase db lint` passent sur le stack local. Les types
+générés et le seed fictif restent à réaliser dans NX-008.7. Les règles
+conditionnelles doivent être testées au lieu d'être considérées comme garanties
+par la seule documentation V4.
 
 Voir les [décisions d'architecture](../architecture/decisions.md) et le
 [backlog Sprint 0](../backlog.md).
