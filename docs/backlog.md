@@ -1,0 +1,48 @@
+# Registre du Sprint 0
+
+Les statuts suivent la branche d'intégration Sprint 0. Le suivi détaillé par
+sous-étape se trouve dans [docs/sprint-0.md](sprint-0.md).
+
+## Initialisation — 7 tâches
+
+| Tâche                             | Statut  |
+| --------------------------------- | ------- |
+| Vérifier Node.js, npm et pnpm     | Terminé |
+| Vérifier Git et Docker            | Terminé |
+| Vérifier Docker Compose           | Terminé |
+| Configurer les extensions VS Code | Terminé |
+| Créer le dépôt GitHub public      | Terminé |
+| Définir les conventions Git       | Terminé |
+| Initialiser Next.js               | Terminé |
+
+## Tickets Sprint 0
+
+| Ticket | Périmètre                               | Statut  |
+| ------ | --------------------------------------- | ------- |
+| NX-002 | TypeScript, ESLint et scripts qualité   | Terminé |
+| NX-003 | Tailwind CSS et shadcn/ui               | Terminé |
+| NX-004 | Architecture modulaire documentée       | Terminé |
+| NX-005 | Documentation V4 et registre            | Terminé |
+| NX-006 | Identité visuelle et composants de base | Terminé |
+| NX-007 | Supabase et PostgreSQL                  | Terminé |
+| NX-008 | Migrations et modèle de données         | Terminé |
+| NX-009 | Tests automatisés                       | Terminé |
+| NX-010 | CI/CD et test d'hébergement             | Terminé |
+| NX-011 | Audit et validation du Sprint 0         | Terminé |
+
+Les tickets NX-007 à NX-009 ont été intégrés depuis `chris-database` et
+revalidés sur cette branche avec Supabase local.
+
+NX-006 : la page d'accueil, les composants partagés et les polices locales sont
+intégrés. La photo d'accueil est utilisée comme arrière-plan après confirmation
+des droits par le responsable; les autres photos et les variantes de logo non
+confirmées restent exclues.
+
+## Points ouverts à suivre
+
+- NX-006 : récupérer une variante de logo explicitement approuvée.
+- Les photos Jobs, Services, Career et Companies restent locales et ignorées
+  jusqu'à validation des droits.
+- L'ancienne branche publique `chris-ui` conserve des photos non confirmées
+  dans son historique. Elles ne sont pas présentes dans la branche intégrée;
+  l'historique distant n'a pas été réécrit.

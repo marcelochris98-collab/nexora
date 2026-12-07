@@ -1,0 +1,51 @@
+# État du schéma de données
+
+## Source et statut
+
+Le modèle de référence est le MCD/MLD et le dictionnaire du cahier des charges
+V4 conservé localement. Le complément V4 décrit 36 tables réparties dans six
+domaines. Le PDF intégral n'est pas publié dans ce dépôt; ne pas en recopier le
+dictionnaire détaillé sans autorisation.
+
+| Domaine        | Périmètre                                                        |
+| -------------- | ---------------------------------------------------------------- |
+| Identity       | Comptes, rôles, profils, compétences et référentiels             |
+| Jobs           | Entreprises, sources, offres et favoris                          |
+| Services       | Demandes, propositions, présélection, attribution et réalisation |
+| Career         | Formation, expérience, portfolio et références                   |
+| Business       | Commissions, suivi des paiements et prospection                  |
+| Administration | Notifications, signalements, audit et consentements              |
+
+Les comptes Supabase Auth sont techniques et hors du décompte métier. Un
+utilisateur peut cumuler plusieurs rôles. Le passeport professionnel est une
+projection contrôlée des données Career, pas un duplicata de ces données.
+
+## Principes de mise en œuvre
+
+- Utiliser des migrations Supabase horodatées et ordonnées par dépendances.
+- Porter les invariants dans la base lorsque pertinent : clés étrangères,
+  unicité, contraintes `CHECK`, transactions et index justifiés par les accès.
+- Activer RLS sur les tables exposées et séparer les politiques par opération.
+  RLS ne masque pas les colonnes : utiliser des projections ou vues sûres pour
+  les données publiques.
+- Garder privées par défaut les données de profil, propositions, documents,
+  prospection, paiements et audit; tester les accès anonyme, propriétaire,
+  tiers et administrateur.
+- N'utiliser que des données fictives dans les seeds et environnements de test.
+
+## État d'avancement
+
+NX-007 configure Supabase local. NX-008 implémente le modèle par migrations
+horodatées, puis NX-009 vérifie les contraintes et permissions. Les 36 tables
+des six domaines sont maintenant représentées dans les migrations et ont été
+créées en séquence sur un PostgreSQL jetable et appliquées au Supabase local.
+NX-008.5 ajoute les contraintes métier, index et triggers. NX-008.6 active RLS
+sur les 36 tables publiques et crée les buckets privés; les tests SQL
+transactionnels et `supabase db lint` passent sur le stack local. NX-008.7
+ajoute un seed local fictif et idempotent, les commandes de validation
+reproductibles et les types TypeScript générés depuis le schéma public.
+Les règles conditionnelles doivent être testées au lieu d'être considérées
+comme garanties par la seule documentation V4.
+
+Voir les [décisions d'architecture](../architecture/decisions.md) et le
+[backlog Sprint 0](../backlog.md).
