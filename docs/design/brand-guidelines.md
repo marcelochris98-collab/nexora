@@ -62,3 +62,9 @@ et le formulaire sur fond blanc. La photo est déclarée dans la règle CSS
 pour ordinateur et le navigateur la demande uniquement à ce seuil.
 `AuthLogo` conserve les couleurs du monogramme à partir du PNG officiel,
 avec le mot-symbole blanc sur la photo et vert sur fond blanc.
+
+Sur la connexion, les champs avec icône mesurent 48 px de haut. Le bouton
+émeraude « Se connecter » occupe toute la largeur et mesure au moins 52 px.
+Un trait gris sépare le bouton des liens de création de compte et de
+vérification. Le lien de récupération est aligné à droite sous le champ
+du mot de passe.

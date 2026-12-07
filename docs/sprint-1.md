@@ -172,3 +172,7 @@ occupent la page blanche. La photo est chargée à partir de 1024 px.
 `/verification-email`, `/mot-de-passe-oublie` et `/reinitialisation`
 renvoient à `/connexion`. Les détails sont consignés dans les
 [consignes d’identité visuelle](design/brand-guidelines.md).
+
+Le formulaire de connexion conserve l’accès à la récupération, à
+l’inscription et à la vérification e-mail. Le bouton émeraude pleine
+largeur et le séparateur structurent l’accès à ces parcours.

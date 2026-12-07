@@ -358,6 +358,13 @@ test("les écrans d’auth restent accessibles et responsives", async ({
         await expect(main.getByRole("img", { name: "Nexora" })).toBeVisible();
         await expect(title).toBeVisible();
         await expect(submit).toBeVisible();
+        if (route === "/connexion") {
+          const submitBounds = await submit.boundingBox();
+          const formBounds = await form.boundingBox();
+          expect(submitBounds.height).toBeGreaterThanOrEqual(50);
+          expect(submitBounds.width).toBe(formBounds.width);
+          await expect(form.getByRole("separator")).toBeVisible();
+        }
         await expect(form.locator("img")).toHaveCount(0);
         await page.evaluate(() => document.fonts.ready);
         await expect(main).toHaveCSS("background-color", "rgb(255, 255, 255)");
@@ -448,6 +455,15 @@ test("les contrôles et les liens d’auth fonctionnent sur mobile au clavier", 
   await expect(password).toHaveAttribute("type", "text");
   await page.keyboard.press("Enter");
   await expect(password).toHaveAttribute("type", "password");
+  await page
+    .getByRole("button", { name: "Se connecter", exact: true })
+    .press("Enter");
+  await expect(
+    page.getByLabel("Adresse e-mail", { exact: true }),
+  ).toHaveAccessibleDescription("Saisis une adresse e-mail valide.");
+  await expect(password).toHaveAccessibleDescription(
+    "Saisis ton mot de passe.",
+  );
 
   await page.getByRole("link", { name: "Créer un compte" }).press("Enter");
   await expect(page).toHaveURL(/\/inscription$/);

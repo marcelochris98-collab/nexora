@@ -76,11 +76,7 @@ export function LoginForm() {
       >
         {isSubmitting ? "Connexion en cours…" : "Se connecter"}
       </Button>
-      <div className="flex items-center gap-4 text-sm text-muted-foreground">
-        <span aria-hidden="true" className="h-px flex-1 bg-border" />
-        <span>ou</span>
-        <span aria-hidden="true" className="h-px flex-1 bg-border" />
-      </div>
+      <hr className="h-px border-0 bg-border" />
       <div className="grid justify-items-center gap-1 text-center text-sm">
         <p>
           Vous n’avez pas encore de compte ?{" "}
