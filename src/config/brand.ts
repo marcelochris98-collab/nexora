@@ -10,6 +10,15 @@ export const brandConfig = {
   },
 } as const;
 
+export const pageBackgrounds = {
+  home: "/images/home/home-hero.jpg",
+  authentication: "/images/home/home-hero.jpg",
+  jobs: "/images/jobs/jobs-hero.webp",
+  services: "/images/services/services-hero.webp",
+  career: "/images/career/career-hero.webp",
+  companies: "/images/companies/companies-hero.webp",
+} as const;
+
 export const primaryNavigation = [
   { label: "Jobs", href: "/#jobs" },
   { label: "Services", href: "/#services" },
