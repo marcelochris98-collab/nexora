@@ -1,5 +1,4 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { setTimeout as delay } from "node:timers/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import {
@@ -115,7 +114,14 @@ test("inscription, sessions, récupération, profil et paramètres", async ({
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "invalide ou a expiré",
   );
-  await delay(1100);
+  localSql(
+    `update auth.users set confirmation_sent_at = now() - interval '2 hours' where email = '${email}'`,
+  );
+  await page.reload();
+  await confirmEmail(page, email, initialCode);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "invalide ou a expiré",
+  );
   await page.getByRole("button", { name: "Renvoyer le code" }).click();
   await expect(page.getByRole("main").getByRole("status")).toContainText(
     "un nouveau code a été envoyé",
@@ -206,6 +212,8 @@ test("inscription, sessions, récupération, profil et paramètres", async ({
   await expect(page.getByRole("main").getByRole("status")).toContainText(
     "Ton mot de passe a été modifié",
   );
+  await expect(page).toHaveURL(/\/reinitialisation$/);
+  await expect(page).toHaveURL(/\/connexion$/);
   await submitRecovery(page, recovery);
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Ce lien est invalide, expiré ou a déjà été utilisé",
@@ -319,6 +327,8 @@ test("les écrans d’auth restent accessibles et responsives", async ({
     { width: 1440, height: 900 },
     { width: 1366, height: 768 },
     { width: 1280, height: 720 },
+    { width: 1024, height: 768 },
+    { width: 1023, height: 768 },
     { width: 768, height: 1024 },
     { width: 390, height: 844 },
     { width: 360, height: 640 },
@@ -358,11 +368,11 @@ test("les écrans d’auth restent accessibles et responsives", async ({
         await expect(main.getByRole("img", { name: "Nexora" })).toBeVisible();
         await expect(title).toBeVisible();
         await expect(submit).toBeVisible();
+        const submitBounds = await submit.boundingBox();
+        const formBounds = await form.boundingBox();
+        expect(submitBounds.height).toBeGreaterThanOrEqual(50);
+        expect(submitBounds.width).toBe(formBounds.width);
         if (route === "/connexion") {
-          const submitBounds = await submit.boundingBox();
-          const formBounds = await form.boundingBox();
-          expect(submitBounds.height).toBeGreaterThanOrEqual(50);
-          expect(submitBounds.width).toBe(formBounds.width);
           await expect(form.getByRole("separator")).toBeVisible();
         }
         if (route === "/inscription") {
@@ -404,9 +414,9 @@ test("les écrans d’auth restent accessibles et responsives", async ({
           ),
         ).toBe(true);
 
-        const formBounds = await formPanel.boundingBox();
-        expect(formBounds.y).toBe(0);
-        expect(formBounds.height).toBeGreaterThanOrEqual(viewport.height);
+        const formPanelBounds = await formPanel.boundingBox();
+        expect(formPanelBounds.y).toBe(0);
+        expect(formPanelBounds.height).toBeGreaterThanOrEqual(viewport.height);
         if (viewport.width >= 1024) {
           await expect(photoPanel).toHaveCSS(
             "background-image",
@@ -415,17 +425,17 @@ test("les écrans d’auth restent accessibles et responsives", async ({
           const photoBounds = await photoPanel.boundingBox();
           expect(photoBounds.x).toBe(0);
           expect(photoBounds.width).toBe(viewport.width / 2);
-          expect(formBounds.x).toBe(photoBounds.width);
-          expect(formBounds.width).toBe(photoBounds.width);
-          expect(formBounds.height).toBe(photoBounds.height);
+          expect(formPanelBounds.x).toBe(photoBounds.width);
+          expect(formPanelBounds.width).toBe(photoBounds.width);
+          expect(formPanelBounds.height).toBe(photoBounds.height);
           await expect
             .poll(() => photoRequests)
             .toBeGreaterThan(previousPhotoRequests);
         } else {
           await expect(photoPanel).toBeHidden();
           await expect(photoPanel).toHaveCSS("background-image", "none");
-          expect(formBounds.x).toBe(0);
-          expect(formBounds.width).toBe(viewport.width);
+          expect(formPanelBounds.x).toBe(0);
+          expect(formPanelBounds.width).toBe(viewport.width);
           expect(photoRequests).toBe(previousPhotoRequests);
         }
         await submit.scrollIntoViewIfNeeded();
@@ -439,7 +449,11 @@ test("les écrans d’auth restent accessibles et responsives", async ({
           expect(audit.violations.map(({ id }) => id)).toEqual([]);
         }
 
-        if (route === "/connexion" || route === "/inscription") {
+        if (
+          (route === "/connexion" || route === "/inscription") &&
+          viewport.width !== 1023 &&
+          viewport.width !== 1024
+        ) {
           await page.screenshot({
             path: testInfo.outputPath(`${route.slice(1)}-${size}.png`),
             fullPage: true,
@@ -554,6 +568,14 @@ test("les contrôles et les liens d’auth fonctionnent sur mobile au clavier", 
   await expect(page).toHaveURL(/\/connexion$/);
   await page.getByRole("link", { name: "Retour à l’accueil" }).press("Enter");
   await expect(page).toHaveURL("/");
+
+  for (const route of ["/inscription", "/reinitialisation"]) {
+    await page.goto(route);
+    await page
+      .getByRole("link", { name: "Retour à la connexion", exact: true })
+      .press("Enter");
+    await expect(page).toHaveURL(/\/connexion$/);
+  }
 });
 
 function makeTotp(secret) {

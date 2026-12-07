@@ -15,6 +15,7 @@ import {
   type VerificationValues,
 } from "../schemas/registration";
 import { AuthField } from "./auth-field";
+import { authInputClassName, authSubmitClassName } from "./auth-form-styles";
 
 export function VerificationForm() {
   const [verified, setVerified] = useState(false);
@@ -110,6 +111,7 @@ export function VerificationForm() {
         label="Adresse e-mail utilisée à l’inscription"
         type="email"
         autoComplete="email"
+        className={authInputClassName}
         maxLength={254}
         disabled={pending}
         error={errors.email?.message}
@@ -121,6 +123,7 @@ export function VerificationForm() {
         label="Code à 6 chiffres"
         inputMode="numeric"
         autoComplete="one-time-code"
+        className={authInputClassName}
         disabled={pending}
         error={errors.code?.message}
         required
@@ -137,7 +140,7 @@ export function VerificationForm() {
           {feedback.message}
         </p>
       )}
-      <Button type="submit" disabled={pending} className="min-h-11 w-full">
+      <Button type="submit" disabled={pending} className={authSubmitClassName}>
         {isSubmitting ? "Vérification en cours…" : "Vérifier mon adresse"}
       </Button>
       <Button

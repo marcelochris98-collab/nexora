@@ -180,3 +180,10 @@ largeur et le séparateur structurent l’accès à ces parcours.
 L’inscription présente trois cartes Candidat, Prestataire et Client
 sélectionnables simultanément. Le formulaire conserve le consentement à
 l’essai local, les indications Mailpit et l’accès au parcours de vérification.
+
+La recette plein écran couvre les cinq routes de 360 × 640 à 1920 × 1080.
+Elle vérifie les deux colonnes et les requêtes photo à 1023 et 1024 px,
+les liens de retour au clavier, l’expiration du code de vérification et le
+retour à la connexion après la réinitialisation. `pnpm test:e2e` produit
+une capture de la connexion et de l’inscription à chacune des sept tailles
+de référence.

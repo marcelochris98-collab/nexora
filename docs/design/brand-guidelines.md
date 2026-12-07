@@ -74,3 +74,7 @@ placent sur une ligne quand la place le permet. Les cartes Candidat,
 Prestataire et Client affichent une icône émeraude sur un fond vert clair.
 Chaque carte cochée conserve sa propre coche en haut à droite, sa bordure
 émeraude et son fond vert clair.
+
+La vérification et la récupération réutilisent les mêmes dimensions de
+champs et de boutons. Après une réinitialisation réussie, la confirmation
+s’affiche brièvement avant le retour automatique à la connexion.

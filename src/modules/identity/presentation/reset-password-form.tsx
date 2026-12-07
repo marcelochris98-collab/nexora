@@ -2,14 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { completePasswordRecovery } from "../application/recovery-actions";
 import { recoveryFormSchema } from "../schemas/registration";
 import { AuthField } from "./auth-field";
+import { authInputClassName, authSubmitClassName } from "./auth-form-styles";
 
 export function ResetPasswordForm() {
+  const router = useRouter();
   const [result, setResult] = useState<{ error: string | null }>();
   const {
     register,
@@ -19,14 +22,22 @@ export function ResetPasswordForm() {
     resolver: zodResolver(recoveryFormSchema),
   });
 
-  if (result && !result.error) {
+  const succeeded = result?.error === null;
+  useEffect(() => {
+    if (!succeeded) return;
+    const timeout = window.setTimeout(() => router.replace("/connexion"), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [router, succeeded]);
+
+  if (succeeded) {
     return (
       <div className="grid gap-3">
         <p role="status" className="font-medium text-primary">
-          Ton mot de passe a été modifié.
+          Ton mot de passe a été modifié. Retour à la connexion dans un instant.
         </p>
         <Link
           href="/connexion"
+          replace
           className="text-sm font-medium text-primary underline underline-offset-4"
         >
           Me connecter
@@ -72,6 +83,7 @@ export function ResetPasswordForm() {
         label="Nouveau mot de passe (8 caractères minimum)"
         type="password"
         autoComplete="new-password"
+        className={authInputClassName}
         required
         error={errors.password?.message}
         disabled={isSubmitting}
@@ -82,6 +94,7 @@ export function ResetPasswordForm() {
         label="Confirmer le nouveau mot de passe"
         type="password"
         autoComplete="new-password"
+        className={authInputClassName}
         required
         error={errors.confirmPassword?.message}
         disabled={isSubmitting}
@@ -91,7 +104,11 @@ export function ResetPasswordForm() {
           {result.error}
         </p>
       )}
-      <Button type="submit" className="min-h-11" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        className={authSubmitClassName}
+        disabled={isSubmitting}
+      >
         {isSubmitting ? "Mise à jour…" : "Changer mon mot de passe"}
       </Button>
       <Link

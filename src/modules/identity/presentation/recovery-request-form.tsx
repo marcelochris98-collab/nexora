@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { requestPasswordRecovery } from "../application/recovery-actions";
 import { resendVerificationSchema } from "../schemas/registration";
 import { AuthField } from "./auth-field";
+import { authInputClassName, authSubmitClassName } from "./auth-form-styles";
 
 export function RecoveryRequestForm() {
   const [result, setResult] = useState<{ error: string | null }>();
@@ -38,6 +39,7 @@ export function RecoveryRequestForm() {
         label="Adresse e-mail"
         type="email"
         autoComplete="email"
+        className={authInputClassName}
         required
         error={errors.email?.message}
         disabled={isSubmitting}
@@ -53,7 +55,11 @@ export function RecoveryRequestForm() {
           été envoyé.
         </p>
       )}
-      <Button type="submit" className="min-h-11" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        className={authSubmitClassName}
+        disabled={isSubmitting}
+      >
         {isSubmitting ? "Envoi en cours…" : "Envoyer le lien"}
       </Button>
     </form>
