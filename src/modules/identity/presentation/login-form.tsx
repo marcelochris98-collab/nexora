@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { signIn } from "../application/session-actions";
 import { loginSchema, type LoginValues } from "../schemas/registration";
 import { AuthField } from "./auth-field";
+import { authInputClassName, authSubmitClassName } from "./auth-form-styles";
 
 export function LoginForm() {
   const [error, setError] = useState<string>();
@@ -37,7 +38,7 @@ export function LoginForm() {
         autoComplete="username"
         placeholder="Votre adresse e-mail"
         startIcon={<Mail className="size-5" />}
-        className="h-12 rounded-[0.6875rem]"
+        className={authInputClassName}
         required
         error={errors.email?.message}
         disabled={isSubmitting}
@@ -51,7 +52,7 @@ export function LoginForm() {
           autoComplete="current-password"
           placeholder="Votre mot de passe"
           startIcon={<Lock className="size-5" />}
-          className="h-12 rounded-[0.6875rem]"
+          className={authInputClassName}
           required
           error={errors.password?.message}
           disabled={isSubmitting}
@@ -71,7 +72,7 @@ export function LoginForm() {
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="h-12 w-full rounded-[0.6875rem] text-base font-semibold hover:bg-[color-mix(in_oklch,var(--primary),var(--foreground)_15%)]"
+        className={authSubmitClassName}
       >
         {isSubmitting ? "Connexion en cours…" : "Se connecter"}
       </Button>

@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function RegistrationPage() {
   return (
     <AuthLayout
-      title="Créer un compte"
-      description="Inscription de test sur Nexora. Un code sera envoyé pour vérifier ton adresse e-mail."
+      title="Créez votre compte"
+      description="Rejoignez la communauté Nexora et accédez à toutes les opportunités."
     >
       <RegistrationForm />
     </AuthLayout>

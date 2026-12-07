@@ -38,7 +38,7 @@ async function signUp(page, email) {
   await page
     .getByRole("checkbox", { name: "J’accepte les conditions du test local." })
     .check();
-  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await page.getByRole("button", { name: "S’inscrire", exact: true }).click();
   await expect(page).toHaveURL(/\/verification-email$/);
   return getMail(email, confirmationSubject);
 }
@@ -93,7 +93,7 @@ test("inscription, sessions, récupération, profil et paramètres", async ({
   const email = `e2e-${randomUUID()}@example.test`;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/inscription");
-  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await page.getByRole("button", { name: "S’inscrire", exact: true }).click();
   await expect(page.getByText("Saisis ton prénom.")).toBeVisible();
   const signupAudit = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
