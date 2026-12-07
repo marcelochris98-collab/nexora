@@ -282,6 +282,10 @@
           "subject": "Nexora — réinitialisation du mot de passe",
           "content_path": "./supabase/templates/recovery.html",
         },
+        "email_change": {
+          "subject": "Nexora — confirmation du changement d’adresse",
+          "content_path": "./supabase/templates/email-change.html",
+        },
       },
 
       // Use a production-ready SMTP server

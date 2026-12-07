@@ -9,6 +9,30 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      account_deletion_requests: {
+        Row: {
+          requested_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "account_deletion_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -1765,7 +1789,28 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      read_own_professional_profile: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          availability: string;
+          bio: string;
+          headline: string;
+          id: string;
+          portfolio_url: string;
+          visibility: string;
+        }[];
+      };
+      save_own_professional_profile: {
+        Args: {
+          p_availability: string;
+          p_bio: string;
+          p_headline: string;
+          p_portfolio_url: string;
+          p_skill_ids: string[];
+          p_visibility: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;

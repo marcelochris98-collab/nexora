@@ -6,7 +6,7 @@
 | S1-02 | Connexion et sessions                      | Vérifiée en local |
 | S1-03 | Réinitialisation du mot de passe           | Vérifiée en local |
 | S1-04 | Rôles, permissions et sécurité             | Vérifiée en local |
-| S1-05 | Espace utilisateur et profil professionnel | À faire           |
+| S1-05 | Espace utilisateur et profil professionnel | Vérifiée en local |
 | S1-06 | Tests et validation finale                 | À faire           |
 
 ## S1-01 — Inscription et vérification e-mail
@@ -101,3 +101,22 @@ l'accueil et les deux nouvelles pages en HTTP 200.
   Chromium a vérifié que le compte standard est refusé, qu'un administrateur
   sans TOTP doit configurer un facteur, que le mauvais code est refusé, que
   le bon code donne accès et qu'une nouvelle session redemande le TOTP.
+
+## S1-05 — Espace utilisateur et profil professionnel
+
+- `/espace` donne accès au profil et aux paramètres. Jobs, Services et Career
+  renvoient à leur présentation sur l'accueil et sont indiqués comme à venir.
+- `/profil` permet au titulaire de modifier ses informations, sa localité et
+  les données de son profil professionnel. Une transaction met à jour le
+  profil unique et ses compétences sans doublons. La visibilité par défaut
+  est privée. La photo est stockée dans un bucket privé et affichée par une
+  URL signée valable cinq minutes.
+- `/parametres` permet de confirmer un changement d'adresse depuis les deux
+  boîtes e-mail, de changer le mot de passe avec le mot de passe actuel et
+  d'enregistrer une demande de suppression. La demande est idempotente et
+  isolée par RLS. Le traitement des suppressions attend la politique de
+  conservation validée.
+- Les tests SQL, unitaires, ESLint, TypeScript et le build ont réussi. La
+  recette Chromium a vérifié la persistance des modifications, le passage à
+  la visibilité publique, la photo privée, le mot de passe, les deux liens
+  Mailpit et l'enregistrement de la demande de suppression.
