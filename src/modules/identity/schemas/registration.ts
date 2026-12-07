@@ -17,18 +17,32 @@ function name(label: string) {
     .max(100, `Ton ${label} doit contenir au maximum 100 caractères.`);
 }
 
+export const newPasswordSchema = z
+  .string()
+  .min(8, "Utilise au moins 8 caractères.")
+  .refine(
+    (value) => new TextEncoder().encode(value).length <= 72,
+    "Le mot de passe est trop long.",
+  );
+
+const confirmPassword = ({
+  password,
+  confirmPassword,
+}: {
+  password: string;
+  confirmPassword: string;
+}) => password === confirmPassword;
+const confirmationError = {
+  path: ["confirmPassword"],
+  message: "Les mots de passe ne correspondent pas.",
+};
+
 export const registrationSchema = z
   .object({
     firstName: name("prénom"),
     lastName: name("nom"),
     email,
-    password: z
-      .string()
-      .min(8, "Utilise au moins 8 caractères.")
-      .refine(
-        (value) => new TextEncoder().encode(value).length <= 72,
-        "Le mot de passe est trop long.",
-      ),
+    password: newPasswordSchema,
     confirmPassword: z.string(),
     roles: z
       .array(z.enum(registrationRoles, "Choisis un rôle proposé."))
@@ -42,10 +56,7 @@ export const registrationSchema = z
       .boolean()
       .refine(Boolean, "Accepte les conditions du test pour continuer."),
   })
-  .refine(({ password, confirmPassword }) => password === confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Les mots de passe ne correspondent pas.",
-  });
+  .refine(confirmPassword, confirmationError);
 
 export const resendVerificationSchema = z.object({ email });
 
@@ -59,6 +70,20 @@ export const verificationSchema = resendVerificationSchema.extend({
     .trim()
     .regex(/^\d{6}$/, "Saisis le code à 6 chiffres."),
 });
+
+export const recoveryPasswordSchema = z.object({
+  password: newPasswordSchema,
+  confirmPassword: z.string(),
+});
+export const recoveryFormSchema = recoveryPasswordSchema.refine(
+  confirmPassword,
+  confirmationError,
+);
+export const completeRecoverySchema = recoveryPasswordSchema
+  .extend({
+    tokenHash: z.string().regex(/^[a-z0-9_-]{32,128}$/i),
+  })
+  .refine(confirmPassword, confirmationError);
 
 export type RegistrationValues = z.infer<typeof registrationSchema>;
 export type VerificationValues = z.infer<typeof verificationSchema>;

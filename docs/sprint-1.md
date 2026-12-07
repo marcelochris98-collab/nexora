@@ -4,7 +4,7 @@
 | ----- | ------------------------------------------ | ----------------- |
 | S1-01 | Inscription et vérification e-mail         | Vérifiée en local |
 | S1-02 | Connexion et sessions                      | Vérifiée en local |
-| S1-03 | Réinitialisation du mot de passe           | À faire           |
+| S1-03 | Réinitialisation du mot de passe           | Vérifiée en local |
 | S1-04 | Rôles, permissions et sécurité             | À faire           |
 | S1-05 | Espace utilisateur et profil professionnel | À faire           |
 | S1-06 | Tests et validation finale                 | À faire           |
@@ -73,3 +73,15 @@ l'accueil et les deux nouvelles pages en HTTP 200.
   persistance après actualisation, le renouvellement d'une session dont
   l'expiration en cookie est dépassée, la déconnexion et le refus d'un cookie
   invalide.
+
+## S1-03 — Réinitialisation du mot de passe
+
+- `/mot-de-passe-oublie` renvoie le même message pour toute adresse au format
+  valide. Mailpit reçoit le lien quand Supabase trouve un compte concerné.
+- Le jeton se trouve dans le fragment du lien et est envoyé au serveur avec
+  le formulaire. Supabase le vérifie et le consomme avant le changement du
+  mot de passe. La session de récupération reste en mémoire côté serveur.
+- Les tests unitaires, le lint, TypeScript, le build et le parcours Chromium
+  ont réussi. Le test a ouvert un vrai lien Mailpit, rejeté un jeton invalide
+  puis un jeton déjà utilisé et confirmé que le nouveau mot de passe permet
+  de se reconnecter.

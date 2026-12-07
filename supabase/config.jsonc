@@ -278,6 +278,10 @@
           "subject": "Nexora — code de vérification",
           "content_path": "./supabase/templates/confirmation.html",
         },
+        "recovery": {
+          "subject": "Nexora — réinitialisation du mot de passe",
+          "content_path": "./supabase/templates/recovery.html",
+        },
       },
 
       // Use a production-ready SMTP server

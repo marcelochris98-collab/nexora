@@ -1,7 +1,7 @@
 "use server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import { getLocalEmailEnv } from "./local-email-env";
 import {
   registrationSchema,
   resendVerificationSchema,
@@ -17,19 +17,7 @@ const unavailable: Result = {
 };
 
 async function getRegistrationClient() {
-  try {
-    const { hostname, protocol } = new URL(getSupabasePublicEnv().url);
-    if (
-      protocol !== "http:" ||
-      !["localhost", "127.0.0.1", "[::1]"].includes(hostname)
-    ) {
-      return null;
-    }
-
-    return await createSupabaseServerClient();
-  } catch {
-    return null;
-  }
+  return getLocalEmailEnv() ? createSupabaseServerClient() : null;
 }
 
 export async function registerAccount(input: unknown): Promise<Result> {

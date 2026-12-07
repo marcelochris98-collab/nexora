@@ -58,6 +58,12 @@ export function LoginForm() {
       </Button>
       <div className="flex flex-wrap justify-between gap-2 text-sm">
         <Link
+          href="/mot-de-passe-oublie"
+          className="font-medium text-primary underline underline-offset-4"
+        >
+          Mot de passe oublié ?
+        </Link>
+        <Link
           href="/inscription"
           className="font-medium text-primary underline underline-offset-4"
         >
