@@ -304,6 +304,66 @@ test("inscription, sessions, récupération, profil et paramètres", async ({
   ).toBeVisible();
 });
 
+test("les écrans d’auth restent accessibles et responsives", async ({
+  page,
+}, testInfo) => {
+  const routes = [
+    "/connexion",
+    "/inscription",
+    "/verification-email",
+    "/mot-de-passe-oublie",
+    "/reinitialisation",
+  ];
+  const viewports = [
+    { name: "mobile", width: 390, height: 844 },
+    { name: "tablet", width: 768, height: 1024 },
+    { name: "desktop", width: 1280, height: 900 },
+  ];
+
+  for (const route of routes) {
+    for (const viewport of viewports) {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await page.goto(route);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }
+  }
+
+  for (const route of ["/connexion", "/inscription"]) {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(route);
+    const audit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(audit.violations.map(({ id }) => id)).toEqual([]);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/inscription");
+  await page.screenshot({
+    path: testInfo.outputPath("auth-mobile.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/connexion");
+  await page.screenshot({
+    path: testInfo.outputPath("auth-tablet.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/connexion");
+  await page.screenshot({
+    path: testInfo.outputPath("auth-desktop.png"),
+    fullPage: true,
+  });
+});
+
 function makeTotp(secret) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   const bits = [...secret.toUpperCase().replace(/=+$/, "")]

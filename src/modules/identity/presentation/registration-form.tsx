@@ -132,7 +132,7 @@ export function RegistrationForm() {
                   {...register("roles")}
                   type="checkbox"
                   value={role}
-                  className="sr-only"
+                  className="absolute inset-0 size-full cursor-pointer opacity-0"
                 />
                 <Icon aria-hidden="true" className="size-5 text-primary" />
                 {roleLabels[role]}
