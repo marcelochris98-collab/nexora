@@ -357,10 +357,18 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004
 
 do $$
 begin
-  if (select count(*) from public.profiles) <> 4 then
+  if (
+    select count(*) from public.profiles
+    where id between '00000000-0000-0000-0000-000000000001'::uuid
+      and '00000000-0000-0000-0000-000000000004'::uuid
+  ) <> 4 then
     raise exception 'Administrators must be able to review profiles';
   end if;
-  if (select count(*) from public.user_roles) <> 4 then
+  if (
+    select count(*) from public.user_roles
+    where user_id between '00000000-0000-0000-0000-000000000001'::uuid
+      and '00000000-0000-0000-0000-000000000004'::uuid
+  ) <> 4 then
     raise exception 'Administrators must be able to review user roles';
   end if;
 end;

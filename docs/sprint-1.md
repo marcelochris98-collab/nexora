@@ -1,0 +1,60 @@
+# Suivi du Sprint 1
+
+| Étape | Périmètre                                  | État                      |
+| ----- | ------------------------------------------ | ------------------------- |
+| S1-01 | Inscription et vérification e-mail         | Vérifiée en local         |
+| S1-02 | Connexion et sessions                      | Après validation de S1-01 |
+| S1-03 | Réinitialisation du mot de passe           | À faire                   |
+| S1-04 | Rôles, permissions et sécurité             | À faire                   |
+| S1-05 | Espace utilisateur et profil professionnel | À faire                   |
+| S1-06 | Tests et validation finale                 | À faire                   |
+
+## S1-01 — Inscription et vérification e-mail
+
+- `/inscription` utilise React Hook Form et Zod. Les actions serveur vérifient
+  également les données avant tout appel à Supabase Auth.
+- La création du compte, du profil de base, des rôles et de la trace d'acceptation
+  se fait dans une transaction PostgreSQL. Seuls `CANDIDATE`, `PROVIDER` et
+  `CLIENT` sont proposés et attribuables lors de cette inscription. Les clés
+  du profil et des associations protègent contre les doublons.
+- `/verification-email` vérifie un code à six chiffres envoyé par Supabase
+  Auth, affiche les erreurs et permet de demander un nouveau code. L'adresse
+  e-mail et le code restent hors de l'URL. Mailpit intercepte les messages.
+- Les tests SQL couvrent le profil unique, le consentement versionné, les rôles
+  privés refusés et l'impossibilité d'attribuer un rôle en modifiant les
+  métadonnées après inscription. Les assertions RLS de comptage administratif
+  ciblent leurs propres profils de test.
+
+### Recette locale
+
+1. Démarrer Supabase local et configurer `.env.local` selon le
+   [guide Supabase](database/local-development.md).
+2. Lancer `pnpm dev`, ouvrir `/inscription` et utiliser une adresse de test.
+3. Ouvrir [Mailpit en local](http://127.0.0.1:54324), saisir sur
+   `/verification-email` l'adresse utilisée et le code du dernier message.
+4. Pour tester le renvoi après une inscription, attendre au moins le délai
+   minimum configuré dans Supabase Auth avant de demander un autre code.
+
+Le parcours a été essayé dans Chromium à 390 et 1 280 px. Le formulaire
+invalide, l'inscription, l'e-mail reçu, le renvoi, le rejet d'un mauvais code et
+la confirmation ont été vérifiés. La base locale contenait un seul compte,
+un profil, une acceptation et les deux rôles demandés pour le compte fictif
+confirmé.
+
+`pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`,
+`pnpm typecheck`, `pnpm test`, `pnpm db:validate` et
+`pnpm hosting:build --env staging` ont réussi. Le Worker local a servi
+l'accueil et les deux nouvelles pages en HTTP 200.
+
+### Avant une ouverture au public
+
+- Les actions S1-01 exigent un endpoint Supabase local. Le texte et la version
+  `local-test-v1` concernent l'essai avec des données fictives. L'ouverture
+  publique nécessite des CGU approuvées et leur version de référence.
+- Le formulaire réutilise les composants, les couleurs, les typographies et
+  le nom en texte de Nexora. Le logo et la maquette détaillée de ces écrans
+  restent à confirmer.
+- Pour Brevo, utiliser la configuration SMTP de Supabase Auth dans
+  l'environnement autorisé, avec un expéditeur approuvé et le modèle
+  `supabase/templates/confirmation.html`. Mailpit reste le transport local.
+  Aucun SMTP Brevo ni envoi réel n'a été activé.
