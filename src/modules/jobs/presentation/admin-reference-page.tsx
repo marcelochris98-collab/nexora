@@ -88,7 +88,7 @@ export async function AdminReferencePage({
   const identifiers = edit?.split(":") ?? [];
   if (
     edit &&
-    (!z.array(z.uuid()).safeParse(identifiers).success ||
+    (!z.array(z.guid()).safeParse(identifiers).success ||
       identifiers.length !== (current === "membres" ? 2 : 1))
   ) {
     notFound();

@@ -1789,6 +1789,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      handle_admin_job_report: {
+        Args: { decision: string; reason?: string; report_id: string };
+        Returns: undefined;
+      };
+      moderate_admin_job_offer: {
+        Args: {
+          expected_updated_at: string;
+          job_id: string;
+          operation: string;
+          reason?: string;
+        };
+        Returns: undefined;
+      };
       read_own_professional_profile: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1799,6 +1812,10 @@ export type Database = {
           portfolio_url: string;
           visibility: string;
         }[];
+      };
+      save_admin_job_offer: {
+        Args: { expected_updated_at?: string; fields?: Json; job_id?: string };
+        Returns: string;
       };
       save_own_professional_profile: {
         Args: {

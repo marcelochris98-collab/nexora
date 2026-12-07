@@ -32,7 +32,7 @@ export async function saveReference(
   const identifiers = id === null ? [] : id.split(":");
   if (
     id !== null &&
-    (!z.array(z.uuid()).safeParse(identifiers).success ||
+    (!z.array(z.guid()).safeParse(identifiers).success ||
       identifiers.length !== (key === "membres" ? 2 : 1))
   ) {
     return { message: "Identifiant invalide." };

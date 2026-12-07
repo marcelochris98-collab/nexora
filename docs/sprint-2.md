@@ -46,3 +46,39 @@ La configuration Cloudflare et la CI existantes restent en place.
 La mise à jour du staging est prévue lors de la recette S2-06 après
 validation. Les photographies Jobs et Entreprises restent locales en
 attendant la confirmation des droits de publication.
+
+## S2-02 — Administration et modération des offres
+
+| Route                      | Gestion                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `/admin/jobs/offres`       | Indicateurs issus de PostgreSQL, recherche, filtre, pagination, brouillon, aperçu et historique |
+| `/admin/jobs/signalements` | File des signalements d’offres, lien vers l’annonce et décision motivée si nécessaire           |
+
+Les fonctions SQL de modération exigent le rôle ADMIN, le niveau AAL2
+et un facteur TOTP vérifié. Elles contrôlent la version de l’offre et
+écrivent l’historique de statut et le journal dans la même transaction.
+
+Une offre démarre en brouillon. Elle passe en vérification avant de pouvoir
+être publiée. La vérification exige une source active et autorisée, une URL
+de preuve et un lien officiel de candidature. Si l’offre est rattachée à
+une entreprise, le lien doit correspondre à un canal vérifié de celle-ci.
+Le rejet demande un motif. La suspension retire immédiatement l’offre de
+la consultation publique.
+
+Une offre publiée peut être suspendue avant modification. L’expiration
+coupe automatiquement l’accès public à la date limite, même si le statut
+enregistré est encore `PUBLISHED`. L’administrateur peut constater
+l’expiration puis soumettre l’offre à une nouvelle vérification. Toute
+modification exige un nouveau contrôle avant publication. L’archivage
+clôt les offres retirées ou en préparation.
+
+Les dates de publication sont enregistrées lors de la décision. Les
+dates d’expiration sont saisies à l’heure de Douala. Les montants
+sont facultatifs et exprimés en FCFA. Les compétences et exigences
+utilisent le champ existant du dictionnaire. Les signalements d’offres
+peuvent être traités ou classés, avec journalisation de la décision.
+
+La suite SQL vérifie les transitions, la date d’expiration, la fermeture
+des accès administratifs et l’audit. La suite Chrome exerce le brouillon,
+la modification, le rejet, la vérification, la publication et la suspension,
+puis traite un signalement fictif.

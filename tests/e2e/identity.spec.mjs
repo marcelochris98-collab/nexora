@@ -619,7 +619,137 @@ async function addJobsReference(page, resource, fields) {
   ).toBeVisible();
 }
 
-test("l’administration Jobs exige le TOTP et persiste les six référentiels", async ({
+async function exerciseJobModeration(page, testInfo, slug, companyId, email) {
+  const base = "/admin/jobs/offres";
+  const title = `Offre fictive ${slug}`;
+  await page.goto(base);
+  await page
+    .getByRole("link", { name: "Créer une offre", exact: true })
+    .click();
+  const preview = page.locator("#apercu");
+  for (const [label, value] of Object.entries({
+    Intitulé: title,
+    "Identifiant d’URL": slug,
+    "Description et missions":
+      "Offre fictive destinée à la recette du module Jobs.",
+    Entreprise: companyId,
+    Domaine: localSql(`select id from public.categories where slug='${slug}'`),
+    "Type de contrat": "CDI",
+    "Mode de travail": "REMOTE",
+    Source: "10000000-0000-0000-0000-000000000041",
+    "URL de la source": "https://example.test/offre",
+    "Lien officiel de candidature": "https://example.test/candidatures",
+    Expiration: `${new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)}T17:30`,
+  })) {
+    await preview.getByLabel(label, { exact: true }).fill(value);
+  }
+  await preview
+    .getByLabel("Niveau d’expérience", { exact: true })
+    .selectOption("UNKNOWN");
+  await preview
+    .getByRole("button", { name: "Enregistrer le brouillon" })
+    .click();
+  await expect(
+    preview.getByRole("heading", { name: "Aperçu de l’offre" }),
+  ).toBeVisible();
+  await expect(
+    preview.getByText("Brouillon", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    preview.getByText("Non renseignée", { exact: true }),
+  ).toBeVisible();
+  await preview.getByRole("link", { name: "Modifier", exact: true }).click();
+  await preview
+    .getByLabel("Rémunération minimale (FCFA)", { exact: true })
+    .fill("150000");
+  await preview
+    .getByRole("button", { name: "Enregistrer les modifications" })
+    .click();
+  await expect(preview.getByText(/150.000 FCFA/)).toBeVisible();
+  const moderate = async (label, reason) => {
+    await preview.getByRole("button", { name: label, exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: label });
+    if (reason) await dialog.getByLabel("Motif obligatoire").fill(reason);
+    await dialog
+      .getByRole("button", { name: "Confirmer", exact: true })
+      .click();
+    await expect(dialog).not.toBeVisible();
+  };
+  await moderate("Soumettre à vérification");
+  await expect(
+    preview.getByRole("button", { name: "Publier l’offre" }),
+  ).toHaveCount(0);
+  await moderate("Rejeter l’offre", "Données fictives à compléter.");
+  await expect(
+    preview.getByText("Motif : Données fictives à compléter."),
+  ).toBeVisible();
+  await moderate("Soumettre à vérification");
+  await moderate("Confirmer la vérification");
+  await preview.getByRole("button", { name: "Publier l’offre" }).click();
+  const publication = page.getByRole("dialog", { name: "Publier l’offre" });
+  await expect(publication).toBeVisible();
+  const publicationAudit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(publicationAudit.violations.map(({ id }) => id)).toEqual([]);
+  await page.screenshot({
+    path: testInfo.outputPath("jobs-publication-1440x900.png"),
+  });
+  await publication
+    .getByRole("button", { name: "Confirmer", exact: true })
+    .click();
+  await expect(publication).not.toBeVisible();
+  await expect(
+    preview.getByText("Publiée", { exact: true }).first(),
+  ).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath("jobs-offre-publiee-1440x900.png"),
+    fullPage: true,
+  });
+  await moderate("Suspendre l’offre");
+  await expect(
+    preview.getByText("Suspendue", { exact: true }).first(),
+  ).toBeVisible();
+
+  const jobId = localSql(
+    `select id from public.job_offers where slug='${slug}'`,
+  );
+  localSql(`insert into public.reports (reporter_id, job_id, reason, description, status)
+    select id, '${jobId}', 'Signalement fictif', 'Donnée de recette.', 'PENDING'
+    from auth.users where email='${email}'`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/admin/jobs/signalements");
+  const report = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("link", { name: title, exact: true }) });
+  await expect(report).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(audit.violations.map(({ id }) => id)).toEqual([]);
+  await page.screenshot({
+    path: testInfo.outputPath("jobs-signalements-390x844.png"),
+    fullPage: true,
+  });
+  await report.getByRole("button", { name: "Marquer comme traité" }).click();
+  await page
+    .getByRole("dialog", { name: "Marquer comme traité" })
+    .getByRole("button", { name: "Confirmer", exact: true })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Signalement traité." }),
+  ).toBeVisible();
+  await page.getByLabel("État du signalement").selectOption("traites");
+  await page.getByRole("button", { name: "Filtrer" }).click();
+  await expect(report.getByText("Traité", { exact: true })).toBeVisible();
+}
+
+test("l’administration Jobs exige le TOTP et modère les emplois et référentiels", async ({
   page,
 }, testInfo) => {
   const email = `mfa-${randomUUID()}@example.test`;
@@ -764,6 +894,8 @@ test("l’administration Jobs exige le TOTP et persiste les six référentiels",
       path: testInfo.outputPath("jobs-formulaire-390x844.png"),
       fullPage: true,
     });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await exerciseJobModeration(page, testInfo, slug, companyId, email);
     await page.goto("/espace");
     await page.getByRole("button", { name: "Me déconnecter" }).click();
     await expect(page).toHaveURL(/\/connexion$/);
@@ -777,7 +909,10 @@ test("l’administration Jobs exige le TOTP et persiste les six référentiels",
       0,
     );
   } finally {
-    localSql(`delete from public.company_members where company_id in (select id from public.companies where slug='${slug}');
+    localSql(`delete from public.reports where job_id in (select id from public.job_offers where slug='${slug}');
+      delete from public.job_status_history where job_id in (select id from public.job_offers where slug='${slug}');
+      delete from public.job_offers where slug='${slug}';
+      delete from public.company_members where company_id in (select id from public.companies where slug='${slug}');
       delete from public.companies where slug='${slug}';
       delete from public.categories where slug='${slug}' or slug like '${slug}-page-%';
       delete from public.locations where name='Ville fictive ${slug}';

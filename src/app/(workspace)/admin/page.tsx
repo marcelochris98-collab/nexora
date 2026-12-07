@@ -30,6 +30,12 @@ async function AdministrationGate() {
           Accès administratif confirmé.
         </p>
         <Link
+          href="/admin/jobs/offres"
+          className="w-fit text-sm font-semibold text-primary underline underline-offset-4"
+        >
+          Administrer les offres d’emploi
+        </Link>
+        <Link
           href="/admin/jobs/entreprises"
           className="w-fit text-sm font-semibold text-primary underline underline-offset-4"
         >

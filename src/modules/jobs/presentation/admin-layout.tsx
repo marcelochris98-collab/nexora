@@ -6,10 +6,17 @@ import { brandConfig } from "@/config/brand";
 import { SignOutButton } from "@/modules/identity/presentation/sign-out-button";
 import { jobReferences, type ReferenceKey } from "../references";
 
-function ReferenceNavigation({ current }: { current: ReferenceKey }) {
+type AdminSection = ReferenceKey | "offres" | "signalements";
+const sections = {
+  offres: { title: "Offres d’emploi" },
+  signalements: { title: "Signalements" },
+  ...jobReferences,
+};
+
+function ReferenceNavigation({ current }: { current: AdminSection }) {
   return (
     <nav aria-label="Référentiels Jobs" className="grid gap-1">
-      {Object.entries(jobReferences).map(([key, { title }]) => (
+      {Object.entries(sections).map(([key, { title }]) => (
         <Link
           key={key}
           href={`/admin/jobs/${key}`}
@@ -27,7 +34,7 @@ export function JobsAdminLayout({
   current,
   children,
 }: {
-  current: ReferenceKey;
+  current: AdminSection;
   children: ReactNode;
 }) {
   return (
@@ -85,7 +92,7 @@ export function JobsAdminLayout({
                   Administration
                 </Link>
                 <ChevronRight aria-hidden="true" className="size-3" />
-                <span aria-current="page">{jobReferences[current].title}</span>
+                <span aria-current="page">{sections[current].title}</span>
               </nav>
               {children}
             </div>

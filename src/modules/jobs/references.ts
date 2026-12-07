@@ -8,10 +8,18 @@ type Field = {
   label: string;
   schema: z.ZodType;
   kind?:
-    "text" | "textarea" | "checkbox" | "choice" | "reference" | "url" | "email";
+    | "text"
+    | "textarea"
+    | "checkbox"
+    | "choice"
+    | "reference"
+    | "url"
+    | "email"
+    | "number"
+    | "datetime-local";
   options?: Options;
-  table?: "categories" | "locations" | "companies" | "profiles";
-  group?: "Rattachements" | "Vérification";
+  table?: "categories" | "locations" | "companies" | "profiles" | "job_sources";
+  group?: string;
   required?: boolean;
   help?: string;
 };
@@ -37,7 +45,7 @@ const code = text(30).regex(
   /^[A-Z][A-Z0-9_]*$/,
   "Utilisez un code en majuscules.",
 );
-const uuid = z.uuid();
+const uuid = z.guid();
 const flag = z.literal("on").optional().transform(Boolean);
 const slug = (max: number) =>
   text(max).regex(
@@ -297,6 +305,7 @@ export const jobReferences = {
 } satisfies Record<string, Reference>;
 
 export type ReferenceKey = keyof typeof jobReferences;
+export { code, optional, reference, slug, text, url };
 export type { Field, Reference };
 
 export function isReferenceKey(value: string): value is ReferenceKey {
