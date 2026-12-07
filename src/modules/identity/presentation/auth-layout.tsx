@@ -27,7 +27,7 @@ export function AuthLayout({
             fill
             loading="eager"
             fetchPriority="high"
-            sizes="(min-width: 1489px) 640px, (min-width: 1024px) 43vw, (min-width: 896px) 50vw, (min-width: 832px) 768px, 100vw"
+            sizes="(min-width: 896px) 1080px, (min-width: 832px) 768px, (min-width: 480px) 100vw, 480px"
             className="-z-20 object-cover object-[28%_center] min-[56rem]:origin-bottom-left min-[56rem]:scale-115 min-[56rem]:object-[24%_center]"
           />
           <div
@@ -51,10 +51,10 @@ export function AuthLayout({
         </div>
         <div className="min-w-0 self-center px-5 py-8 text-foreground sm:px-8 lg:p-10 xl:px-12">
           <header className="mb-6 space-y-2">
-            <h1 className="font-heading text-[clamp(2rem,2.6vw,2.25rem)] font-bold leading-tight tracking-tight">
+            <h1 className="font-heading text-[clamp(2rem,2.6vw,2.25rem)] font-bold leading-tight tracking-tight text-balance">
               {title}
             </h1>
-            <p className="text-base leading-6 text-muted-foreground">
+            <p className="text-base leading-6 text-pretty text-muted-foreground">
               {description}
             </p>
           </header>

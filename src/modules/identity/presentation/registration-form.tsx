@@ -150,7 +150,7 @@ export function RegistrationForm() {
             return (
               <label
                 key={role}
-                className="relative flex min-h-15 cursor-pointer items-center gap-3 rounded-xl border border-border bg-white py-2.5 pl-3 pr-8 text-sm transition-colors hover:border-primary/60 hover:bg-primary/5 has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed @min-[25rem]:min-h-24 @min-[25rem]:flex-col @min-[25rem]:justify-center @min-[25rem]:gap-1.5 @min-[25rem]:px-2 @min-[25rem]:text-center"
+                className="relative flex min-h-15 cursor-pointer items-center gap-3 rounded-xl border border-border bg-white py-2.5 pl-3 pr-8 text-sm transition-colors hover:border-primary/60 hover:bg-primary/5 has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed @min-[25rem]:min-h-24 @min-[25rem]:flex-col @min-[25rem]:gap-1.5 @min-[25rem]:px-2 @min-[25rem]:text-center"
               >
                 <input
                   {...register("roles")}

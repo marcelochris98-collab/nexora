@@ -315,53 +315,146 @@ test("les écrans d’auth restent accessibles et responsives", async ({
     "/reinitialisation",
   ];
   const viewports = [
-    { name: "mobile", width: 390, height: 844 },
-    { name: "tablet", width: 768, height: 1024 },
-    { name: "desktop", width: 1280, height: 900 },
+    { width: 1440, height: 900 },
+    { width: 1366, height: 768 },
+    { width: 1280, height: 720 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 360, height: 640 },
   ];
 
   for (const route of routes) {
     for (const viewport of viewports) {
-      await page.setViewportSize({
-        width: viewport.width,
-        height: viewport.height,
+      const size = `${viewport.width}x${viewport.height}`;
+      await test.step(`${route} à ${size}`, async () => {
+        await page.setViewportSize(viewport);
+        await page.goto(route);
+        const main = page.getByRole("main");
+        const title = main.getByRole("heading", { level: 1 });
+        const photo = main.locator('img[alt=""]');
+        const photoPanel = photo.locator("..");
+        const form = main.locator("form");
+        const submit = form.locator('button[type="submit"]');
+        await expect(main.getByRole("img", { name: "Nexora" })).toBeVisible();
+        await expect(title).toBeVisible();
+        await expect(submit).toBeVisible();
+        await expect(form.locator("img")).toHaveCount(0);
+        await photo.evaluate((image) => image.decode());
+        await page.evaluate(() => document.fonts.ready);
+        await expect(main).toHaveCSS("background-color", "rgb(255, 255, 255)");
+        await expect(title.locator("xpath=../..")).toHaveCSS(
+          "background-image",
+          "none",
+        );
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+
+        const panel = await photoPanel.boundingBox();
+        const heading = await title.boundingBox();
+        expect(heading.y).toBeGreaterThanOrEqual(0);
+        if (viewport.width >= 896) {
+          expect(heading.x).toBeGreaterThanOrEqual(panel.x + panel.width);
+        } else {
+          expect(heading.y).toBeGreaterThanOrEqual(panel.y + panel.height);
+        }
+        await submit.scrollIntoViewIfNeeded();
+        await expect(submit).toBeInViewport({ ratio: 1 });
+        await page.evaluate(() => window.scrollTo(0, 0));
+
+        if (viewport.width === 1440 || viewport.width === 360) {
+          const audit = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+            .analyze();
+          expect(audit.violations.map(({ id }) => id)).toEqual([]);
+        }
+
+        if (route === "/connexion" || route === "/inscription") {
+          await page.screenshot({
+            path: testInfo.outputPath(`${route.slice(1)}-${size}.png`),
+            fullPage: true,
+          });
+        }
       });
-      await page.goto(route);
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
     }
   }
+});
 
-  for (const route of ["/connexion", "/inscription"]) {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto(route);
-    const audit = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(audit.violations.map(({ id }) => id)).toEqual([]);
+test("les contrôles et les liens d’auth fonctionnent sur mobile au clavier", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/connexion");
+  const password = page.getByLabel("Mot de passe", { exact: true });
+  const showPassword = page.getByRole("button", {
+    name: "Afficher le mot de passe",
+  });
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Aller au contenu" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByLabel("Adresse e-mail", { exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(password).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(showPassword).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(password).toHaveAttribute("type", "text");
+  await page.keyboard.press("Enter");
+  await expect(password).toHaveAttribute("type", "password");
+
+  await page.getByRole("link", { name: "Créer un compte" }).press("Enter");
+  await expect(page).toHaveURL(/\/inscription$/);
+  const candidate = page.getByRole("checkbox", {
+    name: "Candidat",
+    exact: true,
+  });
+  const provider = page.getByRole("checkbox", {
+    name: "Prestataire",
+    exact: true,
+  });
+  await candidate.press("Space");
+  await page.keyboard.press("Tab");
+  await expect(provider).toBeFocused();
+  await page.keyboard.press("Space");
+  for (const role of [candidate, provider]) {
+    await expect(role).toBeChecked();
+    await expect(role.locator("..").locator("svg").first()).toHaveCSS(
+      "opacity",
+      "1",
+    );
   }
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/inscription");
-  await page.screenshot({
-    path: testInfo.outputPath("auth-mobile.png"),
-    fullPage: true,
-  });
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("/connexion");
-  await page.screenshot({
-    path: testInfo.outputPath("auth-tablet.png"),
-    fullPage: true,
-  });
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/connexion");
-  await page.screenshot({
-    path: testInfo.outputPath("auth-desktop.png"),
-    fullPage: true,
-  });
+  await expect(
+    page.getByRole("checkbox", { name: "Client", exact: true }),
+  ).not.toBeChecked();
+  await page
+    .getByRole("link", { name: "J’ai déjà reçu un code" })
+    .press("Enter");
+  await expect(page).toHaveURL(/\/verification-email$/);
+  await page
+    .getByRole("link", { name: "Retour à l’inscription" })
+    .press("Enter");
+  await expect(page).toHaveURL(/\/inscription$/);
+  await page
+    .getByRole("link", { name: "Se connecter", exact: true })
+    .press("Enter");
+  await expect(page).toHaveURL(/\/connexion$/);
+  await page
+    .getByRole("link", { name: "Mot de passe oublié ?" })
+    .press("Enter");
+  await expect(page).toHaveURL(/\/mot-de-passe-oublie$/);
+  await page
+    .getByRole("link", { name: "Retour à la connexion" })
+    .press("Enter");
+  await expect(page).toHaveURL(/\/connexion$/);
+  await page.getByRole("link", { name: "Vérifier mon adresse" }).press("Enter");
+  await expect(page).toHaveURL(/\/verification-email$/);
 });
 
 function makeTotp(secret) {
