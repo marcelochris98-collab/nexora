@@ -597,22 +597,47 @@ function makeTotp(secret) {
   ).padStart(6, "0");
 }
 
-test("un compte standard est exclu et l’administration exige le TOTP", async ({
+async function addJobsReference(page, resource, fields) {
+  await page.goto(`/admin/jobs/${resource}`);
+  await page.getByRole("link", { name: /^Ajouter / }).click();
+  const editor = page.locator("#fiche");
+  for (const [label, value] of Object.entries(fields)) {
+    const field = editor.getByLabel(label, { exact: true });
+    if (typeof value === "boolean") {
+      await field.setChecked(value);
+    } else if (
+      (await field.evaluate((element) => element.tagName)) === "SELECT"
+    ) {
+      await field.selectOption(value);
+    } else {
+      await field.fill(value);
+    }
+  }
+  await editor.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Fiche enregistrée." }),
+  ).toBeVisible();
+}
+
+test("l’administration Jobs exige le TOTP et persiste les six référentiels", async ({
   page,
-}) => {
+}, testInfo) => {
   const email = `mfa-${randomUUID()}@example.test`;
+  const slug = `jobs-e2e-${randomUUID().slice(0, 8)}`;
+  const companyName = `Entreprise fictive ${slug}`;
   await confirmEmail(page, email, verificationCode(await signUp(page, email)));
   await expect(page.getByRole("main").getByRole("status")).toContainText(
     "Ton adresse e-mail est vérifiée",
   );
-  await page.goto("/admin");
+  await page.goto("/admin/jobs/entreprises");
   await expect(page).toHaveURL(/\/espace$/);
   localSql(`insert into public.user_roles (user_id, role_id)
     select account.id, role.id from auth.users account cross join public.roles role
     where account.email='${email}' and role.code='ADMIN'`);
 
   try {
-    await page.goto("/admin");
+    await page.goto("/admin/jobs/entreprises");
+    await expect(page).toHaveURL(/\/admin$/);
     await page
       .getByRole("button", { name: "Configurer la double authentification" })
       .click();
@@ -630,6 +655,115 @@ test("un compte standard est exclu et l’administration exige le TOTP", async (
     await expect(page.getByRole("main").getByRole("status")).toHaveText(
       "Accès administratif confirmé.",
     );
+    await page
+      .getByRole("link", { name: "Administrer les référentiels Jobs" })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/jobs\/entreprises$/);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await addJobsReference(page, "categories", {
+      Nom: `Catégorie fictive ${slug}`,
+      "Identifiant d’URL": slug,
+      "Catégorie active": true,
+    });
+    await addJobsReference(page, "localites", {
+      Nom: `Ville fictive ${slug}`,
+      Type: "CITY",
+      "Code pays": "CM",
+    });
+    await addJobsReference(page, "entreprises", {
+      Nom: companyName,
+      "Identifiant d’URL": slug,
+      "Site officiel": "https://example.test",
+      Catégorie: localSql(
+        `select id from public.categories where slug='${slug}'`,
+      ),
+      Localité: localSql(
+        `select id from public.locations where name='Ville fictive ${slug}'`,
+      ),
+      Vérification: "PENDING",
+    });
+    await page.getByLabel("Recherche", { exact: true }).fill(slug);
+    await page.getByRole("button", { name: "Filtrer" }).click();
+    const company = page.getByRole("row").filter({ hasText: companyName });
+    await expect(company).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath("jobs-entreprises-1440x900.png"),
+      fullPage: true,
+    });
+    await company.locator("summary").click();
+    await company.getByRole("link", { name: "Modifier" }).click();
+    await page
+      .locator("#fiche")
+      .getByLabel("Vérification", { exact: true })
+      .selectOption("CONFIRMED");
+    await page
+      .locator("#fiche")
+      .getByRole("button", { name: "Enregistrer" })
+      .click();
+    await expect(company).toContainText("Confirmée");
+
+    const companyId = localSql(
+      `select id from public.companies where slug='${slug}'`,
+    );
+    await addJobsReference(page, "sources", {
+      Nom: `Source fictive ${slug}`,
+      "URL de référence": "https://example.test/source",
+      "Type de source": "MANUAL",
+      "Statut de l’autorisation": "AUTHORIZED",
+      "Source active": false,
+    });
+    await page.screenshot({
+      path: testInfo.outputPath("jobs-sources-1440x900.png"),
+      fullPage: true,
+    });
+    await addJobsReference(page, "canaux", {
+      "Type de canal": "WEBSITE",
+      "URL officielle": "https://example.test/candidatures",
+      Entreprise: companyId,
+      "Candidatures spontanées": "UNKNOWN",
+      "URL de la preuve": "https://example.test/preuve",
+      "Confirmer la vérification du canal": true,
+    });
+    await expect(
+      page.getByRole("row").filter({ hasText: companyName }),
+    ).toContainText("Vérifié");
+    await addJobsReference(page, "membres", {
+      Entreprise: companyId,
+      Compte: localSql(`select id from auth.users where email='${email}'`),
+      "Rôle dans l’entreprise": "MEMBER",
+      Statut: "ACTIVE",
+    });
+    await expect(
+      page.getByRole("row").filter({ hasText: companyName }),
+    ).toContainText("ACTIVE");
+    localSql(`insert into public.categories (name, slug, is_active)
+      select 'Catégorie fictive ${slug} ' || series, '${slug}-page-' || series, true
+      from generate_series(1, 13) as series`);
+    await page.goto(`/admin/jobs/categories?q=${slug}`);
+    await expect(page.getByText("1–12 sur 14")).toBeVisible();
+    await page.getByRole("link", { name: "Page suivante" }).click();
+    await expect(page.getByText("13–14 sur 14")).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator("aside summary").click();
+    await page
+      .getByRole("navigation", { name: "Référentiels Jobs" })
+      .getByRole("link", { name: "Entreprises", exact: true })
+      .click();
+    await page.getByRole("link", { name: "Ajouter une entreprise" }).click();
+    await expect(page.locator("#fiche").getByRole("heading")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(audit.violations.map(({ id }) => id)).toEqual([]);
+    await page.screenshot({
+      path: testInfo.outputPath("jobs-formulaire-390x844.png"),
+      fullPage: true,
+    });
     await page.goto("/espace");
     await page.getByRole("button", { name: "Me déconnecter" }).click();
     await expect(page).toHaveURL(/\/connexion$/);
@@ -643,7 +777,12 @@ test("un compte standard est exclu et l’administration exige le TOTP", async (
       0,
     );
   } finally {
-    localSql(`delete from public.user_roles membership using auth.users account, public.roles role
+    localSql(`delete from public.company_members where company_id in (select id from public.companies where slug='${slug}');
+      delete from public.companies where slug='${slug}';
+      delete from public.categories where slug='${slug}' or slug like '${slug}-page-%';
+      delete from public.locations where name='Ville fictive ${slug}';
+      delete from public.job_sources where name='Source fictive ${slug}';
+      delete from public.user_roles membership using auth.users account, public.roles role
       where membership.user_id=account.id and membership.role_id=role.id
         and account.email='${email}' and role.code='ADMIN'`);
   }

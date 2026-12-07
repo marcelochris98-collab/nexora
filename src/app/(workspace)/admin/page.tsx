@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { LoadingState } from "@/components/shared/loading-state";
 import { requireAdministratorAccount } from "@/modules/identity/application/access";
@@ -24,9 +25,17 @@ async function AdministrationGate() {
   const factor = factors.data.totp[0];
   if (factor && assurance.data.currentLevel === "aal2") {
     return (
-      <p role="status" className="font-medium text-primary">
-        Accès administratif confirmé.
-      </p>
+      <div className="grid gap-3">
+        <p role="status" className="font-medium text-primary">
+          Accès administratif confirmé.
+        </p>
+        <Link
+          href="/admin/jobs/entreprises"
+          className="w-fit text-sm font-semibold text-primary underline underline-offset-4"
+        >
+          Administrer les référentiels Jobs
+        </Link>
+      </div>
     );
   }
   return <AdminMfaForm existingFactorId={factor?.id} />;
