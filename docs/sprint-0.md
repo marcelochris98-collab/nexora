@@ -1,7 +1,7 @@
 # Suivi opérationnel du Sprint 0
 
-Ce suivi reflète la branche d'intégration locale du Sprint 0. La fusion dans
-`develop` attend la validation du responsable.
+Ce suivi reflète la branche locale `develop` après intégration du Sprint 0.
+La fusion n'a pas été poussée vers le dépôt distant.
 
 ## État des tickets
 
@@ -217,8 +217,8 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
   publique `chris-ui` contient encore dans son historique des photos autres que
   celle autorisée pour la page d'accueil; aucune réécriture d'historique ou
   suppression distante n'a été faite.
-- L'intégration de cette branche à `develop`, l'exécution GitHub Actions et le
-  déploiement restent à faire après validation du responsable.
+- La branche d'intégration a été fusionnée localement dans `develop` au commit
+  `6e3162a`. Aucun push, workflow GitHub distant ou déploiement n'a été exécuté.
 - Aucun déploiement Cloudflare ni workflow GitHub distant n'a été exécuté.
   La CI locale est vérifiée par ses commandes, mais son exécution GitHub
   attendra une Pull Request.
@@ -231,8 +231,8 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - Les photos Jobs, Services, Career et Companies ne sont pas utilisées ou
   incluses dans cette branche. Les commits historiques contenant ces fichiers
   restent toutefois accessibles sur l'ancienne branche publique `chris-ui`.
-- La fusion locale dans `develop` est la dernière étape d'intégration; le
-  Sprint 1 attend la validation du responsable.
+- Le Sprint 1 attend la validation du responsable. Le push et le workflow
+  distant restent à lancer selon le processus de revue du dépôt.
 
 La branche de consolidation a été créée depuis `develop` local (`e1ec2e8`) et
 les tickets NX-007 à NX-010 ont été intégrés depuis `chris-database`.
