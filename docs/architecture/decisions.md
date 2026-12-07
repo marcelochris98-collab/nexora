@@ -32,19 +32,24 @@ NX-009. Aucun ORM n'est prévu.
 
 ## D-004 — Hébergement Cloudflare conditionnel
 
-**Statut : validation runtime en cours.** L'essai OpenNext `1.20.20` avec
-Next.js `16.5.0` renvoyait HTTP 500 quand Cache Components était activé. Avec
-l'accord du responsable, `cacheComponents` est désactivé pour tester le
-chemin de rendu standard; `partialPrefetching` est aussi retiré, car Next.js
-16.5 exige Cache Components pour cette option. Cette solution réduit les
-capacités de cache et de pré-rendu partiel de Next.js et n'est pas équivalente
-à la configuration précédente.
+**Statut : accueil statique validé en local et en staging.** Cache Components
+et Partial Prefetching sont activés avec Next.js `16.5.0`. Avec le cache par
+défaut d'OpenNext `1.20.20`, le Worker renvoie HTTP 500 sur l'accueil. Le cache
+en lecture seule basé sur Workers Static Assets permet de servir la page
+pré-rendue et ses réponses de préchargement préparées au build.
+
+La validation concerne les routes statiques actuelles. Les rendus dynamiques,
+la revalidation et le cache de données devront être vérifiés pour les futurs
+parcours. Le support complet de Cache Components sur Workers est suivi dans
+la [PR OpenNext #1318](https://github.com/opennextjs/opennextjs-cloudflare/pull/1318).
+Le fichier `public/.assetsignore` exclut les photos en attente d'approbation
+des ressources servies par Wrangler.
 
 Wrangler `4.148.0` limite aussi le preview local à une date de compatibilité au
 `2026-10-13`. Cloudflare recommande vinext pour les nouvelles applications,
 mais il est en bêta et n'est pas retenu sans validation séparée. Cloudflare
-Workers reste une cible conditionnelle; aucun déploiement public n'est autorisé
-avant réussite des tests runtime et validation explicite.
+Workers a été validé pour l'accueil sur le Worker de staging. La mise en
+production reste soumise à validation explicite.
 
 ## D-005 — Référence documentaire V4
 

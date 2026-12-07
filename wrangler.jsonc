@@ -14,4 +14,16 @@
       "service": "nexora",
     },
   ],
+  "env": {
+    "staging": {
+      "name": "nexora-staging",
+      "workers_dev": true,
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "nexora-staging",
+        },
+      ],
+    },
+  },
 }

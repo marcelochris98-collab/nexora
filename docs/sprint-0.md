@@ -178,8 +178,8 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
   déploiement n'est configuré.
 - `@opennextjs/cloudflare` `1.20.20` accepte Next.js `16.5.0`; le build
   OpenNext génère bien le Worker. `pnpm hosting:build` réussit localement.
-- L'exécution réelle via `opennextjs-cloudflare preview` échoue : la page
-  d'accueil renvoie HTTP 500 quand `cacheComponents` est activé. OpenNext
+- Lors du premier essai via `opennextjs-cloudflare preview`, la page
+  d'accueil renvoyait HTTP 500 quand `cacheComponents` était activé. OpenNext
   signale que Cache Components n'est pas entièrement pris en charge sur
   Cloudflare; le suivi associé est [PR #1318](https://github.com/opennextjs/opennextjs-cloudflare/pull/1318).
 - À la demande du responsable, l'essai est poursuivi avec `cacheComponents`
@@ -202,6 +202,30 @@ Le service SMTP local est Mailpit; aucun email réel n'est envoyé.
 - La validation NX-010 couvre le build et le preview Worker local; le workflow
   GitHub vérifie le build OpenNext, pas l'exécution Worker. Aucun déploiement
   Cloudflare n'a été tenté.
+
+### Réactivation de Cache Components et Partial Prefetching
+
+- Les deux options sont réactivées dans `next.config.ts`. Le HTTP 500 a été
+  reproduit avec le cache par défaut d'OpenNext. Le cache basé sur Workers
+  Static Assets sert maintenant les fichiers pré-rendus générés au build.
+- L'accueil et le préchargement de segment renvoient HTTP 200 et le même contenu
+  sur `next start` et sur le Worker local. La photo de l'accueil et les fichiers
+  JavaScript et CSS répondent également en HTTP 200. Douze requêtes concurrentes
+  renvoient le même HTML. Une URL inconnue et les quatre photos exclues par
+  `public/.assetsignore` renvoient HTTP 404.
+- Le dry-run Wrangler réussit avec le cache statique déjà préparé localement.
+
+### Déploiement de staging
+
+- L'environnement `staging` de `wrangler.jsonc` cible le Worker
+  `nexora-staging`. `pnpm hosting:build --env staging` compile le Worker et
+  `pnpm exec opennextjs-cloudflare deploy --env staging` prépare le cache
+  statique et publie cet environnement.
+- Le staging a été déployé sur `workers.dev`. Les contrôles distants ont
+  confirmé un HTTP 200 pour l'accueil, le préchargement de segment, la photo
+  d'accueil et les fichiers JavaScript et CSS. Le HTML servi correspond au
+  HTML produit au build. Les quatre photos exclues et une route inconnue
+  renvoient HTTP 404.
 
 ## NX-011 — Audit final et clôture
 
