@@ -68,3 +68,9 @@ Sur la connexion, les champs avec icône mesurent 48 px de haut. Le bouton
 Un trait gris sépare le bouton des liens de création de compte et de
 vérification. Le lien de récupération est aligné à droite sous le champ
 du mot de passe.
+
+L’inscription réutilise ces champs et ce bouton. Le prénom et le nom se
+placent sur une ligne quand la place le permet. Les cartes Candidat,
+Prestataire et Client affichent une icône émeraude sur un fond vert clair.
+Chaque carte cochée conserve sa propre coche en haut à droite, sa bordure
+émeraude et son fond vert clair.

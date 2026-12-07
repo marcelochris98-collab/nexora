@@ -176,3 +176,7 @@ renvoient à `/connexion`. Les détails sont consignés dans les
 Le formulaire de connexion conserve l’accès à la récupération, à
 l’inscription et à la vérification e-mail. Le bouton émeraude pleine
 largeur et le séparateur structurent l’accès à ces parcours.
+
+L’inscription présente trois cartes Candidat, Prestataire et Client
+sélectionnables simultanément. Le formulaire conserve le consentement à
+l’essai local, les indications Mailpit et l’accès au parcours de vérification.

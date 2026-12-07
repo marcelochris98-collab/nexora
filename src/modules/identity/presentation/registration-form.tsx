@@ -5,7 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Building2, Check, Lock, Mail, UserRound, Wrench } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  Building2,
+  Check,
+  Lock,
+  Mail,
+  UserRound,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { registerAccount } from "../application/registration-actions";
 import {
@@ -19,17 +26,17 @@ import { authInputClassName, authSubmitClassName } from "./auth-form-styles";
 const roleCards = {
   CANDIDATE: {
     label: "Candidat",
-    description: "Recherche d’opportunités professionnelles.",
+    description: "Accédez aux offres et développez votre carrière.",
     icon: UserRound,
   },
   PROVIDER: {
     label: "Prestataire",
-    description: "Réalisation de prestations.",
-    icon: Wrench,
+    description: "Proposez vos services et trouvez des missions.",
+    icon: BriefcaseBusiness,
   },
   CLIENT: {
     label: "Client",
-    description: "Recherche de prestataires.",
+    description: "Trouvez les talents et services qu’il vous faut.",
     icon: Building2,
   },
 } as const;
@@ -164,10 +171,12 @@ export function RegistrationForm() {
                   aria-hidden="true"
                   className="absolute right-2 top-2 size-4 rounded-full bg-primary p-0.5 text-primary-foreground opacity-0 peer-checked:opacity-100"
                 />
-                <Icon
+                <span
                   aria-hidden="true"
-                  className="size-6 shrink-0 text-primary"
-                />
+                  className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+                >
+                  <Icon className="size-5" />
+                </span>
                 <span className="grid gap-0.5">
                   <span id={labelId} className="font-semibold">
                     {label}

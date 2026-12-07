@@ -11,7 +11,7 @@ export default function RegistrationPage() {
   return (
     <AuthLayout
       title="Créez votre compte"
-      description="Rejoignez la communauté Nexora et accédez à toutes les opportunités."
+      description="Rejoignez Nexora et accédez aux opportunités, services et talents de notre plateforme."
     >
       <RegistrationForm />
     </AuthLayout>

@@ -365,6 +365,31 @@ test("les écrans d’auth restent accessibles et responsives", async ({
           expect(submitBounds.width).toBe(formBounds.width);
           await expect(form.getByRole("separator")).toBeVisible();
         }
+        if (route === "/inscription") {
+          const firstName = await form
+            .getByLabel("Prénom", { exact: true })
+            .boundingBox();
+          const lastName = await form
+            .getByLabel("Nom", { exact: true })
+            .boundingBox();
+          const roles = form.getByRole("group", {
+            name: "Choisissez un ou plusieurs rôles",
+          });
+          const cards = await Promise.all(
+            (await roles.getByRole("checkbox").all()).map((role) =>
+              role.boundingBox(),
+            ),
+          );
+          expect(cards).toHaveLength(3);
+          if (viewport.width >= 768) {
+            expect(firstName.y).toBe(lastName.y);
+            expect(new Set(cards.map((card) => card.y)).size).toBe(1);
+          } else {
+            expect(firstName.y + firstName.height).toBeLessThan(lastName.y);
+            expect(new Set(cards.map((card) => card.x)).size).toBe(1);
+            expect(new Set(cards.map((card) => card.y)).size).toBe(3);
+          }
+        }
         await expect(form.locator("img")).toHaveCount(0);
         await page.evaluate(() => document.fonts.ready);
         await expect(main).toHaveCSS("background-color", "rgb(255, 255, 255)");
@@ -427,7 +452,7 @@ test("les écrans d’auth restent accessibles et responsives", async ({
 
 test("les contrôles et les liens d’auth fonctionnent sur mobile au clavier", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/connexion");
   const password = page.getByLabel("Mot de passe", { exact: true });
@@ -475,6 +500,16 @@ test("les contrôles et les liens d’auth fonctionnent sur mobile au clavier", 
     name: "Prestataire",
     exact: true,
   });
+  const client = page.getByRole("checkbox", { name: "Client", exact: true });
+  await expect(candidate).toHaveAccessibleDescription(
+    "Accédez aux offres et développez votre carrière.",
+  );
+  await expect(provider).toHaveAccessibleDescription(
+    "Proposez vos services et trouvez des missions.",
+  );
+  await expect(client).toHaveAccessibleDescription(
+    "Trouvez les talents et services qu’il vous faut.",
+  );
   await candidate.press("Space");
   await page.keyboard.press("Tab");
   await expect(provider).toBeFocused();
@@ -486,9 +521,11 @@ test("les contrôles et les liens d’auth fonctionnent sur mobile au clavier", 
       "1",
     );
   }
-  await expect(
-    page.getByRole("checkbox", { name: "Client", exact: true }),
-  ).not.toBeChecked();
+  await expect(client).not.toBeChecked();
+  await page.screenshot({
+    path: testInfo.outputPath("inscription-roles-selectionnes.png"),
+    fullPage: true,
+  });
   await page
     .getByRole("link", { name: "J’ai déjà reçu un code" })
     .press("Enter");
