@@ -27,10 +27,10 @@ les tokens Tailwind plutôt que répéter des valeurs arbitraires.
 
 ## Logos et icônes
 
-Aucune variante de logo ni icône d'application n'est actuellement approuvée
-dans `develop`. Les images de marque présentes sur `chris-ui` ne sont pas
-intégrées tant que leur approbation par le responsable n'est pas confirmée.
-Ne pas choisir, redessiner ou publier un logo en attendant.
+Pour S1-UI-01, le responsable a approuvé l'utilisation du logo horizontal
+existant `public/brand/logo-horizontal.png` dans le layout d'authentification.
+Cette approbation est limitée à cet usage. Les autres variantes et l'icône
+d'application ne sont pas approuvées.
 
 ## Photographies
 

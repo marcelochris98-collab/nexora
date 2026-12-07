@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthPage } from "@/modules/identity/presentation/auth-page";
+import { AuthLayout } from "@/modules/identity/presentation/auth-layout";
 import { LoginForm } from "@/modules/identity/presentation/login-form";
 
 export const metadata: Metadata = {
@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <AuthPage title="Se connecter" description="Accède à ton espace Nexora.">
+    <AuthLayout title="Se connecter" description="Accède à ton espace Nexora.">
       <LoginForm />
-    </AuthPage>
+    </AuthLayout>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthPage } from "@/modules/identity/presentation/auth-page";
+import { AuthLayout } from "@/modules/identity/presentation/auth-layout";
 import { ResetPasswordForm } from "@/modules/identity/presentation/reset-password-form";
 
 export const metadata: Metadata = {
@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <AuthPage
+    <AuthLayout
       title="Choisir un nouveau mot de passe"
       description="Utilise le lien reçu par e-mail pour définir un nouveau mot de passe."
     >
       <ResetPasswordForm />
-    </AuthPage>
+    </AuthLayout>
   );
 }

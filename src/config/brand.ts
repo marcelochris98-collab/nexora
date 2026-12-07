@@ -1,6 +1,9 @@
 export const brandConfig = {
   name: "Nexora",
   tagline: "Ton talent mérite une opportunité.",
+  assets: {
+    logoHorizontal: "/brand/logo-horizontal.png",
+  },
   palette: {
     emerald: "#176E55",
     deepGreen: "#102820",

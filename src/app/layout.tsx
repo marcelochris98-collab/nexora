@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
 import { brandConfig } from "@/config/brand";
 import "./globals.css";
 
@@ -36,9 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Aller au contenu
         </a>
-        <Header />
         {children}
-        <Footer />
       </body>
     </html>
   );

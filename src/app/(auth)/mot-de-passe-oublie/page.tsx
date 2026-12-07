@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthPage } from "@/modules/identity/presentation/auth-page";
+import { AuthLayout } from "@/modules/identity/presentation/auth-layout";
 import { RecoveryRequestForm } from "@/modules/identity/presentation/recovery-request-form";
 
 export const metadata: Metadata = {
@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 
 export default function ForgotPasswordPage() {
   return (
-    <AuthPage
+    <AuthLayout
       title="Mot de passe oublié"
       description="Saisis l’adresse e-mail de ton compte pour recevoir un lien."
     >
       <RecoveryRequestForm />
-    </AuthPage>
+    </AuthLayout>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthPage } from "@/modules/identity/presentation/auth-page";
+import { AuthLayout } from "@/modules/identity/presentation/auth-layout";
 import { RegistrationForm } from "@/modules/identity/presentation/registration-form";
 
 export const metadata: Metadata = {
@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 
 export default function RegistrationPage() {
   return (
-    <AuthPage
+    <AuthLayout
       title="Créer un compte"
       description="Inscription de test sur Nexora. Un code sera envoyé pour vérifier ton adresse e-mail."
     >
       <RegistrationForm />
-    </AuthPage>
+    </AuthLayout>
   );
 }
