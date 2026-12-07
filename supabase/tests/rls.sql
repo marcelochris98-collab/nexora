@@ -142,18 +142,21 @@ select set_config('request.jwt.claim.sub', '', true);
 
 do $$
 begin
-  if (select count(id) from public.professional_profiles) <> 1 then
+  if not exists (select 1 from public.professional_profiles where id = '00000000-0000-0000-0000-000000000031')
+    or exists (select 1 from public.professional_profiles where id = '00000000-0000-0000-0000-000000000032') then
     raise exception 'Anonymous users must only see public professional profiles';
   end if;
-  if (select count(*) from public.educations) <> 1
-    or (select count(*) from public.professional_experiences) <> 1
-    or (select count(*) from public.portfolio_projects) <> 1 then
+  if not exists (select 1 from public.educations where profile_id = '00000000-0000-0000-0000-000000000031')
+    or not exists (select 1 from public.professional_experiences where profile_id = '00000000-0000-0000-0000-000000000031')
+    or not exists (select 1 from public.portfolio_projects where profile_id = '00000000-0000-0000-0000-000000000031') then
     raise exception 'Anonymous users must see Career details for public profiles';
   end if;
-  if (select count(id) from public.service_requests) <> 1 then
+  if not exists (select 1 from public.service_requests where id = '00000000-0000-0000-0000-000000000041')
+    or exists (select 1 from public.service_requests where id = '00000000-0000-0000-0000-000000000042') then
     raise exception 'Anonymous users must only see open service requests';
   end if;
-  if (select count(id) from public.job_offers) <> 1 then
+  if not exists (select 1 from public.job_offers where id = '00000000-0000-0000-0000-000000000051')
+    or exists (select 1 from public.job_offers where id = '00000000-0000-0000-0000-000000000052') then
     raise exception 'Anonymous users must only see published job offers';
   end if;
   if has_column_privilege('anon', 'public.professional_profiles', 'user_id', 'SELECT') then
@@ -404,6 +407,18 @@ begin
     where action = 'ROLE_ASSIGNED' and entity_id = '00000000-0000-0000-0000-000000000004'
   ) then
     raise exception 'Role assignments must be audited';
+  end if;
+end;
+$$;
+
+reset role;
+delete from auth.mfa_factors where id = '00000000-0000-0000-0000-000000000071';
+set local role authenticated;
+
+do $$
+begin
+  if private.is_admin() then
+    raise exception 'An old AAL2 token must not grant admin access after factor removal';
   end if;
 end;
 $$;

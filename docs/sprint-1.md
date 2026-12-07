@@ -7,7 +7,7 @@
 | S1-03 | Réinitialisation du mot de passe           | Vérifiée en local |
 | S1-04 | Rôles, permissions et sécurité             | Vérifiée en local |
 | S1-05 | Espace utilisateur et profil professionnel | Vérifiée en local |
-| S1-06 | Tests et validation finale                 | À faire           |
+| S1-06 | Tests et validation finale                 | Vérifiée en local |
 
 ## S1-01 — Inscription et vérification e-mail
 
@@ -120,3 +120,45 @@ l'accueil et les deux nouvelles pages en HTTP 200.
   recette Chromium a vérifié la persistance des modifications, le passage à
   la visibilité publique, la photo privée, le mot de passe, les deux liens
   Mailpit et l'enregistrement de la demande de suppression.
+
+## S1-06 — Recette du sprint
+
+Avec Supabase local, Mailpit et Google Chrome disponibles, exécuter :
+
+```bash
+pnpm install --frozen-lockfile
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm db:validate
+pnpm test:integration
+pnpm build
+pnpm test:e2e
+pnpm hosting:build --env staging
+```
+
+La suite d'intégration utilise la clé publishable du stack local. La suite
+navigateur démarre Next.js sur le port `31331` et utilise des adresses fictives
+dans Mailpit. Le rôle administrateur temporaire est retiré à la fin de son
+test. Les autres comptes créés sont des données fictives de recette. Le
+workflow GitHub démarre son propre Supabase avec les migrations du dépôt,
+construit l'application et exécute les deux suites.
+
+La recette a validé 13 tests unitaires, les tests SQL (dont les politiques RLS
+et le refus d’un ancien jeton `aal2` après retrait du facteur), 2 tests
+d’intégration et 2 parcours Chrome. Le parcours utilisateur commence à
+390 px et se poursuit à 1 280 px. Sur le formulaire d’inscription avec erreurs,
+l’analyse axe des règles WCAG 2.0 et 2.1 A et AA n’a signalé aucune violation.
+Le build OpenNext staging conserve Cache Components et le pré-rendu partiel.
+Dans le Worker local, l’accueil et les formulaires publics testés répondent
+en HTTP 200. Les quatre routes privées redirigent les visiteurs anonymes vers
+la connexion. Chrome a aussi validé l'inscription, la confirmation par code
+Mailpit et l'ouverture de l'espace connecté sur ce Worker. OpenNext signale
+un support partiel de Cache Components.
+
+L’ouverture au public reste conditionnée à la validation des CGU, à la
+configuration de Brevo et à une recette sur un environnement Supabase distant
+autorisé. Le traitement des demandes de suppression attend la politique de
+conservation. Le logo et la maquette détaillée restent à confirmer. La
+publication sur Cloudflare se fera manuellement après validation.

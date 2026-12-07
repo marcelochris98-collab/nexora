@@ -1,0 +1,376 @@
+import { createHmac, randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import {
+  confirmationSubject,
+  emailChangeSubject,
+  latestMail,
+  localSql,
+  recoverySubject,
+} from "../helpers/local-auth.mjs";
+
+const firstPassword = "Mot-de-passe-fictif-42";
+const recoveredPassword = "Nouveau-mot-de-passe-fictif-42";
+const finalPassword = "Parametres-mot-de-passe-fictif-42";
+
+async function getMail(address, subject, excludedId) {
+  await expect
+    .poll(async () => Boolean(await latestMail(address, subject, excludedId)), {
+      message: `Mailpit doit recevoir le message « ${subject} »`,
+      timeout: 15000,
+    })
+    .toBe(true);
+  return latestMail(address, subject, excludedId);
+}
+
+async function signUp(page, email) {
+  await page.goto("/inscription");
+  await page.getByLabel("Prénom", { exact: true }).fill("Compte");
+  await page.getByLabel("Nom", { exact: true }).fill("Fictif");
+  await page.locator("#registration-email").fill(email);
+  await page.locator("#new-password").fill(firstPassword);
+  await page.locator("#confirm-password").fill(firstPassword);
+  await page.getByRole("checkbox", { name: "Candidat", exact: true }).check();
+  await page
+    .getByRole("checkbox", { name: "Prestataire", exact: true })
+    .check();
+  await page
+    .getByRole("checkbox", { name: "J’accepte les conditions du test local." })
+    .check();
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page).toHaveURL(/\/verification-email$/);
+  return getMail(email, confirmationSubject);
+}
+
+function verificationCode(mail) {
+  const code = mail.html.match(/<strong>\s*(\d{6})\s*<\/strong>/)?.[1];
+  if (!code) throw new Error("Missing verification code");
+  return code;
+}
+
+async function confirmEmail(page, email, code) {
+  await page.locator("#verification-email").fill(email);
+  await page.locator("#verification-code").fill(code);
+  await page.getByRole("button", { name: "Vérifier mon adresse" }).click();
+}
+
+async function login(page, email, password) {
+  await page.locator("#login-email").fill(email);
+  await page.locator("#login-password").fill(password);
+  await page.getByRole("button", { name: "Me connecter" }).click();
+}
+
+function recoveryPath(mail) {
+  const token = mail.html.match(/#token_hash=([A-Za-z0-9_-]+)"/)?.[1];
+  if (!token) throw new Error("Missing recovery token");
+  return `/reinitialisation#token_hash=${token}`;
+}
+
+async function submitRecovery(page, path) {
+  // Navigate away first to ensure each link opens a fresh form.
+  await page.goto("/connexion");
+  await page.goto(path);
+  await page.locator("#reset-password").fill(recoveredPassword);
+  await page.locator("#reset-confirm-password").fill(recoveredPassword);
+  await page.getByRole("button", { name: "Changer mon mot de passe" }).click();
+}
+
+async function sendRecovery(page, email, excludedId) {
+  await page.goto("/mot-de-passe-oublie");
+  await page.locator("#recovery-email").fill(email);
+  await page.getByRole("button", { name: "Envoyer le lien" }).click();
+  await expect(page.getByRole("main").getByRole("status")).toContainText(
+    "Si un compte correspond à cette adresse",
+  );
+  return getMail(email, recoverySubject, excludedId);
+}
+
+test("inscription, sessions, récupération, profil et paramètres", async ({
+  page,
+  context,
+}) => {
+  const email = `e2e-${randomUUID()}@example.test`;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/inscription");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByText("Saisis ton prénom.")).toBeVisible();
+  const signupAudit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(signupAudit.violations.map(({ id }) => id)).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+
+  const first = await signUp(page, email);
+  const initialCode = verificationCode(first);
+  await confirmEmail(
+    page,
+    email,
+    initialCode === "000000" ? "999999" : "000000",
+  );
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "invalide ou a expiré",
+  );
+  await delay(1100);
+  await page.getByRole("button", { name: "Renvoyer le code" }).click();
+  await expect(page.getByRole("main").getByRole("status")).toContainText(
+    "un nouveau code a été envoyé",
+  );
+  await confirmEmail(
+    page,
+    email,
+    verificationCode(await getMail(email, confirmationSubject, first.id)),
+  );
+  await expect(page.getByRole("main").getByRole("status")).toContainText(
+    "Ton adresse e-mail est vérifiée",
+  );
+
+  await page.goto("/espace");
+  await expect(page.getByText("Compte connecté")).toBeVisible();
+  await page.getByRole("button", { name: "Me déconnecter" }).click();
+  await expect(page).toHaveURL(/\/connexion$/);
+  await page.goto("/espace");
+  await expect(page).toHaveURL(/\/connexion$/);
+  await page.goto("/connexion?next=https%3A%2F%2Fexample.test");
+  await login(page, email, "mot-de-passe-incorrect");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "mot de passe incorrect",
+  );
+  await login(page, email, firstPassword);
+  await expect(page).toHaveURL(/\/espace$/);
+  await page.reload();
+  await expect(page.getByText("Compte connecté")).toBeVisible();
+  const cookies = (await context.cookies()).filter(({ name }) =>
+    /^sb-.*-auth-token(?:\.\d+)?$/.test(name),
+  );
+  expect(cookies.length).toBeGreaterThan(0);
+  expect(cookies.every(({ httpOnly }) => httpOnly)).toBe(true);
+  const orderedCookies = [...cookies].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  const encoded = orderedCookies.map(({ value }) => value).join("");
+  const { access_token, refresh_token, token_type, user } = JSON.parse(
+    Buffer.from(encoded.slice(7), "base64url").toString(),
+  );
+  const cookieName = orderedCookies[0].name.replace(/\.\d+$/, "");
+  const stale =
+    "base64-" +
+    Buffer.from(
+      JSON.stringify({
+        access_token,
+        refresh_token,
+        token_type,
+        expires_at: 1,
+        user: { id: user.id },
+      }),
+    ).toString("base64url");
+  await context.clearCookies({ name: /^sb-.*-auth-token/ });
+  const url = new URL(page.url()).origin;
+  await context.addCookies([
+    { name: cookieName, value: stale, url, httpOnly: true },
+  ]);
+  await page.reload();
+  await expect(page.getByText("Compte connecté")).toBeVisible();
+  const refreshed = (await context.cookies()).filter(({ name }) =>
+    /^sb-.*-auth-token/.test(name),
+  );
+  expect(refreshed.length).toBeGreaterThan(0);
+  expect(refreshed.every(({ value }) => value !== stale)).toBe(true);
+  await context.clearCookies({ name: /^sb-.*-auth-token/ });
+  await context.addCookies([
+    { name: cookieName, value: "invalid", url, httpOnly: true },
+  ]);
+  await page.goto("/espace");
+  await expect(page).toHaveURL(/\/connexion$/);
+
+  const expiredMail = await sendRecovery(page, email);
+  localSql(
+    `update auth.users set recovery_sent_at = now() - interval '2 hours' where email = '${email}'`,
+  );
+  await submitRecovery(page, recoveryPath(expiredMail));
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Ce lien est invalide, expiré ou a déjà été utilisé",
+  );
+  await submitRecovery(page, `/reinitialisation#token_hash=${"0".repeat(64)}`);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Ce lien est invalide, expiré ou a déjà été utilisé",
+  );
+  const recovery = recoveryPath(
+    await sendRecovery(page, email, expiredMail.id),
+  );
+  await submitRecovery(page, recovery);
+  await expect(page.getByRole("main").getByRole("status")).toContainText(
+    "Ton mot de passe a été modifié",
+  );
+  await submitRecovery(page, recovery);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Ce lien est invalide, expiré ou a déjà été utilisé",
+  );
+  await page.goto("/connexion");
+  await login(page, email, recoveredPassword);
+  await expect(page).toHaveURL(/\/espace$/);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/profil");
+  await page.locator("#profile-first-name").fill("Profil de test");
+  await page.locator("#profile-phone").fill("+237 600000000");
+  await page.getByLabel("Localité").selectOption({ index: 1 });
+  await page
+    .getByRole("button", { name: "Enregistrer mes informations" })
+    .click();
+  await expect(
+    page.getByText("Informations personnelles enregistrées."),
+  ).toBeVisible();
+  await page.locator("#professional-headline").fill("Développeur de test");
+  await page.locator("#professional-availability").fill("Disponible");
+  await page
+    .getByRole("checkbox", { name: "Développement web (démo)" })
+    .check();
+  await expect(
+    page.getByLabel("Visibilité du profil professionnel"),
+  ).toHaveValue("PRIVATE");
+  await page
+    .getByLabel("Visibilité du profil professionnel")
+    .selectOption("PUBLIC");
+  await page.getByRole("button", { name: "Enregistrer mon profil" }).click();
+  await expect(
+    page.getByText("Profil professionnel enregistré."),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#professional-headline")).toHaveValue(
+    "Développeur de test",
+  );
+  await expect(
+    page.getByRole("checkbox", { name: "Développement web (démo)" }),
+  ).toBeChecked();
+  await expect(
+    page.getByLabel("Visibilité du profil professionnel"),
+  ).toHaveValue("PUBLIC");
+  await page.locator("#profile-avatar").setInputFiles({
+    name: "test.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZJ1sAAAAASUVORK5CYII=",
+      "base64",
+    ),
+  });
+  await page.getByRole("button", { name: "Enregistrer ma photo" }).click();
+  const avatar = page.getByRole("img", { name: "Ta photo de profil" });
+  await expect(avatar).toBeVisible();
+  const avatarUrl = new URL(await avatar.getAttribute("src"));
+  expect((await fetch(avatarUrl)).ok).toBe(true);
+  avatarUrl.pathname = avatarUrl.pathname.replace(
+    "/object/sign/",
+    "/object/public/",
+  );
+  avatarUrl.search = "";
+  expect((await fetch(avatarUrl)).ok).toBe(false);
+
+  await page.goto("/parametres");
+  await page.locator("#account-current-password").fill(recoveredPassword);
+  await page.locator("#account-new-password").fill(finalPassword);
+  await page.locator("#account-confirm-password").fill(finalPassword);
+  await page.getByRole("button", { name: "Modifier mon mot de passe" }).click();
+  await expect(page.getByText("Mot de passe modifié.")).toBeVisible();
+  const newEmail = `changed-${randomUUID()}@example.test`;
+  await page.locator("#new-account-email").fill(newEmail);
+  await page.getByRole("button", { name: "Demander la modification" }).click();
+  await expect(
+    page.getByText("Confirme la demande depuis ton ancienne adresse", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  for (const address of [email, newEmail]) {
+    const mail = await getMail(address, emailChangeSubject);
+    const link = new URL(
+      mail.html.match(/href="([^"]+)"/)?.[1].replaceAll("&amp;", "&"),
+    );
+    expect(link.origin).toBe("http://127.0.0.1:54321");
+    const response = await fetch(link, { redirect: "manual" });
+    expect([200, 302, 303]).toContain(response.status);
+  }
+  await page.reload();
+  await expect(page.getByText(newEmail, { exact: true })).toBeVisible();
+  await page
+    .getByRole("checkbox", { name: "Je confirme ma demande de suppression." })
+    .check();
+  await page.getByRole("button", { name: "Envoyer ma demande" }).click();
+  await expect(
+    page.getByText("Ta demande de suppression est déjà enregistrée."),
+  ).toBeVisible();
+});
+
+function makeTotp(secret) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...secret.toUpperCase().replace(/=+$/, "")]
+    .map((character) =>
+      alphabet.indexOf(character).toString(2).padStart(5, "0"),
+    )
+    .join("");
+  const key = Buffer.from(
+    (bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)),
+  );
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const digest = createHmac("sha1", key).update(counter).digest();
+  const offset = digest.at(-1) & 15;
+  return String(
+    (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000,
+  ).padStart(6, "0");
+}
+
+test("un compte standard est exclu et l’administration exige le TOTP", async ({
+  page,
+}) => {
+  const email = `mfa-${randomUUID()}@example.test`;
+  await confirmEmail(page, email, verificationCode(await signUp(page, email)));
+  await expect(page.getByRole("main").getByRole("status")).toContainText(
+    "Ton adresse e-mail est vérifiée",
+  );
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/espace$/);
+  localSql(`insert into public.user_roles (user_id, role_id)
+    select account.id, role.id from auth.users account cross join public.roles role
+    where account.email='${email}' and role.code='ADMIN'`);
+
+  try {
+    await page.goto("/admin");
+    await page
+      .getByRole("button", { name: "Configurer la double authentification" })
+      .click();
+    const setup = page.locator("#mfa-setup-key");
+    await expect(setup).toBeVisible();
+    const secret = await setup.textContent();
+    const code = page.getByLabel("Code de l’application");
+    await code.fill(makeTotp(secret) === "000000" ? "999999" : "000000");
+    await page.getByRole("button", { name: "Confirmer le code" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "Ce code est invalide",
+    );
+    await code.fill(makeTotp(secret));
+    await page.getByRole("button", { name: "Confirmer le code" }).click();
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(
+      "Accès administratif confirmé.",
+    );
+    await page.goto("/espace");
+    await page.getByRole("button", { name: "Me déconnecter" }).click();
+    await expect(page).toHaveURL(/\/connexion$/);
+    await login(page, email, firstPassword);
+    await expect(page).toHaveURL(/\/espace$/);
+    await page.goto("/admin");
+    await expect(
+      page.getByRole("button", { name: "Confirmer le code" }),
+    ).toBeVisible();
+    await expect(page.getByText("Accès administratif confirmé.")).toHaveCount(
+      0,
+    );
+  } finally {
+    localSql(`delete from public.user_roles membership using auth.users account, public.roles role
+      where membership.user_id=account.id and membership.role_id=role.id
+        and account.email='${email}' and role.code='ADMIN'`);
+  }
+});

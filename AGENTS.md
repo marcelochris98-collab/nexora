@@ -21,8 +21,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project context
 
 - Nexora is a modular monolith for Jobs, Services and Career, initially focused
-  on Cameroon. Follow the approved project documentation and work on one Sprint
-  0 ticket at a time.
+  on Cameroon. Follow the approved project documentation and work on one ticket
+  at a time in the active sprint.
 - Read the relevant guides under `node_modules/next/dist/docs/` before changing
   Next.js APIs. This installed Next.js version may differ from familiar Next.js
   conventions.
@@ -64,5 +64,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 Install reproducibly with `pnpm install --frozen-lockfile`. Available checks:
 `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, and `pnpm test`.
 `pnpm test` runs unit tests and the local Supabase SQL suite; the database
-portion requires the local stack to be running. Integration and E2E scripts
-must be added by their respective tickets, not assumed to exist beforehand.
+portion requires the local stack to be running. The identity checks
+`pnpm test:integration` and `pnpm test:e2e` also use local Supabase and Mailpit.
+The browser suite needs a production build and Google Chrome.
