@@ -49,14 +49,16 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Authentication design
 
-- Follow the approved authentication references and the shared layout in
-  `docs/design/brand-guidelines.md`. Use a white page and non-interactive
-  emerald, deep green and gold decorations in `AuthBackground`.
-- Keep the existing approved photograph in the left panel on wide screens
-  and in a banner above the form on narrow screens. Use the official
-  horizontal logo, white slogan and gold accent in the photo panel.
-- Keep the form panel white. Let the frame grow with the form and allow
-  natural page scrolling at every viewport height.
+- Use the shared fullscreen `AuthLayout` described in
+  `docs/design/brand-guidelines.md`. From 1024 px, use two equal columns
+  with the approved photograph and brand content on the left and the white
+  form on the right. Keep the page free of outer gutters, frames, shadows,
+  corner decorations, and the general header and footer.
+- Below 1024 px, show the back link, official logo and form on white.
+  Load the authentication photograph only at the desktop breakpoint and
+  allow the page to scroll naturally at every viewport height.
+- Use `AuthNavigation` above the form. Link to the homepage from login and
+  to login from the other public authentication routes.
 
 ## Workflow
 

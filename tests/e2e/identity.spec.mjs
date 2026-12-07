@@ -315,6 +315,7 @@ test("les écrans d’auth restent accessibles et responsives", async ({
     "/reinitialisation",
   ];
   const viewports = [
+    { width: 1920, height: 1080 },
     { width: 1440, height: 900 },
     { width: 1366, height: 768 },
     { width: 1280, height: 720 },
@@ -322,29 +323,48 @@ test("les écrans d’auth restent accessibles et responsives", async ({
     { width: 390, height: 844 },
     { width: 360, height: 640 },
   ];
+  let photoRequests = 0;
+  await page.route("**/images/home/home-hero.jpg", (route) => {
+    photoRequests++;
+    return route.continue();
+  });
 
   for (const route of routes) {
     for (const viewport of viewports) {
       const size = `${viewport.width}x${viewport.height}`;
       await test.step(`${route} à ${size}`, async () => {
         await page.setViewportSize(viewport);
+        const previousPhotoRequests = photoRequests;
         await page.goto(route);
         const main = page.getByRole("main");
+        const panels = main.locator(":scope > div");
+        const photoPanel = panels.first();
+        const formPanel = panels.last();
         const title = main.getByRole("heading", { level: 1 });
-        const photo = main.locator('img[alt=""]');
-        const photoPanel = photo.locator("..");
         const form = main.locator("form");
         const submit = form.locator('button[type="submit"]');
+        const backLink = main.getByRole("link", {
+          name:
+            route === "/connexion"
+              ? "Retour à l’accueil"
+              : "Retour à la connexion",
+          exact: true,
+        });
+        await expect(backLink).toBeInViewport({ ratio: 1 });
+        await expect(backLink).toHaveAttribute(
+          "href",
+          route === "/connexion" ? "/" : "/connexion",
+        );
         await expect(main.getByRole("img", { name: "Nexora" })).toBeVisible();
         await expect(title).toBeVisible();
         await expect(submit).toBeVisible();
         await expect(form.locator("img")).toHaveCount(0);
-        await photo.evaluate((image) => image.decode());
         await page.evaluate(() => document.fonts.ready);
         await expect(main).toHaveCSS("background-color", "rgb(255, 255, 255)");
-        await expect(title.locator("xpath=../..")).toHaveCSS(
-          "background-image",
-          "none",
+        await expect(formPanel).toHaveCSS("background-image", "none");
+        await expect(formPanel).toHaveCSS(
+          "background-color",
+          "rgb(255, 255, 255)",
         );
         expect(
           await page.evaluate(
@@ -352,13 +372,29 @@ test("les écrans d’auth restent accessibles et responsives", async ({
           ),
         ).toBe(true);
 
-        const panel = await photoPanel.boundingBox();
-        const heading = await title.boundingBox();
-        expect(heading.y).toBeGreaterThanOrEqual(0);
-        if (viewport.width >= 896) {
-          expect(heading.x).toBeGreaterThanOrEqual(panel.x + panel.width);
+        const formBounds = await formPanel.boundingBox();
+        expect(formBounds.y).toBe(0);
+        expect(formBounds.height).toBeGreaterThanOrEqual(viewport.height);
+        if (viewport.width >= 1024) {
+          await expect(photoPanel).toHaveCSS(
+            "background-image",
+            /\/images\/home\/home-hero\.jpg/,
+          );
+          const photoBounds = await photoPanel.boundingBox();
+          expect(photoBounds.x).toBe(0);
+          expect(photoBounds.width).toBe(viewport.width / 2);
+          expect(formBounds.x).toBe(photoBounds.width);
+          expect(formBounds.width).toBe(photoBounds.width);
+          expect(formBounds.height).toBe(photoBounds.height);
+          await expect
+            .poll(() => photoRequests)
+            .toBeGreaterThan(previousPhotoRequests);
         } else {
-          expect(heading.y).toBeGreaterThanOrEqual(panel.y + panel.height);
+          await expect(photoPanel).toBeHidden();
+          await expect(photoPanel).toHaveCSS("background-image", "none");
+          expect(formBounds.x).toBe(0);
+          expect(formBounds.width).toBe(viewport.width);
+          expect(photoRequests).toBe(previousPhotoRequests);
         }
         await submit.scrollIntoViewIfNeeded();
         await expect(submit).toBeInViewport({ ratio: 1 });
@@ -396,6 +432,10 @@ test("les contrôles et les liens d’auth fonctionnent sur mobile au clavier", 
     page.getByRole("link", { name: "Aller au contenu" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Retour à l’accueil" }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
     page.getByLabel("Adresse e-mail", { exact: true }),
@@ -455,6 +495,12 @@ test("les contrôles et les liens d’auth fonctionnent sur mobile au clavier", 
   await expect(page).toHaveURL(/\/connexion$/);
   await page.getByRole("link", { name: "Vérifier mon adresse" }).press("Enter");
   await expect(page).toHaveURL(/\/verification-email$/);
+  await page
+    .getByRole("link", { name: "Retour à la connexion" })
+    .press("Enter");
+  await expect(page).toHaveURL(/\/connexion$/);
+  await page.getByRole("link", { name: "Retour à l’accueil" }).press("Enter");
+  await expect(page).toHaveURL("/");
 });
 
 function makeTotp(secret) {

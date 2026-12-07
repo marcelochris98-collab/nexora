@@ -51,9 +51,6 @@ l'accueil et les deux nouvelles pages en HTTP 200.
 - Les actions S1-01 exigent un endpoint Supabase local. Le texte et la version
   `local-test-v1` concernent l'essai avec des données fictives. L'ouverture
   publique nécessite des CGU approuvées et leur version de référence.
-- Le formulaire réutilise les composants, les couleurs, les typographies et
-  le nom en texte de Nexora. Le logo et la maquette détaillée de ces écrans
-  restent à confirmer.
 - Pour Brevo, utiliser la configuration SMTP de Supabase Auth dans
   l'environnement autorisé, avec un expéditeur approuvé et le modèle
   `supabase/templates/confirmation.html`. Mailpit reste le transport local.
@@ -160,5 +157,18 @@ un support partiel de Cache Components.
 L’ouverture au public reste conditionnée à la validation des CGU, à la
 configuration de Brevo et à une recette sur un environnement Supabase distant
 autorisé. Le traitement des demandes de suppression attend la politique de
-conservation. Le logo et la maquette détaillée restent à confirmer. La
-publication sur Cloudflare se fera manuellement après validation.
+conservation. La publication sur Cloudflare se fera manuellement après
+validation.
+
+## S1-UI-01 — Interfaces d’authentification plein écran
+
+Le layout partagé sert les cinq routes publiques d’authentification. Sur
+ordinateur, la photographie approuvée et l’identité Nexora occupent la
+moitié gauche, tandis que le formulaire occupe la zone blanche à droite.
+Sur mobile et tablette, le lien de retour, le logo et le formulaire
+occupent la page blanche. La photo est chargée à partir de 1024 px.
+
+`/connexion` renvoie à l’accueil via le lien du haut. `/inscription`,
+`/verification-email`, `/mot-de-passe-oublie` et `/reinitialisation`
+renvoient à `/connexion`. Les détails sont consignés dans les
+[consignes d’identité visuelle](design/brand-guidelines.md).

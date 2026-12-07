@@ -1,64 +1,63 @@
-import Image from "next/image";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { brandConfig, pageBackgrounds } from "@/config/brand";
-import { AuthBackground } from "./auth-background";
 import { AuthLogo } from "./auth-logo";
+import { AuthNavigation } from "./auth-navigation";
 
 export function AuthLayout({
   title,
   description,
   children,
+  backTo = "/connexion",
 }: {
   title: string;
   description: string;
   children: ReactNode;
+  backTo?: "/" | "/connexion";
 }) {
   return (
     <main
       id="main-content"
-      className="relative isolate flex min-h-svh w-full items-center justify-center bg-white px-4 py-6 sm:px-8 sm:py-10 lg:px-[7vw] lg:py-12"
+      className="grid min-h-dvh w-full bg-white lg:grid-cols-2"
     >
-      <AuthBackground />
-      <div className="relative grid w-full max-w-3xl overflow-hidden rounded-3xl border border-border/60 bg-white shadow-[0_16px_40px_-16px_#10282038] min-[56rem]:min-h-[clamp(35rem,67svh,40rem)] min-[56rem]:max-w-7xl min-[56rem]:grid-cols-2">
-        <div className="relative isolate flex min-h-76 min-w-0 flex-col items-start justify-center overflow-hidden bg-foreground p-6 text-white sm:min-h-86 sm:p-8 lg:px-12 lg:py-14 xl:px-14">
-          <Image
-            src={pageBackgrounds.authentication}
-            alt=""
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="(min-width: 896px) 1080px, (min-width: 832px) 768px, (min-width: 480px) 100vw, 480px"
-            className="-z-20 object-cover object-[28%_center] min-[56rem]:origin-bottom-left min-[56rem]:scale-115 min-[56rem]:object-[24%_center]"
-          />
+      <div
+        style={
+          {
+            "--auth-photo": `url(${pageBackgrounds.authentication})`,
+          } as CSSProperties
+        }
+        className="hidden min-w-0 flex-col items-start justify-center bg-foreground bg-cover bg-[position:32%_center] px-[clamp(3.5rem,4.2vw,5rem)] py-16 text-white lg:flex lg:bg-[image:linear-gradient(100deg,#102820f2,#125442bd_64%,#176e555c),linear-gradient(0deg,#102820c2,transparent_75%),var(--auth-photo)]"
+      >
+        <div className="max-w-[34rem]">
+          <AuthLogo className="w-52 xl:w-60" />
+          <p className="mt-9 font-heading text-[clamp(2.75rem,3.2vw,3.5rem)] font-bold leading-[1.12] tracking-tight text-balance">
+            {brandConfig.tagline}
+          </p>
           <div
             aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#053b30ef,#0b3a30a8_56%,#10282055),linear-gradient(0deg,#063d32ed,transparent_72%)]"
+            className="my-6 h-1.5 w-[4.5rem] rounded-full bg-secondary"
           />
-          <div className="max-w-[27rem]">
-            <AuthLogo />
-            <p className="mt-5 font-heading text-[clamp(2rem,3.1vw,2.75rem)] font-bold leading-[1.15] tracking-tight text-balance lg:mt-8">
-              {brandConfig.tagline}
-            </p>
-            <div
-              aria-hidden="true"
-              className="my-4 h-1 w-12 rounded-full bg-secondary lg:my-6 lg:h-1.5 lg:w-[4.5rem]"
-            />
-            <p className="max-w-[25rem] text-sm leading-6 text-white sm:text-base lg:text-lg lg:leading-7">
-              L’emploi, les services professionnels et les possibilités
-              d’évolution réunis dans une même vision.
-            </p>
-          </div>
+          <p className="max-w-[29rem] text-lg leading-relaxed text-white xl:text-xl">
+            L’emploi, les services professionnels et les possibilités
+            d’évolution réunis dans une même vision.
+          </p>
         </div>
-        <div className="min-w-0 self-center px-5 py-8 text-foreground sm:px-8 lg:p-10 xl:px-12">
-          <header className="mb-6 space-y-2">
-            <h1 className="font-heading text-[clamp(2rem,2.6vw,2.25rem)] font-bold leading-tight tracking-tight text-balance">
-              {title}
-            </h1>
-            <p className="text-base leading-6 text-pretty text-muted-foreground">
-              {description}
-            </p>
-          </header>
-          {children}
+      </div>
+
+      <div className="flex min-w-0 flex-col bg-white px-5 pt-3 pb-8 text-foreground sm:px-6 lg:px-[clamp(2rem,3.4vw,4rem)] lg:pt-6 lg:pb-8">
+        <div className="mx-auto flex w-full flex-1 flex-col lg:max-w-[600px]">
+          <AuthNavigation href={backTo} />
+          <div className="pt-5 lg:my-auto lg:py-9">
+            <AuthLogo onLight className="mx-auto mb-7 w-36 lg:hidden" />
+            <header className="mb-6 space-y-2">
+              <h1 className="font-heading text-[1.75rem] font-bold leading-tight tracking-tight text-balance lg:text-[clamp(2rem,2.6vw,2.5rem)]">
+                {title}
+              </h1>
+              <p className="text-base leading-6 text-pretty text-muted-foreground lg:text-[1.0625rem]">
+                {description}
+              </p>
+            </header>
+            {children}
+          </div>
         </div>
       </div>
     </main>

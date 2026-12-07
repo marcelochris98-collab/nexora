@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -57,12 +56,6 @@ export function RecoveryRequestForm() {
       <Button type="submit" className="min-h-11" disabled={isSubmitting}>
         {isSubmitting ? "Envoi en cours…" : "Envoyer le lien"}
       </Button>
-      <Link
-        href="/connexion"
-        className="text-sm font-medium text-primary underline underline-offset-4"
-      >
-        Retour à la connexion
-      </Link>
     </form>
   );
 }

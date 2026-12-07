@@ -12,6 +12,7 @@ export default function LoginPage() {
     <AuthLayout
       title="Bon retour parmi nous"
       description="Connectez-vous à votre espace Nexora."
+      backTo="/"
     >
       <LoginForm />
     </AuthLayout>
