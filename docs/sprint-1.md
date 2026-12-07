@@ -5,7 +5,7 @@
 | S1-01 | Inscription et vérification e-mail         | Vérifiée en local |
 | S1-02 | Connexion et sessions                      | Vérifiée en local |
 | S1-03 | Réinitialisation du mot de passe           | Vérifiée en local |
-| S1-04 | Rôles, permissions et sécurité             | À faire           |
+| S1-04 | Rôles, permissions et sécurité             | Vérifiée en local |
 | S1-05 | Espace utilisateur et profil professionnel | À faire           |
 | S1-06 | Tests et validation finale                 | À faire           |
 
@@ -85,3 +85,19 @@ l'accueil et les deux nouvelles pages en HTTP 200.
   ont réussi. Le test a ouvert un vrai lien Mailpit, rejeté un jeton invalide
   puis un jeton déjà utilisé et confirmé que le nouveau mot de passe permet
   de se reconnecter.
+
+## S1-04 — Rôles, permissions et sécurité
+
+- `/admin` vérifie le rôle `ADMIN` en base et exige un facteur TOTP vérifié
+  avec une session au niveau `aal2`. Le reste des fonctionnalités
+  administratives sera développé dans les sprints concernés.
+- Les politiques administratives SQL imposent aussi `aal2` et vérifient qu'un
+  facteur TOTP reste actif. Le recrutement et la modération ne sont pas
+  accessibles par auto-attribution.
+- Les attributions et retraits de rôle, les changements de mot de passe et
+  les vérifications et retraits de facteurs sont audités sans enregistrer
+  de code TOTP, de clé ni de mot de passe.
+- Les tests RLS, ESLint, TypeScript et le build ont réussi. La recette
+  Chromium a vérifié que le compte standard est refusé, qu'un administrateur
+  sans TOTP doit configurer un facteur, que le mauvais code est refusé, que
+  le bon code donne accès et qu'une nouvelle session redemande le TOTP.

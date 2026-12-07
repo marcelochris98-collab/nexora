@@ -52,4 +52,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/espace/:path*"] };
+export const config = { matcher: ["/espace/:path*", "/admin/:path*"] };

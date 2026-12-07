@@ -352,8 +352,36 @@ end;
 $$;
 
 reset role;
+insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at)
+values
+  ('00000000-0000-0000-0000-000000000071', '00000000-0000-0000-0000-000000000004', 'totp', 'verified', now(), now()),
+  ('00000000-0000-0000-0000-000000000072', '00000000-0000-0000-0000-000000000003', 'totp', 'verified', now(), now());
+
 set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000003', true);
+select set_config('request.jwt.claims', '{"aal":"aal2"}', true);
+
+do $$
+begin
+  if private.is_admin() or exists (select 1 from public.audit_logs) then
+    raise exception 'A user with MFA must not gain administrator permissions';
+  end if;
+end;
+$$;
+
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004', true);
+select set_config('request.jwt.claims', '{"aal":"aal1"}', true);
+
+do $$
+begin
+  if private.is_admin() or exists (select 1 from public.audit_logs)
+    or exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-000000000003') then
+    raise exception 'Administrators without MFA must not use administrator permissions';
+  end if;
+end;
+$$;
+
+select set_config('request.jwt.claims', '{"aal":"aal2"}', true);
 
 do $$
 begin
@@ -370,6 +398,12 @@ begin
       and '00000000-0000-0000-0000-000000000004'::uuid
   ) <> 4 then
     raise exception 'Administrators must be able to review user roles';
+  end if;
+  if not exists (
+    select 1 from public.audit_logs
+    where action = 'ROLE_ASSIGNED' and entity_id = '00000000-0000-0000-0000-000000000004'
+  ) then
+    raise exception 'Role assignments must be audited';
   end if;
 end;
 $$;

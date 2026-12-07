@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LoadingState } from "@/components/shared/loading-state";
+import { requireAdministratorAccount } from "@/modules/identity/application/access";
+import { AdminMfaForm } from "@/modules/identity/presentation/admin-mfa-form";
+import { AuthPage } from "@/modules/identity/presentation/auth-page";
+
+export const metadata: Metadata = {
+  title: "Administration — Nexora",
+  robots: { index: false },
+};
+
+async function AdministrationGate() {
+  const { supabase } = await requireAdministratorAccount({ readOnly: true });
+  const [assurance, factors] = await Promise.all([
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+    supabase.auth.mfa.listFactors(),
+  ]);
+  if (assurance.error || factors.error)
+    return (
+      <p role="alert">La vérification de l’accès a échoué. Recharge la page.</p>
+    );
+
+  const factor = factors.data.totp[0];
+  if (factor && assurance.data.currentLevel === "aal2") {
+    return (
+      <p role="status" className="font-medium text-primary">
+        Accès administratif confirmé.
+      </p>
+    );
+  }
+  return <AdminMfaForm existingFactorId={factor?.id} />;
+}
+
+export default function AdministrationPage() {
+  return (
+    <AuthPage
+      title="Administration"
+      description="Accès réservé à l’équipe Nexora."
+    >
+      <Suspense fallback={<LoadingState label="Vérification de l’accès…" />}>
+        <AdministrationGate />
+      </Suspense>
+    </AuthPage>
+  );
+}
