@@ -126,6 +126,7 @@ export default function SettingsPage() {
     <AuthPage
       title="Paramètres du compte"
       description="Gère ton adresse e-mail, ton mot de passe et tes demandes."
+      maxWidth="2xl"
     >
       <Suspense fallback={<LoadingState label="Chargement des paramètres…" />}>
         <AccountSettings />

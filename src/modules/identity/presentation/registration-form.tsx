@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { BriefcaseBusiness, Building2, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { registerAccount } from "../application/registration-actions";
 import {
@@ -19,6 +20,12 @@ const roleLabels: Record<(typeof registrationRoles)[number], string> = {
   PROVIDER: "Prestataire",
   CLIENT: "Client",
 };
+
+const roleIcons = {
+  CANDIDATE: BriefcaseBusiness,
+  PROVIDER: Wrench,
+  CLIENT: Building2,
+} as const;
 
 export function RegistrationForm() {
   const router = useRouter();
@@ -107,27 +114,31 @@ export function RegistrationForm() {
 
       <fieldset
         disabled={isSubmitting}
-        className="rounded-lg border border-border px-4 pb-2"
+        className="grid gap-3"
         aria-describedby={errors.roles ? "registration-roles-error" : undefined}
       >
-        <legend className="px-1 text-sm font-medium">
+        <legend className="text-sm font-medium">
           Choisis un ou plusieurs rôles
         </legend>
-        <div className="flex flex-wrap gap-x-5">
-          {registrationRoles.map((role) => (
-            <label
-              key={role}
-              className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"
-            >
-              <input
-                {...register("roles")}
-                type="checkbox"
-                value={role}
-                className="size-4 accent-primary"
-              />
-              {roleLabels[role]}
-            </label>
-          ))}
+        <div className="grid gap-3 sm:grid-cols-3">
+          {registrationRoles.map((role) => {
+            const Icon = roleIcons[role];
+            return (
+              <label
+                key={role}
+                className="relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-4 text-center text-sm font-semibold transition-all hover:border-primary/60 hover:bg-primary/5 has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+              >
+                <input
+                  {...register("roles")}
+                  type="checkbox"
+                  value={role}
+                  className="sr-only"
+                />
+                <Icon aria-hidden="true" className="size-5 text-primary" />
+                {roleLabels[role]}
+              </label>
+            );
+          })}
         </div>
         {errors.roles && (
           <p

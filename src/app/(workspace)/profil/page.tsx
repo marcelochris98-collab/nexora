@@ -231,6 +231,7 @@ export default function ProfilePage() {
     <AuthPage
       title="Mon profil"
       description="Gère tes informations et choisis la visibilité de ton profil professionnel."
+      maxWidth="4xl"
     >
       <Suspense fallback={<LoadingState label="Chargement de ton profil…" />}>
         <ProfileForms />

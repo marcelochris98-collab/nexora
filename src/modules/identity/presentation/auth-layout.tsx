@@ -20,7 +20,7 @@ export function AuthLayout({
   return (
     <main
       id="main-content"
-      className="relative isolate flex min-h-svh w-full items-center overflow-hidden bg-[#102820] px-4 py-8 sm:px-8 lg:px-12"
+      className="relative isolate flex min-h-svh w-full items-center overflow-hidden bg-[#102820] px-4 py-8 sm:px-8 lg:min-h-svh lg:px-12"
     >
       <Image
         src={pageBackgrounds.authentication}

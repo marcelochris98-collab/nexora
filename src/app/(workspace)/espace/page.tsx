@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { ArrowRight, Settings, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoadingState } from "@/components/shared/loading-state";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { primaryNavigation } from "@/config/brand";
 import { AuthPage } from "@/modules/identity/presentation/auth-page";
 import { requireSession } from "@/modules/identity/application/session";
@@ -17,34 +19,101 @@ async function AccountOverview() {
   const session = await requireSession({ readOnly: true });
   const roles = await getAccountRoles(session);
   return (
-    <div className="grid gap-4">
-      <p className="break-all text-sm">
-        Compte connecté <strong>{session.user.email}</strong>
-      </p>
-      <nav
-        aria-label="Mon compte"
-        className="flex flex-wrap gap-4 font-medium text-primary underline underline-offset-4"
-      >
-        <Link href="/profil">Mon profil</Link>
-        <Link href="/parametres">Paramètres</Link>
-        {roles.includes("ADMIN") && <Link href="/admin">Administration</Link>}
+    <div className="grid gap-5">
+      <Card className="border-primary/15 bg-primary/5 py-4">
+        <CardContent>
+          <p className="text-sm text-muted-foreground">Compte connecté</p>
+          <p className="mt-1 break-all font-heading font-semibold">
+            {session.user.email}
+          </p>
+        </CardContent>
+      </Card>
+      <nav aria-label="Mon compte" className="grid gap-3 sm:grid-cols-2">
+        <Link
+          href="/profil"
+          className="group flex min-h-20 items-center gap-3 rounded-xl border border-border bg-background p-4 transition-all hover:border-primary/40 hover:shadow-sm"
+        >
+          <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <UserRound aria-hidden="true" className="size-5" />
+          </span>
+          <span className="flex-1">
+            <span className="block font-heading font-semibold">Mon profil</span>
+            <span className="text-sm text-muted-foreground">
+              Informations et compétences
+            </span>
+          </span>
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1"
+          />
+        </Link>
+        <Link
+          href="/parametres"
+          className="group flex min-h-20 items-center gap-3 rounded-xl border border-border bg-background p-4 transition-all hover:border-primary/40 hover:shadow-sm"
+        >
+          <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Settings aria-hidden="true" className="size-5" />
+          </span>
+          <span className="flex-1">
+            <span className="block font-heading font-semibold">Paramètres</span>
+            <span className="text-sm text-muted-foreground">
+              Sécurité et compte
+            </span>
+          </span>
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1"
+          />
+        </Link>
+        {roles.includes("ADMIN") && (
+          <Link
+            href="/admin"
+            className="group flex min-h-20 items-center gap-3 rounded-xl border border-border bg-background p-4 transition-all hover:border-primary/40 hover:shadow-sm sm:col-span-2"
+          >
+            <span className="flex size-10 items-center justify-center rounded-lg bg-secondary/25 text-primary">
+              <ShieldCheck aria-hidden="true" className="size-5" />
+            </span>
+            <span className="flex-1">
+              <span className="block font-heading font-semibold">
+                Administration
+              </span>
+              <span className="text-sm text-muted-foreground">
+                Accès sécurisé à l’équipe
+              </span>
+            </span>
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1"
+            />
+          </Link>
+        )}
       </nav>
-      <ul
-        className="grid gap-2 rounded-lg border border-border p-3 text-muted-foreground"
-        aria-label="Modules métier"
-      >
-        {primaryNavigation.map(({ label, href }) => (
-          <li key={href} className="flex justify-between gap-2">
-            <Link
-              href={href}
-              className="font-medium text-primary underline underline-offset-4"
-            >
-              {label}
-            </Link>
-            <span>À venir</span>
-          </li>
-        ))}
-      </ul>
+      <Card className="py-0">
+        <CardHeader>
+          <CardTitle>Univers Nexora</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul
+            className="grid gap-2 text-muted-foreground"
+            aria-label="Modules métier"
+          >
+            {primaryNavigation.map(({ label, href }) => (
+              <li
+                key={href}
+                className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-3"
+              >
+                <Link
+                  href={href}
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  {label}
+                </Link>
+                <span>À venir</span>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
       <SignOutButton />
     </div>
   );
