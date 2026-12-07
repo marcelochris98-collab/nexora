@@ -33,6 +33,12 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-3">
           <Link
+            href="/connexion"
+            className="hidden rounded-sm text-sm font-medium text-primary md:inline-block"
+          >
+            Connexion
+          </Link>
+          <Link
             href="/inscription"
             className={buttonVariants({
               variant: "outline",

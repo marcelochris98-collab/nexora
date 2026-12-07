@@ -29,6 +29,12 @@ export function MobileNavigation({ items }: MobileNavigationProps) {
             {item.label}
           </Link>
         ))}
+        <Link
+          href="/connexion"
+          className="rounded-lg px-3 py-2.5 text-sm font-medium text-primary hover:bg-muted"
+        >
+          Connexion
+        </Link>
       </nav>
     </details>
   );

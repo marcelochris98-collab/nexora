@@ -1,13 +1,13 @@
 # Suivi du Sprint 1
 
-| Étape | Périmètre                                  | État                      |
-| ----- | ------------------------------------------ | ------------------------- |
-| S1-01 | Inscription et vérification e-mail         | Vérifiée en local         |
-| S1-02 | Connexion et sessions                      | Après validation de S1-01 |
-| S1-03 | Réinitialisation du mot de passe           | À faire                   |
-| S1-04 | Rôles, permissions et sécurité             | À faire                   |
-| S1-05 | Espace utilisateur et profil professionnel | À faire                   |
-| S1-06 | Tests et validation finale                 | À faire                   |
+| Étape | Périmètre                                  | État              |
+| ----- | ------------------------------------------ | ----------------- |
+| S1-01 | Inscription et vérification e-mail         | Vérifiée en local |
+| S1-02 | Connexion et sessions                      | Vérifiée en local |
+| S1-03 | Réinitialisation du mot de passe           | À faire           |
+| S1-04 | Rôles, permissions et sécurité             | À faire           |
+| S1-05 | Espace utilisateur et profil professionnel | À faire           |
+| S1-06 | Tests et validation finale                 | À faire           |
 
 ## S1-01 — Inscription et vérification e-mail
 
@@ -58,3 +58,18 @@ l'accueil et les deux nouvelles pages en HTTP 200.
   l'environnement autorisé, avec un expéditeur approuvé et le modèle
   `supabase/templates/confirmation.html`. Mailpit reste le transport local.
   Aucun SMTP Brevo ni envoi réel n'a été activé.
+
+## S1-02 — Connexion et sessions
+
+- `/connexion` valide les identifiants et connecte l'utilisateur via Supabase.
+  La destination après connexion est `/espace`.
+- Le proxy renouvelle les cookies Supabase sur les routes privées et marque
+  ces réponses comme privées. La page `/espace` vérifie ensuite l'utilisateur
+  auprès de Supabase avant d'afficher ses données. La déconnexion termine
+  la session du navigateur courant.
+- Les tests unitaires, ESLint, TypeScript et `pnpm build` ont réussi. La
+  recette Chromium a vérifié le refus d'accès anonyme, l'erreur sur mot de
+  passe incorrect, la connexion malgré une destination externe fournie, la
+  persistance après actualisation, le renouvellement d'une session dont
+  l'expiration en cookie est dépassée, la déconnexion et le refus d'un cookie
+  invalide.

@@ -49,6 +49,10 @@ export const registrationSchema = z
 
 export const resendVerificationSchema = z.object({ email });
 
+export const loginSchema = resendVerificationSchema.extend({
+  password: z.string().min(1, "Saisis ton mot de passe.").max(4096),
+});
+
 export const verificationSchema = resendVerificationSchema.extend({
   code: z
     .string()
@@ -58,3 +62,4 @@ export const verificationSchema = resendVerificationSchema.extend({
 
 export type RegistrationValues = z.infer<typeof registrationSchema>;
 export type VerificationValues = z.infer<typeof verificationSchema>;
+export type LoginValues = z.infer<typeof loginSchema>;
