@@ -1,7 +1,8 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useState, type ComponentProps } from "react";
+import { cn } from "cn";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -9,9 +10,17 @@ type AuthFieldProps = ComponentProps<typeof Input> & {
   id: string;
   label: string;
   error?: string;
+  startIcon?: ReactNode;
 };
 
-export function AuthField({ id, label, error, ...input }: AuthFieldProps) {
+export function AuthField({
+  id,
+  label,
+  error,
+  startIcon,
+  className,
+  ...input
+}: AuthFieldProps) {
   const errorId = `${id}-error`;
   const [passwordVisible, setPasswordVisible] = useState(false);
   const isPassword = input.type === "password";
@@ -25,11 +34,24 @@ export function AuthField({ id, label, error, ...input }: AuthFieldProps) {
     <div className="grid gap-2">
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
+        {startIcon && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-muted-foreground"
+          >
+            {startIcon}
+          </span>
+        )}
         <Input
           {...input}
           type={inputType}
           id={id}
-          className={`h-11 ${isPassword ? "pr-12" : ""}`}
+          className={cn(
+            "h-11",
+            isPassword && "pr-12",
+            startIcon && "pl-10",
+            className,
+          )}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
         />

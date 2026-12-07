@@ -58,7 +58,7 @@ async function confirmEmail(page, email, code) {
 async function login(page, email, password) {
   await page.locator("#login-email").fill(email);
   await page.locator("#login-password").fill(password);
-  await page.getByRole("button", { name: "Me connecter" }).click();
+  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
 }
 
 function recoveryPath(mail) {

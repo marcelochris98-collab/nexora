@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <AuthLayout title="Se connecter" description="Accède à ton espace Nexora.">
+    <AuthLayout
+      title="Bon retour parmi nous"
+      description="Connectez-vous à votre espace Nexora."
+    >
       <LoginForm />
     </AuthLayout>
   );
