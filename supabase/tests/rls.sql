@@ -128,11 +128,11 @@ values
 
 insert into public.job_offers (
   id, category_id, created_by, title, slug, description, contract_type,
-  experience_level, work_mode, status
+  experience_level, work_mode, status, published_at
 )
 values
-  ('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000001', 'Published job', 'published-job', 'Fictional job', 'FULL_TIME', 'JUNIOR', 'REMOTE', 'PUBLISHED'),
-  ('00000000-0000-0000-0000-000000000052', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000001', 'Draft job', 'draft-job', 'Fictional draft', 'FULL_TIME', 'JUNIOR', 'REMOTE', 'DRAFT');
+  ('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000001', 'Published job', 'published-job', 'Fictional job', 'FULL_TIME', 'JUNIOR', 'REMOTE', 'PUBLISHED', now()),
+  ('00000000-0000-0000-0000-000000000052', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000001', 'Draft job', 'draft-job', 'Fictional draft', 'FULL_TIME', 'JUNIOR', 'REMOTE', 'DRAFT', null);
 
 insert into storage.objects (bucket_id, name)
 values ('profile-avatars', '00000000-0000-0000-0000-000000000001/avatar.png');

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { SiteLayout } from "@/components/layout/site-layout";
+import { PublicSiteShell } from "@/components/layout/public-site-shell";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
-  return <SiteLayout>{children}</SiteLayout>;
+  return <PublicSiteShell>{children}</PublicSiteShell>;
 }

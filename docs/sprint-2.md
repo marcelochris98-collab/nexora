@@ -82,3 +82,35 @@ La suite SQL vérifie les transitions, la date d’expiration, la fermeture
 des accès administratifs et l’audit. La suite Chrome exerce le brouillon,
 la modification, le rejet, la vérification, la publication et la suspension,
 puis traite un signalement fictif.
+
+## S2-03 — Accueil, catalogue et détail des offres
+
+| Route                   | Fonction                                                               |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `/`                     | Recherche, dernières offres, domaines et villes issus de PostgreSQL    |
+| `/jobs` et `/stages`    | Catalogue public, tri, filtres dans l’URL et pagination côté serveur   |
+| `/jobs/[slug]`          | Fiche publique de l’offre, informations disponibles et signalement     |
+| `/jobs/[slug]/postuler` | Vérification de la disponibilité et redirection vers le canal officiel |
+
+Le catalogue affiche douze offres par page. La recherche initiale porte sur
+l’intitulé et la ville. Les filtres se replient dans un dialogue sur mobile.
+Une date de publication effective est exigée. PostgreSQL retire les offres
+expirées de la consultation publique. Le lien de candidature revérifie la
+disponibilité et la preuve de vérification avant chaque redirection.
+
+Le signalement demande un compte confirmé et actif. Un compte peut avoir
+un signalement ouvert par offre. La file administrative de S2-02 permet
+de le traiter. La recherche avancée relève de S2-04. Les favoris et
+l’annuaire des entreprises relèvent de S2-05.
+
+L’accueil utilise la photographie approuvée. Les pages Jobs et Stages
+utilisent un fond vert profond en attendant la confirmation des droits
+de publication de leur photographie. En local, la commande
+`NEXORA_LOCAL_JOBS_PHOTO=1 pnpm dev` permet de prévisualiser cette ressource.
+
+`pnpm test:db` couvre la visibilité des offres, l’accès aux canaux
+officiels et les permissions de signalement. Le parcours Chrome vérifie
+la recherche, la pagination, les filtres clavier sur mobile, la candidature
+et l’indisponibilité après expiration. Les captures de l’accueil, du catalogue
+et du détail en 1440 × 900 ainsi que des stages en 390 × 844 sont produites
+dans `test-results/` avec des données fictives.

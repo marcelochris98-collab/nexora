@@ -60,8 +60,8 @@ suppression dépend de la politique de conservation validée.
 | Ticket | Périmètre                               | État                         |
 | ------ | --------------------------------------- | ---------------------------- |
 | S2-01  | Entreprises, référentiels et sources    | Validé                       |
-| S2-02  | Administration et modération des offres | À valider par le responsable |
-| S2-03  | Accueil, catalogue et détail des offres | À faire                      |
+| S2-02  | Administration et modération des offres | Validé                       |
+| S2-03  | Accueil, catalogue et détail des offres | À valider par le responsable |
 | S2-04  | Recherche et filtres avancés            | À faire                      |
 | S2-05  | Favoris et annuaire                     | À faire                      |
 | S2-06  | Recette finale et staging               | À faire                      |

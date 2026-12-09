@@ -1789,9 +1789,20 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      get_public_job_application: {
+        Args: { job_slug: string };
+        Returns: string;
+      };
       handle_admin_job_report: {
         Args: { decision: string; reason?: string; report_id: string };
         Returns: undefined;
+      };
+      list_public_job_companies: {
+        Args: { company_ids: string[] };
+        Returns: {
+          id: string;
+          name: string;
+        }[];
       };
       moderate_admin_job_offer: {
         Args: {
@@ -1812,6 +1823,14 @@ export type Database = {
           portfolio_url: string;
           visibility: string;
         }[];
+      };
+      report_public_job: {
+        Args: {
+          job_slug: string;
+          report_description?: string;
+          report_reason: string;
+        };
+        Returns: string;
       };
       save_admin_job_offer: {
         Args: { expected_updated_at?: string; fields?: Json; job_id?: string };

@@ -922,3 +922,183 @@ test("l’administration Jobs exige le TOTP et modère les emplois et référent
         and account.email='${email}' and role.code='ADMIN'`);
   }
 });
+
+test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la candidature officielle", async ({
+  page,
+}, testInfo) => {
+  const tag = randomUUID().slice(0, 8);
+  const prefix = `catalogue-e2e-${tag}`;
+  const owner = randomUUID();
+  const company = randomUUID();
+  const email = `catalogue-${randomUUID()}@example.test`;
+  const title = `Offre fictive ${tag}`;
+  const internship = `Stage fictif ${tag}`;
+  const location = "10000000-0000-0000-0000-000000000021";
+  const category = "10000000-0000-0000-0000-000000000011";
+  const external = "https://example.test/emploi-officiel";
+
+  localSql(`insert into auth.users (id) values ('${owner}');
+    insert into public.profiles (id, first_name, last_name, status) values ('${owner}', 'Compte', 'Fictif', 'ACTIVE');
+    insert into public.companies (id, name, slug, verification_status) values ('${company}', 'Entreprise fictive ${tag}', '${prefix}', 'CONFIRMED');
+    insert into public.company_application_channels (company_id, channel_type, official_url, acceptance_status, source_url, verified_at)
+    values ('${company}', 'WEBSITE', '${external}', 'UNKNOWN', 'https://example.test/preuve', now());
+    insert into public.job_offers (title, slug, description, requirements, company_id, category_id, location_id, created_by,
+      contract_type, experience_level, work_mode, salary_min, source_id, source_url, application_url, verified_at,
+      status, published_at, expires_at)
+    select fixture.title, '${prefix}-' || fixture.suffix, 'Description fictive pour la recette.', 'Exigences fictives.',
+      '${company}', '${category}', '${location}', '${owner}', fixture.contract, 'JUNIOR', 'REMOTE', 150000,
+      '10000000-0000-0000-0000-000000000041', 'https://example.test/preuve', '${external}', now(),
+      fixture.status, now() + fixture.publication::interval, now() + fixture.expiration::interval
+    from (values ('${title}','offre','CDI','PUBLISHED','-1 second','2 days'),
+      ('${internship}','stage','STAGE','PUBLISHED','-2 seconds','3 days'),
+      ('Expirée ${tag}','expiree','CDI','PUBLISHED','-2 days','-1 day'),
+      ('Brouillon ${tag}','brouillon','CDI','DRAFT','-1 day','3 days')) fixture(title,suffix,contract,status,publication,expiration);
+    insert into public.job_offers (title, slug, description, category_id, location_id, created_by,
+      contract_type, experience_level, work_mode, status, published_at)
+    select 'Pagination fictive ${tag} ' || series, '${prefix}-page-' || series,
+      'Offre fictive de pagination.', '${category}', '${location}', '${owner}', 'CDI', 'JUNIOR',
+      'REMOTE', 'PUBLISHED', now() - interval '1 day'
+    from generate_series(1, 13) series;`);
+
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Ton talent mérite une opportunité." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("navigation", { name: "Navigation principale", exact: true })
+        .getByRole("link", { name: "Accueil", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await page.screenshot({
+      path: testInfo.outputPath("jobs-accueil-1440x900.png"),
+      fullPage: true,
+    });
+
+    const search = page.getByRole("form", { name: "Rechercher des offres" });
+    await search.getByLabel("Métier ou mot-clé").fill(tag);
+    await search.getByLabel("Ville", { exact: true }).fill("Ville fictive A");
+    await search.getByRole("button", { name: "Rechercher" }).click();
+    await expect(page).toHaveURL(/\/jobs\?/);
+    await expect(page.getByText("15 résultats", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Expirée|Brouillon/ }),
+    ).toHaveCount(0);
+    await page.getByRole("link", { name: "Suivante" }).click();
+    await expect(page.getByText("Page 2 sur 2")).toBeVisible();
+    await page.getByRole("link", { name: "Précédente" }).click();
+    await expect(page.getByText("Page 1 sur 2")).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath("jobs-catalogue-1440x900.png"),
+      fullPage: true,
+    });
+
+    await page
+      .getByRole("link", { name: `Voir l’offre : ${title}`, exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: title, exact: true, level: 1 }),
+    ).toBeVisible();
+    const application = page.getByRole("link", {
+      name: "Postuler sur le site officiel",
+    });
+    await expect(application).toHaveAttribute(
+      "href",
+      `/jobs/${prefix}-offre/postuler`,
+    );
+    const redirect = await page.request.get(`/jobs/${prefix}-offre/postuler`, {
+      maxRedirects: 0,
+    });
+    expect(redirect.status()).toBe(303);
+    expect(redirect.headers().location).toBe(external);
+    expect(redirect.headers()["cache-control"]).toBe("no-store");
+    await page.screenshot({
+      path: testInfo.outputPath("jobs-detail-1440x900.png"),
+      fullPage: true,
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/stages?q=${tag}`);
+    await expect(
+      page.getByRole("heading", { name: internship, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: title, exact: true }),
+    ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Filtres", exact: true })
+      .press("Enter");
+    const filters = page.getByRole("dialog", { name: "Filtrer les offres" });
+    await expect(filters).toBeVisible();
+    await filters.getByLabel("Domaine").selectOption("demo-it");
+    await filters
+      .getByRole("button", { name: "Appliquer les filtres" })
+      .click();
+    await expect(page).toHaveURL(/categorie=demo-it/);
+    await expect(
+      page.getByRole("heading", { name: internship, exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const mobileAudit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(mobileAudit.violations.map(({ id }) => id)).toEqual([]);
+    await page.screenshot({
+      path: testInfo.outputPath("jobs-stages-390x844.png"),
+      fullPage: true,
+    });
+
+    await page.goto(`/jobs/${prefix}-expiree`);
+    await expect(
+      page.getByRole("heading", { name: "Offre indisponible" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Postuler sur le site officiel" }),
+    ).toHaveCount(0);
+
+    await confirmEmail(
+      page,
+      email,
+      verificationCode(await signUp(page, email)),
+    );
+    await expect(
+      page.getByText("Ton adresse e-mail est vérifiée."),
+    ).toBeVisible();
+    await page.goto(`/jobs/${prefix}-offre`);
+    await page.getByText("Signaler l’offre", { exact: true }).click();
+    await page
+      .getByLabel("Motif", { exact: true })
+      .fill("Signalement fictif de recette");
+    await page.getByRole("button", { name: "Envoyer le signalement" }).click();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Signalement transmis" }),
+    ).toBeVisible();
+    expect(
+      localSql(`select count(*) from public.reports report
+      join public.job_offers offer on offer.id=report.job_id where offer.slug='${prefix}-offre' and report.status='PENDING'`),
+    ).toBe("1");
+
+    localSql(`update public.job_offers set published_at=now()-interval '2 days', expires_at=now()-interval '1 day'
+      where slug='${prefix}-offre'`);
+    const expired = await page.request.get(`/jobs/${prefix}-offre/postuler`, {
+      maxRedirects: 0,
+    });
+    expect(expired.headers().location).toMatch(
+      /\/jobs\?candidature=indisponible$/,
+    );
+  } finally {
+    localSql(`delete from public.reports where job_id in (select id from public.job_offers where created_by='${owner}');
+      delete from public.job_offers where created_by='${owner}';
+      delete from public.companies where id='${company}';
+      delete from public.profiles where id='${owner}';
+      delete from auth.users where id='${owner}';`);
+  }
+});

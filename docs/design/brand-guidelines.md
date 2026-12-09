@@ -27,10 +27,9 @@ les tokens Tailwind plutôt que répéter des valeurs arbitraires.
 
 ## Logos et icônes
 
-Pour S1-UI-01, le responsable a approuvé l'utilisation du logo horizontal
-existant `public/brand/logo-horizontal.png` dans le layout d'authentification.
-Cette approbation est limitée à cet usage. Les autres variantes et l'icône
-d'application ne sont pas approuvées.
+Le logo horizontal officiel `public/brand/logo-horizontal.png` est utilisé
+dans le layout d'authentification ainsi que dans l'en-tête et le pied de page
+publics. L'approbation couvre ce fichier.
 
 ## Photographies
 
@@ -39,6 +38,10 @@ Le statut et les références sont consignés dans
 comme arrière-plan du hero après confirmation du responsable. Les photos des
 sections Jobs, Services, Career et Companies restent locales et ignorées par
 Git jusqu'à confirmation des droits correspondants.
+
+Les pages Jobs et Stages utilisent un fond vert profond dans les versions
+publiques. La photo Jobs peut être prévisualisée en développement local avec
+`NEXORA_LOCAL_JOBS_PHOTO=1 pnpm dev`.
 
 ## Authentification plein écran
 
