@@ -7,8 +7,8 @@ import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import {
   catalogPageSize,
   httpUrl,
-  internshipContracts,
   publicJobSlug,
+  publicationDays,
   type CatalogFilters,
 } from "../catalog";
 
@@ -36,10 +36,6 @@ function publicConditions(now: string) {
   };
 }
 
-function escaped(value: string) {
-  return value.replace(/[\\%_]/g, "\\$&");
-}
-
 async function companyNames(ids: (string | null)[]) {
   const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   if (!unique.length) return new Map<string, string>();
@@ -56,73 +52,70 @@ export async function listPublicJobs(
   pageSize = catalogPageSize,
 ) {
   await connection();
-  const db = client();
-  const conditions = publicConditions(new Date().toISOString());
-  let locationIds: string[] | undefined;
-  if (filters.city) {
-    const locations = await db
-      .from("locations")
-      .select("id")
-      .eq("type", "CITY")
-      .ilike("name", `%${escaped(filters.city)}%`);
-    if (locations.error) throw locations.error;
-    locationIds = locations.data.map(({ id }) => id);
-    if (filters.location)
-      locationIds = locationIds.filter((id) => id === filters.location);
-    if (!locationIds.length) return { jobs: [], count: 0 };
-  }
-  let categoryId: string | undefined;
-  if (filters.category) {
-    const category = await db
-      .from("categories")
-      .select("id")
-      .eq("slug", filters.category)
-      .maybeSingle();
-    if (category.error) throw category.error;
-    if (!category.data) return { jobs: [], count: 0 };
-    categoryId = category.data.id;
-  }
-
-  let query = db
-    .from("job_offers")
-    .select(cardSelect, { count: "exact" })
-    .eq("status", "PUBLISHED")
-    .or(conditions.expiry)
-    .or(conditions.publication);
-  if (stages) query = query.in("contract_type", internshipContracts);
-  if (filters.query)
-    query = query.ilike("title", `%${escaped(filters.query)}%`);
-  if (categoryId) query = query.eq("category_id", categoryId);
-  if (locationIds) query = query.in("location_id", locationIds);
-  else if (filters.location) query = query.eq("location_id", filters.location);
-  if (filters.sort === "expiration")
-    query = query.order("expires_at", { ascending: true, nullsFirst: false });
-  const offset = (filters.page - 1) * pageSize;
-  const result = await query
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .order("id")
-    .range(offset, offset + pageSize - 1);
+  const days =
+    publicationDays[filters.published as keyof typeof publicationDays];
+  const result = await client().rpc("search_public_jobs", {
+    search_query: filters.query || undefined,
+    city_query: filters.city || undefined,
+    location_id: filters.location || undefined,
+    region_id: filters.region || undefined,
+    filter_category_slug: filters.category || undefined,
+    filter_contract_type: filters.contract || undefined,
+    filter_experience_level: filters.experience || undefined,
+    education_level: filters.education || undefined,
+    filter_work_mode: filters.workMode || undefined,
+    minimum_salary: filters.salary ? Number(filters.salary) : undefined,
+    published_after: days
+      ? new Date(Date.now() - days * 86400000).toISOString()
+      : undefined,
+    sort_mode: filters.sort,
+    result_page: filters.page,
+    result_size: pageSize,
+    stages_only: stages,
+  });
   if (result.error) throw result.error;
-  const rows = result.data;
-  const companies = await companyNames(
-    rows.map(({ company_id }) => company_id),
-  );
+  const rows = result.data ?? [];
   return {
-    jobs: rows.map(({ company_id, ...row }) => ({
-      ...row,
-      company: company_id ? (companies.get(company_id) ?? null) : null,
-    })),
-    count: result.count ?? 0,
+    jobs: rows
+      .filter(({ id }) => id !== null)
+      .map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        company: row.company_name,
+        contract_type: row.contract_type,
+        experience_level: row.experience_level,
+        work_mode: row.work_mode,
+        salary_min: row.salary_min,
+        salary_max: row.salary_max,
+        salary_period: row.salary_period,
+        currency: row.currency,
+        published_at: row.published_at,
+        expires_at: row.expires_at,
+        location: row.location_name ? { name: row.location_name } : null,
+        category:
+          row.category_name && row.category_slug
+            ? { name: row.category_name, slug: row.category_slug }
+            : null,
+      })),
+    count: rows[0]?.total_count ?? 0,
   };
 }
 
 export async function listCatalogReferences() {
   await connection();
   const db = client();
-  const [categories, cities, principalCities] = await Promise.all([
+  const [categories, regions, cities, principalCities] = await Promise.all([
     db
       .from("categories")
       .select("id,name,slug")
+      .order("name")
+      .order("id")
+      .limit(120),
+    db
+      .from("locations")
+      .select("id,name")
+      .eq("type", "REGION")
       .order("name")
       .order("id")
       .limit(120),
@@ -140,11 +133,19 @@ export async function listCatalogReferences() {
       .in("name", ["Yaoundé", "Douala"])
       .order("id"),
   ]);
-  if (categories.error || cities.error || principalCities.error) {
-    throw categories.error ?? cities.error ?? principalCities.error;
+  if (
+    categories.error ||
+    cities.error ||
+    regions.error ||
+    principalCities.error
+  ) {
+    throw (
+      categories.error ?? cities.error ?? regions.error ?? principalCities.error
+    );
   }
   return {
     categories: categories.data,
+    regions: regions.data,
     cities: [
       ...new Map(
         [...principalCities.data, ...cities.data].map((entry) => [
@@ -154,6 +155,13 @@ export async function listCatalogReferences() {
       ).values(),
     ],
   };
+}
+
+export async function listCatalogFilterValues() {
+  await connection();
+  const { data, error } = await client().rpc("list_public_job_filter_values");
+  if (error) throw error;
+  return data;
 }
 
 export async function getPublicJob(slug: string) {

@@ -933,20 +933,24 @@ test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la can
   const email = `catalogue-${randomUUID()}@example.test`;
   const title = `Offre fictive ${tag}`;
   const internship = `Stage fictif ${tag}`;
-  const location = "10000000-0000-0000-0000-000000000021";
+  const location = randomUUID();
+  const region = randomUUID();
   const category = "10000000-0000-0000-0000-000000000011";
   const external = "https://example.test/emploi-officiel";
 
   localSql(`insert into auth.users (id) values ('${owner}');
     insert into public.profiles (id, first_name, last_name, status) values ('${owner}', 'Compte', 'Fictif', 'ACTIVE');
+    insert into public.locations (id, parent_id, name, type, country_code) values
+      ('${region}', null, 'Région fictive ${tag}', 'REGION', 'CM'),
+      ('${location}', '${region}', 'Ville fictive A ${tag}', 'CITY', 'CM');
     insert into public.companies (id, name, slug, verification_status) values ('${company}', 'Entreprise fictive ${tag}', '${prefix}', 'CONFIRMED');
     insert into public.company_application_channels (company_id, channel_type, official_url, acceptance_status, source_url, verified_at)
     values ('${company}', 'WEBSITE', '${external}', 'UNKNOWN', 'https://example.test/preuve', now());
     insert into public.job_offers (title, slug, description, requirements, company_id, category_id, location_id, created_by,
-      contract_type, experience_level, work_mode, salary_min, source_id, source_url, application_url, verified_at,
+      contract_type, experience_level, work_mode, salary_min, education_level, source_id, source_url, application_url, verified_at,
       status, published_at, expires_at)
     select fixture.title, '${prefix}-' || fixture.suffix, 'Description fictive pour la recette.', 'Exigences fictives.',
-      '${company}', '${category}', '${location}', '${owner}', fixture.contract, 'JUNIOR', 'REMOTE', 150000,
+      '${company}', '${category}', '${location}', '${owner}', fixture.contract, 'JUNIOR', 'REMOTE', 150000, 'Bac+2',
       '10000000-0000-0000-0000-000000000041', 'https://example.test/preuve', '${external}', now(),
       fixture.status, now() + fixture.publication::interval, now() + fixture.expiration::interval
     from (values ('${title}','offre','CDI','PUBLISHED','-1 second','2 days'),
@@ -997,6 +1001,58 @@ test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la can
       fullPage: true,
     });
 
+    const sidebar = page.getByRole("complementary", {
+      name: "Filtres des offres",
+    });
+    await sidebar.getByLabel("Ville", { exact: true }).selectOption(location);
+    await sidebar.getByLabel("Région").selectOption(region);
+    await sidebar.getByLabel("Domaine").selectOption("demo-it");
+    await sidebar.getByLabel("Type de contrat").selectOption("CDI");
+    await sidebar.getByLabel("Niveau d’expérience").selectOption("JUNIOR");
+    await sidebar.getByLabel("Niveau d’études").selectOption("bac+2");
+    await sidebar.getByLabel("Mode de travail").selectOption("REMOTE");
+    await sidebar.getByLabel("Rémunération recherchée (FCFA)").fill("150000");
+    await sidebar.getByLabel("Date de publication").selectOption("24H");
+    await sidebar
+      .getByRole("button", { name: "Appliquer les filtres" })
+      .click();
+    await expect(page.getByText("1 résultat", { exact: true })).toBeVisible();
+    expect(new URL(page.url()).searchParams.get("region")).toBe(region);
+    await page.reload();
+    await expect(sidebar.getByLabel("Niveau d’expérience")).toHaveValue(
+      "JUNIOR",
+    );
+    await page.getByLabel("Trier par").selectOption("recent");
+    await page.getByRole("button", { name: "Trier", exact: true }).click();
+    await expect(page).toHaveURL(/tri=recent/);
+    await expect(page.getByText("1 résultat", { exact: true })).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath("jobs-recherche-1440x900.png"),
+      fullPage: true,
+    });
+    await page
+      .getByRole("link", { name: "Retirer le filtre À distance", exact: true })
+      .click();
+    await expect(
+      page.getByRole("link", {
+        name: "Retirer le filtre À distance",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    await sidebar.getByLabel("Rémunération recherchée (FCFA)").fill("900000");
+    await sidebar
+      .getByRole("button", { name: "Appliquer les filtres" })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Aucune offre trouvée" }),
+    ).toBeVisible();
+    await sidebar.getByRole("link", { name: "Réinitialiser" }).click();
+    await expect(page).toHaveURL(/\/jobs$/);
+    await expect(
+      page.getByRole("list", { name: "Filtres actifs" }),
+    ).toHaveCount(0);
+    await page.goto(`/jobs?q=${tag}`);
+
     await page
       .getByRole("link", { name: `Voir l’offre : ${title}`, exact: true })
       .click();
@@ -1035,6 +1091,11 @@ test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la can
     const filters = page.getByRole("dialog", { name: "Filtrer les offres" });
     await expect(filters).toBeVisible();
     await filters.getByLabel("Domaine").selectOption("demo-it");
+    await filters.getByLabel("Mode de travail").selectOption("REMOTE");
+    await page.screenshot({
+      path: testInfo.outputPath("jobs-filtres-390x844.png"),
+    });
+
     await filters
       .getByRole("button", { name: "Appliquer les filtres" })
       .click();
@@ -1098,6 +1159,8 @@ test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la can
     localSql(`delete from public.reports where job_id in (select id from public.job_offers where created_by='${owner}');
       delete from public.job_offers where created_by='${owner}';
       delete from public.companies where id='${company}';
+      delete from public.locations where id='${location}';
+      delete from public.locations where id='${region}';
       delete from public.profiles where id='${owner}';
       delete from auth.users where id='${owner}';`);
   }

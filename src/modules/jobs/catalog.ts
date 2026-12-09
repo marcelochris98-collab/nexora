@@ -1,7 +1,7 @@
 import { z } from "zod";
+import { experienceLevels } from "./offers";
 import type { Database } from "@/lib/supabase/database.types";
 
-export const internshipContracts = ["STAGE", "INTERNSHIP"] as const;
 export const publicJobSlug = z
   .string()
   .max(280)
@@ -34,7 +34,14 @@ export type CatalogFilters = {
   city: string;
   category: string;
   location: string;
-  sort: "recent" | "expiration";
+  region: string;
+  contract: string;
+  experience: string;
+  education: string;
+  workMode: string;
+  salary: string;
+  published: string;
+  sort: "relevance" | "recent" | "expiration";
   page: number;
 };
 
@@ -50,12 +57,37 @@ export function getCatalogFilters(input: SearchParams): CatalogFilters {
   const location = z.guid().safeParse(requestedLocation).success
     ? requestedLocation
     : "";
+  const requestedRegion = value("region");
+  const region = z.guid().safeParse(requestedRegion).success
+    ? requestedRegion
+    : "";
+  const query = value("q").slice(0, 150);
+  const sort = value("tri");
+  const code = (key: string) => {
+    const requested = value(key);
+    return /^[A-Z][A-Z0-9_]{0,29}$/.test(requested) ? requested : "";
+  };
+  const salary = value("salaire");
+  const published = value("publication");
+  const experience = value("experience");
   return {
-    query: value("q").slice(0, 150),
+    query,
     city: location ? "" : value("ville").slice(0, 100),
     category: publicJobSlug.safeParse(category).success ? category : "",
     location,
-    sort: value("tri") === "expiration" ? "expiration" : "recent",
+    region,
+    contract: code("contrat").replace(/^INTERNSHIP$/, "STAGE"),
+    experience: Object.hasOwn(experienceLevels, experience) ? experience : "",
+    education: value("etudes").slice(0, 30).toLowerCase(),
+    workMode: code("mode").replace(/^ONSITE$/, "ON_SITE"),
+    salary: /^\d{1,14}$/.test(salary) ? String(Number(salary)) : "",
+    published: Object.hasOwn(publicationDays, published) ? published : "",
+    sort:
+      sort === "recent" || sort === "expiration" || sort === "relevance"
+        ? sort
+        : query
+          ? "relevance"
+          : "recent",
     page: z.coerce
       .number()
       .int()
@@ -66,6 +98,33 @@ export function getCatalogFilters(input: SearchParams): CatalogFilters {
   };
 }
 
+export const catalogFilterParams = {
+  query: "q",
+  city: "ville",
+  category: "categorie",
+  location: "localite",
+  region: "region",
+  contract: "contrat",
+  experience: "experience",
+  education: "etudes",
+  workMode: "mode",
+  salary: "salaire",
+  published: "publication",
+  sort: "tri",
+} as const;
+
+export const publicationDays = {
+  "24H": 1,
+  "7D": 7,
+  "30D": 30,
+} as const;
+
+export const publicationLabels: Record<string, string> = {
+  "24H": "Dernières 24 heures",
+  "7D": "7 derniers jours",
+  "30D": "30 derniers jours",
+};
+
 export function catalogHref(
   path: CatalogPath,
   filters: CatalogFilters,
@@ -73,11 +132,14 @@ export function catalogHref(
 ) {
   const current = { ...filters, ...overrides };
   const params = new URLSearchParams();
-  if (current.query) params.set("q", current.query);
-  if (current.city) params.set("ville", current.city);
-  if (current.category) params.set("categorie", current.category);
-  if (current.location) params.set("localite", current.location);
-  if (current.sort !== "recent") params.set("tri", current.sort);
+  for (const key of Object.keys(
+    catalogFilterParams,
+  ) as (keyof typeof catalogFilterParams)[]) {
+    if (current[key]) params.set(catalogFilterParams[key], current[key]);
+  }
+  if (params.get("tri") === (current.query ? "relevance" : "recent")) {
+    params.delete("tri");
+  }
   if (current.page > 1) params.set("page", String(current.page));
   return params.size ? `${path}?${params}` : path;
 }

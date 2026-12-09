@@ -13,87 +13,108 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { buttonVariants, Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { pageBackgrounds } from "@/config/brand";
 import {
+  listCatalogFilterValues,
   listCatalogReferences,
   listPublicJobs,
 } from "../application/public-catalog";
 import {
+  catalogFilterParams,
   catalogHref,
   catalogPageSize,
   getCatalogFilters,
+  jobContractLabel,
+  jobWorkModeLabel,
+  publicationLabels,
   type CatalogFilters,
   type CatalogPath,
   type SearchParams,
 } from "../catalog";
+import { experienceLevels } from "../offers";
+import { CatalogHiddenFilters } from "./catalog-hidden-filters";
 import { CatalogFilterDrawer } from "./catalog-filter-drawer";
 import { JobCard } from "./job-card";
 import { JobSearch } from "./job-search";
 
 const selectStyle =
   "min-h-11 w-full rounded-lg border border-input bg-white px-3 text-sm";
-type References = Awaited<ReturnType<typeof listCatalogReferences>>;
+type FilterField = {
+  key:
+    | "category"
+    | "location"
+    | "region"
+    | "contract"
+    | "experience"
+    | "education"
+    | "workMode"
+    | "published";
+  label: string;
+  choices: [string, string][];
+};
 
 function FilterForm({
   path,
   filters,
-  options,
+  fields,
   prefix,
 }: {
   path: CatalogPath;
   filters: CatalogFilters;
-  options: References;
+  fields: FilterField[];
   prefix: string;
 }) {
   return (
-    <form action={path} method="get" className="grid gap-4">
-      {filters.query && <input type="hidden" name="q" value={filters.query} />}
-      {filters.city && (
-        <input type="hidden" name="ville" value={filters.city} />
-      )}
-      {filters.sort !== "recent" && (
-        <input type="hidden" name="tri" value={filters.sort} />
-      )}
-      <div className="grid gap-2">
-        <Label htmlFor={`${prefix}-category`}>Domaine</Label>
-        <select
-          id={`${prefix}-category`}
-          name="categorie"
-          defaultValue={filters.category}
-          className={selectStyle}
-        >
-          <option value="">Tous les domaines</option>
-          {filters.category &&
-            !options.categories.some(
-              ({ slug }) => slug === filters.category,
-            ) && <option value={filters.category}>Domaine sélectionné</option>}
-          {options.categories.map(({ id, name, slug }) => (
-            <option key={id} value={slug}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor={`${prefix}-location`}>Ville</Label>
-        <select
-          id={`${prefix}-location`}
-          name="localite"
-          defaultValue={filters.location}
-          className={selectStyle}
-        >
-          <option value="">Toutes les villes</option>
-          {filters.location &&
-            !options.cities.some(({ id }) => id === filters.location) && (
-              <option value={filters.location}>Ville sélectionnée</option>
-            )}
-          {options.cities.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </select>
+    <form
+      action={path}
+      method="get"
+      className="grid gap-4"
+      key={catalogHref(path, filters)}
+    >
+      <CatalogHiddenFilters
+        filters={filters}
+        exclude={[...fields.map(({ key }) => key), "salary"]}
+      />
+      {fields.map(({ key, label, choices }) => (
+        <div key={key} className="grid gap-1.5">
+          <Label htmlFor={`${prefix}-${key}`}>{label}</Label>
+          <select
+            id={`${prefix}-${key}`}
+            name={catalogFilterParams[key]}
+            defaultValue={filters[key]}
+            className={selectStyle}
+          >
+            <option value="">Sans préférence</option>
+            {filters[key] &&
+              !choices.some(([value]) => value === filters[key]) && (
+                <option value={filters[key]}>
+                  {key === "education" ? filters[key] : `${label} sélectionné`}
+                </option>
+              )}
+            {choices.map(([value, name]) => (
+              <option key={value} value={value}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${prefix}-salary`}>
+          Rémunération recherchée (FCFA)
+        </Label>
+        <Input
+          id={`${prefix}-salary`}
+          name="salaire"
+          type="number"
+          min={0}
+          max={99999999999999}
+          step={1}
+          defaultValue={filters.salary}
+          className="min-h-11 text-base"
+        />
       </div>
       <Button type="submit" className="min-h-11 hover:bg-[#125941]">
         Appliquer les filtres
@@ -108,6 +129,32 @@ function FilterForm({
   );
 }
 
+function CatalogSkeleton() {
+  return (
+    <Container className="grid gap-5 py-7 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8">
+      <p role="status" className="sr-only">
+        Chargement des offres…
+      </p>
+      <div
+        aria-hidden="true"
+        className="hidden h-80 rounded-2xl border bg-muted motion-safe:animate-pulse lg:block"
+      />
+      <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2">
+        {[1, 2, 3, 4].map((item) => (
+          <div
+            key={item}
+            className="grid h-44 content-start gap-4 rounded-2xl border bg-white p-5 motion-safe:animate-pulse"
+          >
+            <div className="h-5 w-3/4 rounded bg-muted" />
+            <div className="h-4 w-1/2 rounded bg-muted" />
+            <div className="h-4 w-2/3 rounded bg-muted" />
+          </div>
+        ))}
+      </div>
+    </Container>
+  );
+}
+
 async function CatalogResults({
   filters,
   path,
@@ -115,36 +162,88 @@ async function CatalogResults({
   filters: CatalogFilters;
   path: CatalogPath;
 }) {
-  const [results, references] = await Promise.allSettled([
+  const [results, references, filterValues] = await Promise.allSettled([
     listPublicJobs(filters, path === "/stages"),
     listCatalogReferences(),
+    listCatalogFilterValues(),
   ]);
   const data = results.status === "fulfilled" ? results.value : null;
-  const options =
-    references.status === "fulfilled"
-      ? references.value
-      : { categories: [], cities: [] };
+  const options = references.status === "fulfilled" ? references.value : null;
+  const values = filterValues.status === "fulfilled" ? filterValues.value : [];
+  const choicesFor = (
+    key: FilterField["key"],
+    label: (value: string) => string = (value) => value,
+  ): [string, string][] =>
+    values
+      .filter(({ field }) => field === key)
+      .map(({ value }) => [value, label(value)]);
+  const fields: FilterField[] = [
+    {
+      key: "location",
+      label: "Ville",
+      choices: options?.cities.map(({ id, name }) => [id, name]) ?? [],
+    },
+    {
+      key: "region",
+      label: "Région",
+      choices: options?.regions.map(({ id, name }) => [id, name]) ?? [],
+    },
+    {
+      key: "category",
+      label: "Domaine",
+      choices: options?.categories.map(({ slug, name }) => [slug, name]) ?? [],
+    },
+    {
+      key: "contract",
+      label: "Type de contrat",
+      choices:
+        path === "/stages"
+          ? [["STAGE", "Stage"]]
+          : choicesFor("contract", jobContractLabel),
+    },
+    {
+      key: "experience",
+      label: "Niveau d’expérience",
+      choices: Object.entries(experienceLevels),
+    },
+    {
+      key: "education",
+      label: "Niveau d’études",
+      choices: choicesFor("education"),
+    },
+    {
+      key: "workMode",
+      label: "Mode de travail",
+      choices: choicesFor("workMode", jobWorkModeLabel),
+    },
+    {
+      key: "published",
+      label: "Date de publication",
+      choices: Object.entries(publicationLabels),
+    },
+  ];
   const pageCount = Math.max(
     1,
     Math.ceil((data?.count ?? 0) / catalogPageSize),
   );
+  const beyondLastPage = Boolean(data?.count && filters.page > pageCount);
   const chips = [
-    { label: filters.query, override: { query: "" } },
-    { label: filters.city, override: { city: "" } },
-    {
+    { key: "query", label: filters.query },
+    { key: "city", label: filters.city },
+    ...fields.map(({ key, label, choices }) => ({
+      key,
       label:
-        filters.category &&
-        (options.categories.find(({ slug }) => slug === filters.category)
-          ?.name ??
-          "Domaine sélectionné"),
-      override: { category: "" },
-    },
+        filters[key] &&
+        (choices.find(([value]) => value === filters[key])?.[1] ??
+          (key === "category" || key === "location" || key === "region"
+            ? label
+            : filters[key])),
+    })),
     {
+      key: "salary",
       label:
-        filters.location &&
-        (options.cities.find(({ id }) => id === filters.location)?.name ??
-          "Ville sélectionnée"),
-      override: { location: "" },
+        filters.salary &&
+        `Dès ${Number(filters.salary).toLocaleString("fr-CM")} FCFA`,
     },
   ].filter(({ label }) => label);
 
@@ -158,18 +257,18 @@ async function CatalogResults({
           <ListFilter aria-hidden="true" className="size-5 text-primary" />{" "}
           Filtres
         </h2>
-        {references.status === "rejected" ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            Les filtres sont indisponibles.
+        {(references.status === "rejected" ||
+          filterValues.status === "rejected") && (
+          <p role="status" className="mb-4 text-sm text-muted-foreground">
+            Certaines options de filtre sont indisponibles.
           </p>
-        ) : (
-          <FilterForm
-            path={path}
-            filters={filters}
-            options={options}
-            prefix="desktop"
-          />
         )}
+        <FilterForm
+          path={path}
+          filters={filters}
+          fields={fields}
+          prefix="desktop"
+        />
       </aside>
       <section aria-labelledby="catalog-results" className="min-w-0">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -186,33 +285,20 @@ async function CatalogResults({
               </p>
             )}
           </div>
-          {references.status === "fulfilled" && (
-            <CatalogFilterDrawer>
-              <FilterForm
-                path={path}
-                filters={filters}
-                options={options}
-                prefix="mobile"
-              />
-            </CatalogFilterDrawer>
-          )}
+          <CatalogFilterDrawer>
+            <FilterForm
+              path={path}
+              filters={filters}
+              fields={fields}
+              prefix="mobile"
+            />
+          </CatalogFilterDrawer>
           <form
             action={path}
             method="get"
             className="flex flex-wrap items-end gap-2"
           >
-            {filters.query && (
-              <input type="hidden" name="q" value={filters.query} />
-            )}
-            {filters.city && (
-              <input type="hidden" name="ville" value={filters.city} />
-            )}
-            {filters.category && (
-              <input type="hidden" name="categorie" value={filters.category} />
-            )}
-            {filters.location && (
-              <input type="hidden" name="localite" value={filters.location} />
-            )}
+            <CatalogHiddenFilters filters={filters} exclude={["sort"]} />
             <div className="grid gap-1.5">
               <Label htmlFor="catalog-sort">Trier par</Label>
               <select
@@ -221,6 +307,7 @@ async function CatalogResults({
                 name="tri"
                 defaultValue={filters.sort}
               >
+                <option value="relevance">Pertinence</option>
                 <option value="recent">Plus récentes</option>
                 <option value="expiration">Date limite</option>
               </select>
@@ -232,10 +319,10 @@ async function CatalogResults({
         </div>
         {chips.length > 0 && (
           <ul aria-label="Filtres actifs" className="mb-4 flex flex-wrap gap-2">
-            {chips.map(({ label, override }) => (
-              <li key={Object.keys(override)[0]}>
+            {chips.map(({ label, key }) => (
+              <li key={key}>
                 <Link
-                  href={catalogHref(path, filters, { ...override, page: 1 })}
+                  href={catalogHref(path, filters, { [key]: "", page: 1 })}
                   aria-label={`Retirer le filtre ${label}`}
                   className="inline-flex min-h-9 max-w-full items-center gap-2 rounded-full bg-primary/10 px-3 text-xs font-semibold text-primary hover:underline"
                 >
@@ -250,6 +337,19 @@ async function CatalogResults({
           <ErrorState
             title="Catalogue indisponible"
             description="Rechargez la page pour réessayer."
+          />
+        ) : beyondLastPage ? (
+          <EmptyState
+            title="Page indisponible"
+            description="Le nombre de pages a changé."
+            action={
+              <Link
+                href={catalogHref(path, filters, { page: pageCount })}
+                className="text-sm font-semibold text-primary underline"
+              >
+                Voir la dernière page
+              </Link>
+            }
           />
         ) : !data.jobs.length ? (
           <EmptyState
@@ -278,7 +378,7 @@ async function CatalogResults({
             ))}
           </div>
         )}
-        {data && data.count > catalogPageSize && (
+        {data && !beyondLastPage && data.count > catalogPageSize && (
           <nav
             aria-label="Pagination des offres"
             className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm"
@@ -360,7 +460,10 @@ async function CatalogContent({
               les offres
             </Link>
             <Link
-              href={catalogHref("/stages", filters, { page: 1 })}
+              href={catalogHref("/stages", filters, {
+                page: 1,
+                contract: filters.contract === "STAGE" ? "STAGE" : "",
+              })}
               aria-current={stages ? "page" : undefined}
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/45 px-3 text-sm font-semibold text-white aria-[current=page]:bg-white aria-[current=page]:text-foreground"
             >
@@ -392,13 +495,7 @@ async function CatalogContent({
           </p>
         </Container>
       )}
-      <Suspense
-        fallback={
-          <Container className="py-8">
-            <LoadingState label="Chargement des offres…" />
-          </Container>
-        }
-      >
+      <Suspense key={catalogHref(path, filters)} fallback={<CatalogSkeleton />}>
         <CatalogResults path={path} filters={filters} />
       </Suspense>
     </>

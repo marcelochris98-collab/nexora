@@ -1804,6 +1804,13 @@ export type Database = {
           name: string;
         }[];
       };
+      list_public_job_filter_values: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          field: string;
+          value: string;
+        }[];
+      };
       moderate_admin_job_offer: {
         Args: {
           expected_updated_at: string;
@@ -1846,6 +1853,44 @@ export type Database = {
           p_visibility: string;
         };
         Returns: string;
+      };
+      search_public_jobs: {
+        Args: {
+          city_query?: string;
+          education_level?: string;
+          filter_category_slug?: string;
+          filter_contract_type?: string;
+          filter_experience_level?: string;
+          filter_work_mode?: string;
+          location_id?: string;
+          minimum_salary?: number;
+          published_after?: string;
+          region_id?: string;
+          result_page?: number;
+          result_size?: number;
+          search_query?: string;
+          sort_mode?: string;
+          stages_only?: boolean;
+        };
+        Returns: {
+          category_name: string;
+          category_slug: string;
+          company_name: string;
+          contract_type: string;
+          currency: string;
+          experience_level: string;
+          expires_at: string;
+          id: string;
+          location_name: string;
+          published_at: string;
+          salary_max: number;
+          salary_min: number;
+          salary_period: string;
+          slug: string;
+          title: string;
+          total_count: number;
+          work_mode: string;
+        }[];
       };
     };
     Enums: {

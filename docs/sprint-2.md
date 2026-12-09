@@ -114,3 +114,31 @@ la recherche, la pagination, les filtres clavier sur mobile, la candidature
 et l’indisponibilité après expiration. Les captures de l’accueil, du catalogue
 et du détail en 1440 × 900 ainsi que des stages en 390 × 844 sont produites
 dans `test-results/` avec des données fictives.
+
+## S2-04 — Recherche et filtres avancés
+
+Le formulaire de l’accueil transmet les mots-clés et la ville au catalogue
+`/jobs`. La recherche plein texte PostgreSQL couvre l’intitulé, l’entreprise,
+la description, les compétences et exigences ainsi que le domaine. Le tri par
+pertinence privilégie l’intitulé. `pg_trgm` tolère certaines fautes dans un mot
+de l’intitulé. Le catalogue propose aussi le tri par publication et par date
+limite.
+
+Sur `/jobs` et `/stages`, les filtres sont combinables et restent dans l’URL.
+Chaque pastille retire un filtre et ramène à la première page. La barre de
+recherche, le tri, la réinitialisation et le panneau mobile partagent cet état.
+PostgreSQL calcule le total avant de renvoyer les douze offres de la page.
+Les offres expirées, futures ou sans publication effective sont écartées.
+
+Le filtre d’expérience sélectionne les offres compatibles avec le niveau
+choisi. Junior inclut les offres accessibles sans expérience. Un niveau
+inconnu est proposé séparément. Le filtre de rémunération compare le montant
+recherché à la borne haute déclarée en FCFA, ou au seul montant déclaré.
+La période reste celle de l’offre et ne fait pas l’objet d’une conversion.
+
+`pnpm test:db` vérifie la recherche multi-champs, les tris, les cinq niveaux
+d’expérience, l’expiration, le cumul des filtres et le total hors pagination.
+Le parcours Chrome « l’accueil et le catalogue Jobs » vérifie ces filtres
+dans l’interface, leur persistance au rechargement, le retrait par pastille,
+la réinitialisation et le panneau mobile. Il enregistre les captures
+`jobs-recherche-1440x900.png` et `jobs-filtres-390x844.png` sous `test-results/`.

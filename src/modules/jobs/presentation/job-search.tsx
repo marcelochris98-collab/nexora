@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CatalogFilters, CatalogPath } from "../catalog";
 
+import { CatalogHiddenFilters } from "./catalog-hidden-filters";
+
 export function JobSearch({
   action,
   filters,
@@ -17,11 +19,15 @@ export function JobSearch({
       aria-label="Rechercher des offres"
       className="grid max-w-3xl gap-2 rounded-2xl border border-white/20 bg-white p-2 text-foreground shadow-lg sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto]"
     >
-      {filters?.category && (
-        <input type="hidden" name="categorie" value={filters.category} />
-      )}
-      {filters?.sort === "expiration" && (
-        <input type="hidden" name="tri" value={filters.sort} />
+      {filters && (
+        <CatalogHiddenFilters
+          filters={filters}
+          exclude={
+            !filters.query && filters.sort === "recent"
+              ? ["query", "city", "sort"]
+              : ["query", "city"]
+          }
+        />
       )}
       <div className="relative">
         <Search
@@ -47,7 +53,8 @@ export function JobSearch({
           type="search"
           name="ville"
           aria-label="Ville"
-          placeholder="Ville"
+          placeholder={filters?.location ? "Ville filtrée" : "Ville"}
+          disabled={Boolean(filters?.location)}
           defaultValue={filters?.city}
           maxLength={100}
           className="h-12 border-border bg-background px-3 pl-10 text-base md:text-sm"

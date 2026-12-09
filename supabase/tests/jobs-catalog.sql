@@ -93,4 +93,93 @@ begin
 end;
 $$;
 
+reset role;
+
+insert into public.locations (id, parent_id, name, type, country_code) values
+  ('56000000-0000-0000-0000-000000000021', null, 'Région fictive', 'REGION', 'CM'),
+  ('56000000-0000-0000-0000-000000000022', '56000000-0000-0000-0000-000000000021', 'Ville recherche', 'CITY', 'CM');
+
+insert into public.job_offers (
+  title, slug, description, requirements, category_id, company_id, location_id,
+  created_by, contract_type, experience_level, work_mode, salary_max, currency,
+  education_level, status, published_at, expires_at
+)
+select fixture.title, 'search-' || fixture.experience || '-' || fixture.suffix,
+  'Recette orbitale fictive', fixture.requirements,
+  '10000000-0000-0000-0000-000000000012', '56000000-0000-0000-0000-000000000002',
+  '56000000-0000-0000-0000-000000000022', '56000000-0000-0000-0000-000000000001',
+  fixture.contract, fixture.experience, 'ONSITE', fixture.salary, fixture.currency,
+  fixture.education, 'PUBLISHED', now() - fixture.age::interval, now() + fixture.expiry::interval
+from (values
+  ('NO_EXPERIENCE', 'a', 'Initiation fictive', 'astrolabe', 'CDI', 120000, 'XAF', 'Bac+2', '2 hours', '1 day'),
+  ('JUNIOR', 'a', 'Astrolabe technique', 'télémétrie', 'CDI', 180000, 'XAF', 'Bac+2', '3 hours', '1 day'),
+  ('INTERMEDIATE', 'a', 'Intermédiaire fictif', '', 'CDI', 200000, 'XAF', null, '1 hour', '1 day'),
+  ('SENIOR', 'a', 'Senior fictif', '', 'CDI', 250000, 'XAF', null, '2 days', '1 day'),
+  ('UNKNOWN', 'a', 'Stage fictif', '', 'INTERNSHIP', null, 'XAF', null, '2 days', '1 day'),
+  ('JUNIOR', 'foreign', 'Devise fictive', '', 'CDI', 200000, 'USD', 'Bac+2', '1 day', '1 day'),
+  ('JUNIOR', 'expired', 'Expirée fictive', 'astrolabe', 'CDI', 200000, 'XAF', 'Privé', '3 days', '-1 day')
+) fixture(experience, suffix, title, requirements, contract, salary, currency, education, age, expiry);
+
+set local role anon;
+do $$
+declare
+  expected record;
+begin
+  for expected in select * from (values
+    ('NO_EXPERIENCE', 1), ('JUNIOR', 3), ('INTERMEDIATE', 4), ('SENIOR', 5), ('UNKNOWN', 1)
+  ) fixtures(level, amount)
+  loop
+    if (select total_count from public.search_public_jobs(
+      search_query => 'orbitale', filter_experience_level => expected.level, result_size => 1
+    )) is distinct from expected.amount::bigint then
+      raise exception 'Wrong experience matches for %', expected.level;
+    end if;
+  end loop;
+
+  if (select total_count from public.search_public_jobs(
+    search_query => 'télémétrie publique design orbitale',
+    city_query => 'ville recherche',
+    location_id => '56000000-0000-0000-0000-000000000022',
+    region_id => '56000000-0000-0000-0000-000000000021',
+    filter_category_slug => 'demo-design', filter_contract_type => 'CDI',
+    filter_experience_level => 'JUNIOR', education_level => 'BAC+2',
+    filter_work_mode => 'ON_SITE', minimum_salary => 150000,
+    published_after => now() - interval '24 hours', result_size => 1
+  )) is distinct from 1::bigint then
+    raise exception 'Search must combine description, requirements, company and all filters';
+  end if;
+
+  if (select slug from public.search_public_jobs(
+    search_query => 'astrolabe', sort_mode => 'relevance', result_size => 1
+  )) is distinct from 'search-JUNIOR-a'
+  or (select slug from public.search_public_jobs(
+    search_query => 'astrolabe', sort_mode => 'recent', result_size => 1
+  )) is distinct from 'search-NO_EXPERIENCE-a'
+  or (select slug from public.search_public_jobs(
+    search_query => 'astrolbe', result_size => 1
+  )) is distinct from 'search-JUNIOR-a' then
+    raise exception 'Relevance, recency and title typo must return the expected first result';
+  end if;
+
+  if (select slug from public.search_public_jobs(search_query => 'astrolabe',
+    sort_mode => 'relevance', result_page => 2, result_size => 1
+  )) is distinct from 'search-NO_EXPERIENCE-a'
+  or not exists (select 1 from public.search_public_jobs(search_query => 'orbitale',
+    result_page => 100, result_size => 1
+  ) where id is null and total_count = 6)
+  or not exists (select 1 from public.search_public_jobs(search_query => 'inexistantxyz')
+    where id is null and total_count = 0) then
+    raise exception 'Pagination must keep the real total and exclude expired offers';
+  end if;
+
+  if (select slug from public.search_public_jobs(search_query => 'orbitale',
+    stages_only => true, filter_contract_type => 'STAGE', result_size => 1
+  )) is distinct from 'search-UNKNOWN-a'
+  or not exists (select 1 from public.list_public_job_filter_values() where field = 'education' and value = 'bac+2')
+  or exists (select 1 from public.list_public_job_filter_values() where value = 'privé') then
+    raise exception 'Stage aliases and public filter values must use available offers only';
+  end if;
+end;
+$$;
+
 rollback;

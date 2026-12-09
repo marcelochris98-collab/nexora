@@ -19,7 +19,7 @@ export const jobStatus = {
   ARCHIVED: "Archivée",
 } as const;
 
-const experienceLevels = {
+export const experienceLevels = {
   NO_EXPERIENCE: "Sans expérience",
   JUNIOR: "Junior",
   INTERMEDIATE: "Intermédiaire",
