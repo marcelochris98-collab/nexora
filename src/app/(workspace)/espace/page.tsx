@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { ArrowRight, Settings, ShieldCheck, UserRound } from "lucide-react";
+import {
+  ArrowRight,
+  Bookmark,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -58,6 +64,26 @@ async function AccountOverview() {
             <span className="block font-heading font-semibold">Paramètres</span>
             <span className="text-sm text-muted-foreground">
               Sécurité et compte
+            </span>
+          </span>
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1"
+          />
+        </Link>
+        <Link
+          href="/favoris"
+          className="group flex min-h-20 items-center gap-3 rounded-xl border border-border bg-background p-4 transition-all hover:border-primary/40 hover:shadow-sm"
+        >
+          <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Bookmark aria-hidden="true" className="size-5" />
+          </span>
+          <span className="flex-1">
+            <span className="block font-heading font-semibold">
+              Mes favoris
+            </span>
+            <span className="text-sm text-muted-foreground">
+              Offres enregistrées
             </span>
           </span>
           <ArrowRight

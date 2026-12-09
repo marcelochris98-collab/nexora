@@ -12,7 +12,7 @@ import {
   type CatalogFilters,
 } from "../catalog";
 
-function client() {
+export function publicJobsClient() {
   const { url, publishableKey } = getSupabasePublicEnv();
   return createClient<Database>(url, publishableKey, {
     auth: {
@@ -39,9 +39,12 @@ function publicConditions(now: string) {
 async function companyNames(ids: (string | null)[]) {
   const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   if (!unique.length) return new Map<string, string>();
-  const { data, error } = await client().rpc("list_public_job_companies", {
-    company_ids: unique,
-  });
+  const { data, error } = await publicJobsClient().rpc(
+    "list_public_job_companies",
+    {
+      company_ids: unique,
+    },
+  );
   if (error) throw error;
   return new Map(data.map(({ id, name }) => [id, name]));
 }
@@ -54,7 +57,7 @@ export async function listPublicJobs(
   await connection();
   const days =
     publicationDays[filters.published as keyof typeof publicationDays];
-  const result = await client().rpc("search_public_jobs", {
+  const result = await publicJobsClient().rpc("search_public_jobs", {
     search_query: filters.query || undefined,
     city_query: filters.city || undefined,
     location_id: filters.location || undefined,
@@ -104,7 +107,7 @@ export async function listPublicJobs(
 
 export async function listCatalogReferences() {
   await connection();
-  const db = client();
+  const db = publicJobsClient();
   const [categories, regions, cities, principalCities] = await Promise.all([
     db
       .from("categories")
@@ -159,16 +162,55 @@ export async function listCatalogReferences() {
 
 export async function listCatalogFilterValues() {
   await connection();
-  const { data, error } = await client().rpc("list_public_job_filter_values");
+  const { data, error } = await publicJobsClient().rpc(
+    "list_public_job_filter_values",
+  );
   if (error) throw error;
   return data;
+}
+
+export async function listPublicJobCards(
+  selection: { ids: string[] } | { companyId: string; page: number },
+) {
+  if ("ids" in selection && !selection.ids.length)
+    return { jobs: [], count: 0 };
+  await connection();
+  const conditions = publicConditions(new Date().toISOString());
+  let query = publicJobsClient()
+    .from("job_offers")
+    .select(cardSelect, { count: "exact" })
+    .eq("status", "PUBLISHED")
+    .or(conditions.expiry)
+    .or(conditions.publication);
+  if ("ids" in selection) {
+    query = query.in("id", selection.ids);
+  } else {
+    const offset = (selection.page - 1) * catalogPageSize;
+    query = query
+      .eq("company_id", selection.companyId)
+      .range(offset, offset + catalogPageSize - 1);
+  }
+  const result = await query
+    .order("published_at", { ascending: false })
+    .order("id");
+  if (result.error) throw result.error;
+  const names = await companyNames(
+    result.data.map(({ company_id }) => company_id),
+  );
+  return {
+    jobs: result.data.map(({ company_id, ...offer }) => ({
+      ...offer,
+      company: company_id ? (names.get(company_id) ?? null) : null,
+    })),
+    count: result.count ?? 0,
+  };
 }
 
 export async function getPublicJob(slug: string) {
   if (!publicJobSlug.safeParse(slug).success) return null;
   await connection();
   const conditions = publicConditions(new Date().toISOString());
-  const result = await client()
+  const result = await publicJobsClient()
     .from("job_offers")
     .select(
       `${cardSelect},description,requirements,education_level,experience_min_months,source_url,verified_at,source:job_sources(name)`,
@@ -194,9 +236,12 @@ export async function getPublicJob(slug: string) {
 
 export async function getPublicJobApplication(slug: string) {
   if (!publicJobSlug.safeParse(slug).success) return null;
-  const { data, error } = await client().rpc("get_public_job_application", {
-    job_slug: slug,
-  });
+  const { data, error } = await publicJobsClient().rpc(
+    "get_public_job_application",
+    {
+      job_slug: slug,
+    },
+  );
   if (error) throw error;
   return httpUrl(data);
 }

@@ -12,14 +12,18 @@ const items = [
   { name: "Jobs", href: "/jobs" },
   { name: "Services", href: "/#services" },
   { name: "Career", href: "/#career" },
-  { name: "Entreprises", href: "/#entreprises" },
+  { name: "Entreprises", href: "/entreprises" },
 ];
 
 export function PublicNavigation({ connected }: { connected: boolean }) {
   const pathname = usePathname();
   const mobile = useRef<HTMLDetailsElement>(null);
   const current =
-    pathname.startsWith("/jobs") || pathname === "/stages" ? "/jobs" : pathname;
+    pathname.startsWith("/jobs") || pathname === "/stages"
+      ? "/jobs"
+      : pathname.startsWith("/entreprises/")
+        ? "/entreprises"
+        : pathname;
   const itemClass =
     "flex min-h-11 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary";
   const links = (mobileMenu: boolean) =>
@@ -48,9 +52,13 @@ export function PublicNavigation({ connected }: { connected: boolean }) {
       <Link href="/profil" className={itemClass}>
         Profil
       </Link>
-      <span className="px-2 text-xs text-muted-foreground">
-        Favoris à venir
-      </span>
+      <Link
+        href="/favoris"
+        className={itemClass}
+        aria-current={current === "/favoris" ? "page" : undefined}
+      >
+        Favoris
+      </Link>
       <SignOutButton />
     </>
   ) : (

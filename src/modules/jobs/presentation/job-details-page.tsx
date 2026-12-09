@@ -1,7 +1,6 @@
 import {
   ArrowLeft,
   ArrowUpRight,
-  Bookmark,
   BriefcaseBusiness,
   Flag,
   MapPin,
@@ -12,6 +11,7 @@ import { Container } from "@/components/layout/container";
 import { ErrorState } from "@/components/shared/error-state";
 import { buttonVariants } from "@/components/ui/button";
 import { hasConfirmedPublicAccount } from "@/modules/identity/application/public-account";
+import { bookmarkState } from "../application/bookmarks";
 import { getPublicJob } from "../application/public-catalog";
 import { reportJob } from "../application/report-job";
 import {
@@ -22,6 +22,7 @@ import {
   jobWorkModeLabel,
 } from "../catalog";
 import { jobExperienceLabel } from "../offers";
+import { BookmarkForm } from "./bookmark-form";
 import { JobReportForm } from "./job-report-form";
 
 function BackToJobs() {
@@ -51,7 +52,10 @@ export async function JobDetailsPage({ slug }: { slug: string }) {
     );
   }
   if (!job) notFound();
-  const connected = await hasConfirmedPublicAccount();
+  const [connected, bookmarks] = await Promise.all([
+    hasConfirmedPublicAccount(),
+    bookmarkState([job.id]),
+  ]);
   const salary = jobSalary(job);
   const sourceUrl = httpUrl(job.source_url);
   const details = [
@@ -244,14 +248,16 @@ export async function JobDetailsPage({ slug }: { slug: string }) {
             aria-label="Actions sur l’offre"
             className="rounded-2xl border bg-white p-5"
           >
-            <button
-              type="button"
-              disabled
-              className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-muted-foreground"
-            >
-              <Bookmark aria-hidden="true" className="size-4" /> Favoris bientôt
-              disponibles
-            </button>
+            {bookmarks && (
+              <div className="mb-3">
+                <BookmarkForm
+                  jobId={job.id}
+                  connected={connected}
+                  saved={bookmarks.ids.has(job.id)}
+                  returnTo={`/jobs/${job.slug}`}
+                />
+              </div>
+            )}
             {connected ? (
               <details className="border-t pt-3">
                 <summary className="flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold text-primary">

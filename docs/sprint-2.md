@@ -142,3 +142,32 @@ Le parcours Chrome « l’accueil et le catalogue Jobs » vérifie ces filtres
 dans l’interface, leur persistance au rechargement, le retrait par pastille,
 la réinitialisation et le panneau mobile. Il enregistre les captures
 `jobs-recherche-1440x900.png` et `jobs-filtres-390x844.png` sous `test-results/`.
+
+## S2-05 — Favoris et annuaire des candidatures spontanées
+
+Le bouton de favoris des cartes et des fiches enregistre l’offre pour
+le compte connecté. Le retour après connexion accepte uniquement les routes
+internes de l’accueil et des pages Jobs concernées. `/favoris` affiche les
+offres enregistrées. Une offre sortie du catalogue reste retirable et apparaît
+avec la mention « Offre indisponible ». Les politiques RLS limitent la lecture,
+l’ajout et le retrait au propriétaire. La clé primaire empêche les doublons.
+
+`/entreprises` recherche les fiches confirmées par nom, domaine et ville.
+`/entreprises/[slug]` présente les informations professionnelles, les offres
+publiées disponibles et les liens officiels vérifiés. L’annuaire ne montre
+aucune adresse e-mail, preuve interne ou donnée de prospection. Un canal doit
+avoir une date de vérification et une URL de preuve. En cas d’absence de
+confirmation ou de conflit entre plusieurs canaux vérifiés, la fiche affiche
+« Acceptation non confirmée ». Un canal vérifié par e-mail peut informer le
+statut sans rendre cette adresse publique.
+
+La photo Companies est disponible en prévisualisation locale avec
+`NEXORA_LOCAL_COMPANIES_PHOTO=1 pnpm dev`. Le hero utilise un fond vert
+en production selon le statut des droits de cette photographie.
+
+La suite SQL vérifie l’isolation des favoris ainsi que les statuts, la
+vérification et la confidentialité de l’annuaire. Le parcours Chrome
+« les favoris et l’annuaire des candidatures spontanées » vérifie la recherche,
+le retour après connexion, la persistance, l’expiration et le retrait d’un
+favori, ainsi que la fiche mobile. Ses captures sont enregistrées sous
+`test-results/`.

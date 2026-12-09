@@ -52,6 +52,9 @@ export function PublicSiteShell({ children }: { children: ReactNode }) {
             <Link href="/stages" className="hover:underline">
               Stages
             </Link>
+            <Link href="/entreprises" className="hover:underline">
+              Entreprises
+            </Link>
             <Link href="/#a-propos" className="hover:underline">
               À propos de Nexora
             </Link>

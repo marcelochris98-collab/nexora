@@ -4,13 +4,17 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const hasConfirmedPublicAccount = cache(async () => {
+export const getConfirmedPublicAccount = cache(async () => {
   await connection();
   try {
     const supabase = await createSupabaseServerClient({ readOnly: true });
     const { data } = await supabase.auth.getUser();
-    return Boolean(data.user?.email_confirmed_at);
+    return data.user?.email_confirmed_at ? { supabase, user: data.user } : null;
   } catch {
-    return false;
+    return null;
   }
 });
+
+export async function hasConfirmedPublicAccount() {
+  return Boolean(await getConfirmedPublicAccount());
+}

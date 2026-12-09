@@ -25,6 +25,7 @@ import {
   listPublicJobs,
 } from "@/modules/jobs/application/public-catalog";
 import { getCatalogFilters } from "@/modules/jobs/catalog";
+import { bookmarkState } from "@/modules/jobs/application/bookmarks";
 import { JobCard } from "@/modules/jobs/presentation/job-card";
 import { JobSearch } from "@/modules/jobs/presentation/job-search";
 
@@ -115,10 +116,23 @@ async function LatestJobs() {
         icon={<BriefcaseBusiness className="size-5" />}
       />
     );
+  const bookmarks = await bookmarkState(jobs.map(({ id }) => id));
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {jobs.map((job) => (
-        <JobCard key={job.id} job={job} />
+        <JobCard
+          key={job.id}
+          job={job}
+          bookmark={
+            bookmarks
+              ? {
+                  connected: bookmarks.connected,
+                  saved: bookmarks.ids.has(job.id),
+                  returnTo: "/",
+                }
+              : undefined
+          }
+        />
       ))}
     </div>
   );
@@ -363,9 +377,15 @@ export default function HomePage() {
             <div>
               <h3 className="font-heading font-bold">Entreprises</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                L’annuaire des entreprises et des candidatures spontanées est en
-                préparation.
+                Retrouvez les entreprises et leurs canaux officiels de
+                candidature.
               </p>
+              <Link
+                href="/entreprises"
+                className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
+              >
+                Explorer l’annuaire
+              </Link>
             </div>
           </div>
         </Container>

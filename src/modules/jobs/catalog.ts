@@ -88,14 +88,18 @@ export function getCatalogFilters(input: SearchParams): CatalogFilters {
         : query
           ? "relevance"
           : "recent",
-    page: z.coerce
-      .number()
-      .int()
-      .min(1)
-      .max(10000)
-      .catch(1)
-      .parse(value("page") || 1),
+    page: catalogPage(value("page")),
   };
+}
+
+export function catalogPage(value: unknown) {
+  return z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(10000)
+    .catch(1)
+    .parse(typeof value === "string" ? value.trim() || 1 : 1);
 }
 
 export const catalogFilterParams = {

@@ -1797,6 +1797,14 @@ export type Database = {
         Args: { decision: string; reason?: string; report_id: string };
         Returns: undefined;
       };
+      list_company_official_channels: {
+        Args: { company_slug: string };
+        Returns: {
+          acceptance_status: string;
+          official_url: string;
+          verified_at: string;
+        }[];
+      };
       list_public_job_companies: {
         Args: { company_ids: string[] };
         Returns: {
@@ -1853,6 +1861,26 @@ export type Database = {
           p_visibility: string;
         };
         Returns: string;
+      };
+      search_company_directory: {
+        Args: {
+          category_query?: string;
+          city_query?: string;
+          company_slug?: string;
+          name_query?: string;
+          result_page?: number;
+        };
+        Returns: {
+          acceptance_status: string;
+          category: string;
+          description: string;
+          id: string;
+          location: string;
+          name: string;
+          slug: string;
+          verified_at: string;
+          website_url: string;
+        }[];
       };
       search_public_jobs: {
         Args: {

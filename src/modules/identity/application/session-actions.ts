@@ -2,9 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { loginReturnPath } from "../schemas/login-return";
 import { loginSchema } from "../schemas/registration";
 
-export async function signIn(input: unknown): Promise<{ message: string }> {
+export async function signIn(
+  input: unknown,
+  returnTo?: unknown,
+): Promise<{ message: string }> {
   const result = loginSchema.safeParse(input);
   if (!result.success)
     return { message: "Vérifie les informations du formulaire." };
@@ -27,7 +31,7 @@ export async function signIn(input: unknown): Promise<{ message: string }> {
     return { message: "La connexion est temporairement indisponible." };
   }
 
-  redirect("/espace");
+  redirect(loginReturnPath(returnTo) ?? "/espace");
 }
 
 export async function signOut(): Promise<string | null> {

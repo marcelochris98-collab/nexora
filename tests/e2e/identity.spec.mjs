@@ -1165,3 +1165,142 @@ test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la can
       delete from auth.users where id='${owner}';`);
   }
 });
+
+test("les favoris et l’annuaire des candidatures spontanées", async ({
+  page,
+}, testInfo) => {
+  const tag = randomUUID().slice(0, 8);
+  const slug = `annuaire-e2e-${tag}`;
+  const company = randomUUID();
+  const owner = randomUUID();
+  const job = randomUUID();
+  const email = `favoris-${randomUUID()}@example.test`;
+  const title = `Offre annuaire ${tag}`;
+  const name = `Entreprise annuaire ${tag}`;
+  const official = "https://example.test/candidatures";
+
+  localSql(`insert into auth.users (id) values ('${owner}');
+    insert into public.profiles (id, first_name, last_name, status) values ('${owner}', 'Compte', 'Fictif', 'ACTIVE');
+    insert into public.companies (id, name, slug, verification_status, description, website_url, category_id, location_id)
+      values ('${company}', '${name}', '${slug}', 'CONFIRMED', 'Description publique fictive.',
+        'https://example.test', '10000000-0000-0000-0000-000000000011', '10000000-0000-0000-0000-000000000021');
+    insert into public.company_application_channels (company_id, channel_type, official_url, contact_email, acceptance_status, source_url, verified_at)
+      values ('${company}', 'WEBSITE', '${official}', 'interne@example.test', 'ACCEPTED', 'https://example.test/preuve', now()),
+        ('${company}', 'WEBSITE', 'https://example.test/interne', null, 'NOT_ACCEPTED', 'https://example.test/preuve', null);
+    insert into public.job_offers (id, title, slug, description, company_id, category_id, created_by,
+      contract_type, experience_level, work_mode, status, published_at)
+      values ('${job}', '${title}', '${slug}', 'Description de l’offre fictive.', '${company}',
+        '10000000-0000-0000-0000-000000000011', '${owner}', 'CDI', 'JUNIOR', 'REMOTE', 'PUBLISHED', now() - interval '2 days');`);
+
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/entreprises");
+    const filters = page.getByRole("form", {
+      name: "Rechercher des entreprises",
+    });
+    await filters.getByLabel("Nom de l’entreprise").fill(tag);
+    await filters.getByLabel("Domaine").fill("Informatique");
+    await filters.getByLabel("Ville").fill("Ville fictive A");
+    await filters.getByRole("button", { name: "Rechercher" }).click();
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Candidatures spontanées acceptées", { exact: true }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath("entreprises-1440x900.png"),
+      fullPage: true,
+    });
+    await page.getByRole("link", { name: `Voir la fiche de ${name}` }).click();
+    await expect(page).toHaveURL(new RegExp(`/entreprises/${slug}$`));
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Accéder au canal officiel" }),
+    ).toHaveAttribute("href", official);
+    await expect(page.getByText("interne@example.test")).toHaveCount(0);
+    await expect(
+      page.locator('a[href="https://example.test/interne"]'),
+    ).toHaveCount(0);
+    await expect(page.getByText(/Vérification le/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+      path: testInfo.outputPath("entreprise-390x844.png"),
+      fullPage: true,
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(audit.violations.map(({ id }) => id)).toEqual([]);
+
+    await confirmEmail(
+      page,
+      email,
+      verificationCode(await signUp(page, email)),
+    );
+    await expect(
+      page.getByText("Ton adresse e-mail est vérifiée."),
+    ).toBeVisible();
+    await page.context().clearCookies();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/jobs/${slug}`);
+    await page
+      .getByRole("link", { name: "Se connecter pour ajouter aux favoris" })
+      .click();
+    await expect(page).toHaveURL(/\/connexion\?retour=/);
+    expect(new URL(page.url()).searchParams.get("retour")).toBe(
+      `/jobs/${slug}`,
+    );
+    await login(page, email, firstPassword);
+    await expect(page).toHaveURL(new RegExp(`/jobs/${slug}$`));
+
+    await page
+      .getByRole("button", { name: "Ajouter aux favoris", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Retirer des favoris", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Favoris", exact: true }).click();
+    await expect(page).toHaveURL(/\/favoris$/);
+    await expect(
+      page.getByRole("heading", { name: "Mes favoris" }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath("favoris-1440x900.png"),
+      fullPage: true,
+    });
+    localSql(
+      `update public.job_offers set expires_at = now() - interval '1 day' where id = '${job}'`,
+    );
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Offre indisponible" }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Retirer des favoris", exact: true })
+      .click();
+    await expect(
+      page.getByRole("link", { name: "Explorer les offres" }),
+    ).toBeVisible();
+
+    await page.context().clearCookies();
+    await page.goto("/favoris");
+    await expect(page).toHaveURL(/\/connexion\?retour=%2Ffavoris$/);
+  } finally {
+    localSql(`delete from public.job_offers where id = '${job}';
+      delete from public.companies where id = '${company}';
+      delete from public.profiles where id = '${owner}';
+      delete from auth.users where id = '${owner}';`);
+  }
+});

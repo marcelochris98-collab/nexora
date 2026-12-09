@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  Bookmark,
   BriefcaseBusiness,
   CalendarDays,
   Clock3,
@@ -16,8 +15,15 @@ import {
   type JobCardData,
 } from "../catalog";
 import { jobExperienceLabel } from "../offers";
+import { BookmarkForm, type BookmarkProps } from "./bookmark-form";
 
-export function JobCard({ job }: { job: JobCardData }) {
+export function JobCard({
+  job,
+  bookmark,
+}: {
+  job: JobCardData;
+  bookmark?: BookmarkProps;
+}) {
   const initials = job.company
     ?.trim()
     .split(/\s+/)
@@ -49,15 +55,7 @@ export function JobCard({ job }: { job: JobCardData }) {
             </p>
           )}
         </div>
-        <button
-          type="button"
-          disabled
-          aria-label="Favoris bientôt disponibles"
-          title="Favoris bientôt disponibles"
-          className="grid size-9 shrink-0 place-items-center rounded-lg border text-muted-foreground"
-        >
-          <Bookmark aria-hidden="true" className="size-4" />
-        </button>
+        {bookmark && <BookmarkForm jobId={job.id} {...bookmark} compact />}
       </div>
 
       <div className="mt-4 flex flex-wrap gap-1.5 text-xs font-medium">

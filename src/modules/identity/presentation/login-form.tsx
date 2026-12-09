@@ -11,7 +11,7 @@ import { loginSchema, type LoginValues } from "../schemas/registration";
 import { AuthField } from "./auth-field";
 import { authInputClassName, authSubmitClassName } from "./auth-form-styles";
 
-export function LoginForm() {
+export function LoginForm({ returnTo }: { returnTo?: string }) {
   const [error, setError] = useState<string>();
   const {
     register,
@@ -26,7 +26,7 @@ export function LoginForm() {
       aria-busy={isSubmitting}
       onSubmit={handleSubmit(async (values) => {
         setError(undefined);
-        const result = await signIn(values);
+        const result = await signIn(values, returnTo);
         if (result) setError(result.message);
       })}
     >

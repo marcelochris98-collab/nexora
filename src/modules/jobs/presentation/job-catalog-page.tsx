@@ -16,6 +16,7 @@ import { buttonVariants, Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { pageBackgrounds } from "@/config/brand";
+import { bookmarkState } from "../application/bookmarks";
 import {
   listCatalogFilterValues,
   listCatalogReferences,
@@ -168,6 +169,9 @@ async function CatalogResults({
     listCatalogFilterValues(),
   ]);
   const data = results.status === "fulfilled" ? results.value : null;
+  const bookmarks = data?.jobs.length
+    ? await bookmarkState(data.jobs.map(({ id }) => id))
+    : null;
   const options = references.status === "fulfilled" ? references.value : null;
   const values = filterValues.status === "fulfilled" ? filterValues.value : [];
   const choicesFor = (
@@ -374,7 +378,19 @@ async function CatalogResults({
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {data.jobs.map((job) => (
-              <JobCard key={job.id} job={job} />
+              <JobCard
+                key={job.id}
+                job={job}
+                bookmark={
+                  bookmarks
+                    ? {
+                        connected: bookmarks.connected,
+                        saved: bookmarks.ids.has(job.id),
+                        returnTo: catalogHref(path, filters),
+                      }
+                    : undefined
+                }
+              />
             ))}
           </div>
         )}
