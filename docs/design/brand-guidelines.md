@@ -41,7 +41,9 @@ Git jusqu'à confirmation des droits correspondants.
 
 Les pages Jobs et Stages utilisent un fond vert profond dans les versions
 publiques. La photo Jobs peut être prévisualisée en développement local avec
-`NEXORA_LOCAL_JOBS_PHOTO=1 pnpm dev`.
+`NEXORA_LOCAL_JOBS_PHOTO=1 pnpm dev`. L’annuaire utilise le même fond en
+version publique. La photo Companies peut être prévisualisée en développement
+local avec `NEXORA_LOCAL_COMPANIES_PHOTO=1 pnpm dev`.
 
 ## Authentification plein écran
 
@@ -81,3 +83,20 @@ Chaque carte cochée conserve sa propre coche en haut à droite, sa bordure
 La vérification et la récupération réutilisent les mêmes dimensions de
 champs et de boutons. Après une réinitialisation réussie, la confirmation
 s’affiche brièvement avant le retour automatique à la connexion.
+
+## Interfaces Jobs
+
+Les catalogues Jobs et Stages partagent le formulaire de recherche et les
+cartes d’offres. La barre latérale apparaît à partir de 1024 px. En dessous,
+le bouton Filtres ouvre le panneau avec les mêmes champs. Les pastilles
+permettent de retirer un filtre au clavier et l’état reste dans l’URL.
+
+Les cartes reprennent les mêmes informations et actions dans les résultats,
+l’accueil, les favoris et les fiches entreprises. Les statuts d’acceptation
+des candidatures spontanées restent lisibles sous forme de texte. Le bouton
+d’un canal officiel affiche toujours son libellé.
+
+La recette Playwright du Sprint 2 vérifie les écrans à 1920 × 1080,
+1440 × 900, 1366 × 768, 768 × 1024, 390 × 844 et 360 × 640.
+Les contrôles de connexion et d’inscription suivent les critères de la
+section Authentification plein écran.

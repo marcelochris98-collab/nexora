@@ -171,3 +171,42 @@ vérification et la confidentialité de l’annuaire. Le parcours Chrome
 le retour après connexion, la persistance, l’expiration et le retrait d’un
 favori, ainsi que la fiche mobile. Ses captures sont enregistrées sous
 `test-results/`.
+
+## S2-06 — Recette fonctionnelle, visuelle et staging
+
+La suite SQL contrôle les contraintes et les politiques RLS, la publication
+et l’expiration, la recherche, l’isolation des favoris et les canaux de
+l’annuaire. Les parcours navigateur couvrent la création et la modération
+des offres, les candidatures externes, les signalements et la régression
+des écrans et des fonctionnalités d’identité du Sprint 1.
+
+La suite Chrome produit une matrice de 60 captures avec des données fictives.
+Elle couvre l’accueil, Jobs, Stages, le détail d’une offre, les favoris,
+l’annuaire, la fiche entreprise, l’administration, la connexion et
+l’inscription. Chaque écran est capturé à 1920 × 1080, 1440 × 900,
+1366 × 768, 768 × 1024, 390 × 844 et 360 × 640. Les PNG aux dimensions
+exactes se trouvent dans les sous-dossiers `recette-sprint-2/` de
+`test-results/`. Les parcours conservent également des captures pleine page
+et des captures d’interactions. La recette vérifie les débordements
+horizontaux et les images visibles à chaque taille. Les audits axe couvrent
+les vues de recette à 1440 et 360 px. Les interactions clavier sont vérifiées
+dans les parcours dédiés. La comparaison utilise les règles graphiques du
+projet et les références locales disponibles.
+
+`pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm test`,
+`pnpm test:db`, `pnpm test:integration` et les sept tests de `pnpm test:e2e`
+ont réussi localement. Turbopack a été bloqué par l’ouverture d’un port
+pendant la compilation CSS. La recette a utilisé le build Webpack, avec
+Tailwind compilé à partir du chargeur installé. OpenNext a généré le Worker
+staging à partir de ce build avec `--skipNextBuild`. La prévisualisation
+OpenNext locale a servi en HTTP 200 l’accueil, Jobs, Stages, l’annuaire,
+la connexion et l’inscription avec l’en-tête de non-indexation.
+
+Le build fournit l’en-tête `X-Robots-Tag: noindex, nofollow` pour le domaine
+de staging. Avant toute mise à jour, vérifier que Cloudflare Access protège le Worker,
+que la cible Supabase est réservée à la recette et que ses données sont
+fictives. Une fois les captures et le commit validés, ouvrir la PR
+`chris-jobs` vers `develop`, vérifier la CI et attendre l’autorisation de
+fusion. Le déploiement utilise ensuite l’environnement `staging` du
+workflow OpenNext et Wrangler existant. La recette distante vérifie le commit
+déployé, le contrôle d’accès et les parcours principaux.

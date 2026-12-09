@@ -13,6 +13,64 @@ const firstPassword = "Mot-de-passe-fictif-42";
 const recoveredPassword = "Nouveau-mot-de-passe-fictif-42";
 const finalPassword = "Parametres-mot-de-passe-fictif-42";
 
+const sprint2Viewports = [
+  { width: 1920, height: 1080 },
+  { width: 1440, height: 900 },
+  { width: 1366, height: 768 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
+];
+
+async function captureSprint2Screen(page, testInfo, screen, viewport) {
+  const size = `${viewport.width}x${viewport.height}`;
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0);
+    await document.fonts.ready;
+  });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    `${screen} à ${size}`,
+  ).toBeLessThanOrEqual(viewport.width);
+  const brokenImages = await page.evaluate(async () => {
+    const images = Array.from(document.images).filter((image) => {
+      const bounds = image.getBoundingClientRect();
+      return bounds.width > 0 && bounds.height > 0 && bounds.top < innerHeight;
+    });
+    const statuses = await Promise.allSettled(
+      images.map((image) => image.decode()),
+    );
+    return images
+      .filter((_, index) => statuses[index].status === "rejected")
+      .map((image) => image.alt || image.currentSrc);
+  });
+  expect(brokenImages, `${screen} à ${size}`).toEqual([]);
+  await page.screenshot({
+    path: testInfo.outputPath("recette-sprint-2", `${screen}-${size}.png`),
+    animations: "disabled",
+  });
+}
+
+async function captureSprint2Viewports(page, testInfo, screen) {
+  const original = page.viewportSize();
+  try {
+    for (const viewport of sprint2Viewports) {
+      await test.step(`Capture ${screen} à ${viewport.width}×${viewport.height}`, async () => {
+        await page.setViewportSize(viewport);
+        await captureSprint2Screen(page, testInfo, screen, viewport);
+        if (viewport.width === 1440 || viewport.width === 360) {
+          const audit = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+            .analyze();
+          expect(audit.violations.map(({ id }) => id)).toEqual([]);
+        }
+      });
+    }
+  } finally {
+    await page.setViewportSize(original);
+  }
+}
+
 async function getMail(address, subject, excludedId) {
   await expect
     .poll(async () => Boolean(await latestMail(address, subject, excludedId)), {
@@ -451,6 +509,13 @@ test("les écrans d’auth restent accessibles et responsives", async ({
 
         if (
           (route === "/connexion" || route === "/inscription") &&
+          sprint2Viewports.some(({ width }) => width === viewport.width)
+        ) {
+          await captureSprint2Screen(page, testInfo, route.slice(1), viewport);
+        }
+
+        if (
+          (route === "/connexion" || route === "/inscription") &&
           viewport.width !== 1023 &&
           viewport.width !== 1024
         ) {
@@ -820,6 +885,7 @@ test("l’administration Jobs exige le TOTP et modère les emplois et référent
       path: testInfo.outputPath("jobs-entreprises-1440x900.png"),
       fullPage: true,
     });
+    await captureSprint2Viewports(page, testInfo, "administration");
     await company.locator("summary").click();
     await company.getByRole("link", { name: "Modifier" }).click();
     await page
@@ -982,6 +1048,7 @@ test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la can
       path: testInfo.outputPath("jobs-accueil-1440x900.png"),
       fullPage: true,
     });
+    await captureSprint2Viewports(page, testInfo, "accueil");
 
     const search = page.getByRole("form", { name: "Rechercher des offres" });
     await search.getByLabel("Métier ou mot-clé").fill(tag);
@@ -1000,6 +1067,7 @@ test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la can
       path: testInfo.outputPath("jobs-catalogue-1440x900.png"),
       fullPage: true,
     });
+    await captureSprint2Viewports(page, testInfo, "jobs");
 
     const sidebar = page.getByRole("complementary", {
       name: "Filtres des offres",
@@ -1076,6 +1144,7 @@ test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la can
       path: testInfo.outputPath("jobs-detail-1440x900.png"),
       fullPage: true,
     });
+    await captureSprint2Viewports(page, testInfo, "offre");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/stages?q=${tag}`);
@@ -1116,6 +1185,7 @@ test("l’accueil et le catalogue Jobs mènent aux offres publiques et à la can
       path: testInfo.outputPath("jobs-stages-390x844.png"),
       fullPage: true,
     });
+    await captureSprint2Viewports(page, testInfo, "stages");
 
     await page.goto(`/jobs/${prefix}-expiree`);
     await expect(
@@ -1212,6 +1282,7 @@ test("les favoris et l’annuaire des candidatures spontanées", async ({
       path: testInfo.outputPath("entreprises-1440x900.png"),
       fullPage: true,
     });
+    await captureSprint2Viewports(page, testInfo, "annuaire");
     await page.getByRole("link", { name: `Voir la fiche de ${name}` }).click();
     await expect(page).toHaveURL(new RegExp(`/entreprises/${slug}$`));
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -1230,6 +1301,7 @@ test("les favoris et l’annuaire des candidatures spontanées", async ({
       path: testInfo.outputPath("entreprise-390x844.png"),
       fullPage: true,
     });
+    await captureSprint2Viewports(page, testInfo, "entreprise");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -1279,6 +1351,7 @@ test("les favoris et l’annuaire des candidatures spontanées", async ({
       path: testInfo.outputPath("favoris-1440x900.png"),
       fullPage: true,
     });
+    await captureSprint2Viewports(page, testInfo, "favoris");
     localSql(
       `update public.job_offers set expires_at = now() - interval '1 day' where id = '${job}'`,
     );
@@ -1302,5 +1375,21 @@ test("les favoris et l’annuaire des candidatures spontanées", async ({
       delete from public.companies where id = '${company}';
       delete from public.profiles where id = '${owner}';
       delete from auth.users where id = '${owner}';`);
+  }
+});
+
+test("le domaine de staging demande aux robots de ne pas indexer les pages", async ({
+  request,
+}) => {
+  for (const route of ["/", "/entreprises"]) {
+    const publicResponse = await request.get(route);
+    expect(publicResponse.status()).toBe(200);
+    expect(publicResponse.headers()["x-robots-tag"]).toBeUndefined();
+
+    const stagingResponse = await request.get(route, {
+      headers: { Host: "nexora-staging.nexora-staging.workers.dev" },
+    });
+    expect(stagingResponse.status()).toBe(200);
+    expect(stagingResponse.headers()["x-robots-tag"]).toBe("noindex, nofollow");
   }
 });

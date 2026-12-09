@@ -72,6 +72,15 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   use-case. Server Components are the default; use Client Components only for
   browser interaction.
 
+## Jobs acceptance
+
+- Use fictional records for browser tests and staging. Keep generated
+  screenshots in `test-results/` and review the approved photo status in
+  `docs/design/image-licenses.md` before publication.
+- The Sprint 2 Playwright suite captures the public, account and admin Jobs
+  screens at the six widths documented in `docs/design/brand-guidelines.md`.
+  Keep the fullscreen authentication layout covered by the same run.
+
 ## Project checks
 
 Install reproducibly with `pnpm install --frozen-lockfile`. Available checks:
