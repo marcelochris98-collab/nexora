@@ -30,4 +30,13 @@ jobs:
       - run: pnpm test:unit
       - run: pnpm exec supabase start
       - run: pnpm db:validate
+      - run: pnpm test:integration
+      - name: Configure the local Supabase client
+        run: |
+          set -o pipefail
+          pnpm exec supabase status --output json | jq -er '
+            .PUBLISHABLE_KEY | select(type == "string" and length > 0) |
+            "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\(.)"
+          ' >> "$GITHUB_ENV"
       - run: pnpm hosting:build
+      - run: pnpm test:e2e

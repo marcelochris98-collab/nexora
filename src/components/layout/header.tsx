@@ -2,6 +2,7 @@ import Link from "next/link";
 import { brandConfig, primaryNavigation } from "@/config/brand";
 import { Container } from "@/components/layout/container";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
+import { buttonVariants } from "@/components/ui/button";
 
 export function Header() {
   return (
@@ -30,7 +31,25 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <MobileNavigation items={primaryNavigation} />
+        <div className="flex items-center gap-3">
+          <Link
+            href="/connexion"
+            className="hidden rounded-sm text-sm font-medium text-primary md:inline-block"
+          >
+            Connexion
+          </Link>
+          <Link
+            href="/inscription"
+            className={buttonVariants({
+              variant: "outline",
+              size: "lg",
+              className: "min-h-10",
+            })}
+          >
+            S’inscrire
+          </Link>
+          <MobileNavigation items={primaryNavigation} />
+        </div>
       </Container>
     </header>
   );

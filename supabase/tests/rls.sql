@@ -128,11 +128,11 @@ values
 
 insert into public.job_offers (
   id, category_id, created_by, title, slug, description, contract_type,
-  experience_level, work_mode, status
+  experience_level, work_mode, status, published_at
 )
 values
-  ('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000001', 'Published job', 'published-job', 'Fictional job', 'FULL_TIME', 'JUNIOR', 'REMOTE', 'PUBLISHED'),
-  ('00000000-0000-0000-0000-000000000052', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000001', 'Draft job', 'draft-job', 'Fictional draft', 'FULL_TIME', 'JUNIOR', 'REMOTE', 'DRAFT');
+  ('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000001', 'Published job', 'published-job', 'Fictional job', 'FULL_TIME', 'JUNIOR', 'REMOTE', 'PUBLISHED', now()),
+  ('00000000-0000-0000-0000-000000000052', '00000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000001', 'Draft job', 'draft-job', 'Fictional draft', 'FULL_TIME', 'JUNIOR', 'REMOTE', 'DRAFT', null);
 
 insert into storage.objects (bucket_id, name)
 values ('profile-avatars', '00000000-0000-0000-0000-000000000001/avatar.png');
@@ -142,18 +142,21 @@ select set_config('request.jwt.claim.sub', '', true);
 
 do $$
 begin
-  if (select count(id) from public.professional_profiles) <> 1 then
+  if not exists (select 1 from public.professional_profiles where id = '00000000-0000-0000-0000-000000000031')
+    or exists (select 1 from public.professional_profiles where id = '00000000-0000-0000-0000-000000000032') then
     raise exception 'Anonymous users must only see public professional profiles';
   end if;
-  if (select count(*) from public.educations) <> 1
-    or (select count(*) from public.professional_experiences) <> 1
-    or (select count(*) from public.portfolio_projects) <> 1 then
+  if not exists (select 1 from public.educations where profile_id = '00000000-0000-0000-0000-000000000031')
+    or not exists (select 1 from public.professional_experiences where profile_id = '00000000-0000-0000-0000-000000000031')
+    or not exists (select 1 from public.portfolio_projects where profile_id = '00000000-0000-0000-0000-000000000031') then
     raise exception 'Anonymous users must see Career details for public profiles';
   end if;
-  if (select count(id) from public.service_requests) <> 1 then
+  if not exists (select 1 from public.service_requests where id = '00000000-0000-0000-0000-000000000041')
+    or exists (select 1 from public.service_requests where id = '00000000-0000-0000-0000-000000000042') then
     raise exception 'Anonymous users must only see open service requests';
   end if;
-  if (select count(id) from public.job_offers) <> 1 then
+  if not exists (select 1 from public.job_offers where id = '00000000-0000-0000-0000-000000000051')
+    or exists (select 1 from public.job_offers where id = '00000000-0000-0000-0000-000000000052') then
     raise exception 'Anonymous users must only see published job offers';
   end if;
   if has_column_privilege('anon', 'public.professional_profiles', 'user_id', 'SELECT') then
@@ -352,16 +355,142 @@ end;
 $$;
 
 reset role;
+insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at)
+values
+  ('00000000-0000-0000-0000-000000000071', '00000000-0000-0000-0000-000000000004', 'totp', 'verified', now(), now()),
+  ('00000000-0000-0000-0000-000000000072', '00000000-0000-0000-0000-000000000003', 'totp', 'verified', now(), now());
+
 set local role authenticated;
-select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000003', true);
+select set_config('request.jwt.claims', '{"aal":"aal2"}', true);
 
 do $$
 begin
-  if (select count(*) from public.profiles) <> 4 then
+  if private.is_admin() or exists (select 1 from public.audit_logs) then
+    raise exception 'A user with MFA must not gain administrator permissions';
+  end if;
+  begin
+    insert into public.companies (name, slug, verification_status)
+    values ('Unauthorized fixture', 'jobs-no-role', 'PENDING');
+    raise exception 'A standard account cannot write companies';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004', true);
+select set_config('request.jwt.claims', '{"aal":"aal1"}', true);
+
+do $$
+begin
+  if private.is_admin() or exists (select 1 from public.audit_logs)
+    or exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-000000000003') then
+    raise exception 'Administrators without MFA must not use administrator permissions';
+  end if;
+  update public.job_sources set is_active = false
+  where id = '10000000-0000-0000-0000-000000000041';
+  if found then
+    raise exception 'An administrator without AAL2 cannot edit job sources';
+  end if;
+end;
+$$;
+
+select set_config('request.jwt.claims', '{"aal":"aal2"}', true);
+
+do $$
+begin
+  if (
+    select count(*) from public.profiles
+    where id between '00000000-0000-0000-0000-000000000001'::uuid
+      and '00000000-0000-0000-0000-000000000004'::uuid
+  ) <> 4 then
     raise exception 'Administrators must be able to review profiles';
   end if;
-  if (select count(*) from public.user_roles) <> 4 then
+  if (
+    select count(*) from public.user_roles
+    where user_id between '00000000-0000-0000-0000-000000000001'::uuid
+      and '00000000-0000-0000-0000-000000000004'::uuid
+  ) <> 4 then
     raise exception 'Administrators must be able to review user roles';
+  end if;
+  if not exists (
+    select 1 from public.audit_logs
+    where action = 'ROLE_ASSIGNED' and entity_id = '00000000-0000-0000-0000-000000000004'
+  ) then
+    raise exception 'Role assignments must be audited';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  category uuid;
+  subcategory uuid;
+  region uuid;
+  city uuid;
+  company uuid;
+  channel uuid;
+begin
+  insert into public.categories (name, slug, is_active)
+  values ('Jobs SQL fixture', 'jobs-sql-fixture', false) returning id into category;
+  insert into public.categories (name, slug, parent_id)
+  values ('Jobs SQL child', 'jobs-sql-child', category) returning id into subcategory;
+  begin
+    update public.categories set parent_id = subcategory where id = category;
+    raise exception 'An administrator cannot create a cycle in the hierarchy';
+  exception when check_violation then null;
+  end;
+  insert into public.locations (name, type, country_code)
+  values ('Région fictive', 'REGION', 'CM') returning id into region;
+  insert into public.locations (name, parent_id, type, country_code)
+  values ('Ville fictive', region, 'CITY', 'CM') returning id into city;
+  insert into public.companies (name, slug, verification_status, category_id, location_id)
+  values ('Entreprise fictive', 'jobs-sql-company', 'PENDING', category, city)
+  returning id into company;
+  update public.companies set verification_status = 'CONFIRMED' where id = company;
+  if not found then raise exception 'An AAL2 administrator can edit companies'; end if;
+  insert into public.company_members (company_id, user_id, membership_role, status)
+  values (company, '00000000-0000-0000-0000-000000000003', 'MEMBER', 'ACTIVE');
+  insert into public.company_application_channels (company_id, channel_type, acceptance_status, contact_email)
+  values (company, 'EMAIL', 'UNKNOWN', 'fixture@example.test') returning id into channel;
+  begin
+    update public.company_application_channels set verified_at = now() where id = channel;
+    raise exception 'Verification requires evidence';
+  exception when check_violation then null;
+  end;
+  update public.company_application_channels set source_url = 'https://example.test', verified_at = now()
+  where id = channel;
+  insert into public.job_sources (name, source_type, authorization_status, is_active)
+  values ('Source Jobs SQL fictive', 'MANUAL', 'AUTHORIZED', false);
+  if not exists (select 1 from public.audit_logs where entity_id = channel and action = 'JOBS_REFERENCE_UPDATED')
+    or exists (select 1 from public.audit_logs where entity_id = channel and new_state ? 'contact_email') then
+    raise exception 'Reference updates must be audited without private email addresses';
+  end if;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000003', true);
+do $$
+begin
+  if exists (select 1 from public.companies where slug = 'jobs-sql-company')
+    or exists (select 1 from public.company_members)
+    or exists (select 1 from public.company_application_channels)
+    or exists (select 1 from public.categories where slug = 'jobs-sql-fixture')
+    or exists (select 1 from public.job_sources where name = 'Source Jobs SQL fictive') then
+    raise exception 'Jobs administration must not expose private and inactive records';
+  end if;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004', true);
+reset role;
+delete from auth.mfa_factors where id = '00000000-0000-0000-0000-000000000071';
+set local role authenticated;
+
+do $$
+begin
+  if private.is_admin() then
+    raise exception 'An old AAL2 token must not grant admin access after factor removal';
   end if;
 end;
 $$;

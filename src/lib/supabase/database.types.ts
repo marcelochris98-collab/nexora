@@ -9,6 +9,30 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      account_deletion_requests: {
+        Row: {
+          requested_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "account_deletion_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -1765,7 +1789,137 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      get_public_job_application: {
+        Args: { job_slug: string };
+        Returns: string;
+      };
+      handle_admin_job_report: {
+        Args: { decision: string; reason?: string; report_id: string };
+        Returns: undefined;
+      };
+      list_company_official_channels: {
+        Args: { company_slug: string };
+        Returns: {
+          acceptance_status: string;
+          official_url: string;
+          verified_at: string;
+        }[];
+      };
+      list_public_job_companies: {
+        Args: { company_ids: string[] };
+        Returns: {
+          id: string;
+          name: string;
+        }[];
+      };
+      list_public_job_filter_values: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          field: string;
+          value: string;
+        }[];
+      };
+      moderate_admin_job_offer: {
+        Args: {
+          expected_updated_at: string;
+          job_id: string;
+          operation: string;
+          reason?: string;
+        };
+        Returns: undefined;
+      };
+      read_own_professional_profile: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          availability: string;
+          bio: string;
+          headline: string;
+          id: string;
+          portfolio_url: string;
+          visibility: string;
+        }[];
+      };
+      report_public_job: {
+        Args: {
+          job_slug: string;
+          report_description?: string;
+          report_reason: string;
+        };
+        Returns: string;
+      };
+      save_admin_job_offer: {
+        Args: { expected_updated_at?: string; fields?: Json; job_id?: string };
+        Returns: string;
+      };
+      save_own_professional_profile: {
+        Args: {
+          p_availability: string;
+          p_bio: string;
+          p_headline: string;
+          p_portfolio_url: string;
+          p_skill_ids: string[];
+          p_visibility: string;
+        };
+        Returns: string;
+      };
+      search_company_directory: {
+        Args: {
+          category_query?: string;
+          city_query?: string;
+          company_slug?: string;
+          name_query?: string;
+          result_page?: number;
+        };
+        Returns: {
+          acceptance_status: string;
+          category: string;
+          description: string;
+          id: string;
+          location: string;
+          name: string;
+          slug: string;
+          verified_at: string;
+          website_url: string;
+        }[];
+      };
+      search_public_jobs: {
+        Args: {
+          city_query?: string;
+          education_level?: string;
+          filter_category_slug?: string;
+          filter_contract_type?: string;
+          filter_experience_level?: string;
+          filter_work_mode?: string;
+          location_id?: string;
+          minimum_salary?: number;
+          published_after?: string;
+          region_id?: string;
+          result_page?: number;
+          result_size?: number;
+          search_query?: string;
+          sort_mode?: string;
+          stages_only?: boolean;
+        };
+        Returns: {
+          category_name: string;
+          category_slug: string;
+          company_name: string;
+          contract_type: string;
+          currency: string;
+          experience_level: string;
+          expires_at: string;
+          id: string;
+          location_name: string;
+          published_at: string;
+          salary_max: number;
+          salary_min: number;
+          salary_period: string;
+          slug: string;
+          title: string;
+          total_count: number;
+          work_mode: string;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;

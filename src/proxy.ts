@@ -1,0 +1,62 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import type { Database } from "@/lib/supabase/database.types";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import { sessionCookieOptions } from "@/lib/supabase/session-cookies";
+
+export async function proxy(request: NextRequest) {
+  const redirectToLogin = () =>
+    NextResponse.redirect(
+      new URL("/connexion", request.url),
+      request.method === "GET" || request.method === "HEAD" ? 307 : 303,
+    );
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  ) {
+    const response = redirectToLogin();
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+
+  const { url, publishableKey } = getSupabasePublicEnv();
+  let response = NextResponse.next({ request });
+  const headers = new Headers({ "Cache-Control": "private, no-store" });
+  const supabase = createServerClient<Database>(url, publishableKey, {
+    cookieOptions: sessionCookieOptions(url),
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(cookiesToSet, authHeaders) {
+        for (const { name, value } of cookiesToSet)
+          request.cookies.set(name, value);
+        const updatedResponse = NextResponse.next({ request });
+        for (const cookie of response.cookies.getAll())
+          updatedResponse.cookies.set(cookie);
+        for (const { name, options, value } of cookiesToSet)
+          updatedResponse.cookies.set(name, value, options);
+        response = updatedResponse;
+        for (const [name, value] of Object.entries(authHeaders))
+          headers.set(name, value);
+      },
+    },
+  });
+
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims.sub) {
+    const redirect = redirectToLogin();
+    for (const cookie of response.cookies.getAll())
+      redirect.cookies.set(cookie);
+    response = redirect;
+  }
+  for (const [name, value] of headers) response.headers.set(name, value);
+  return response;
+}
+
+export const config = {
+  matcher: [
+    "/espace/:path*",
+    "/admin/:path*",
+    "/profil/:path*",
+    "/parametres/:path*",
+  ],
+};

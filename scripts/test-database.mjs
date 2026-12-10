@@ -38,7 +38,15 @@ const seed = readFileSync(
   new URL("../supabase/seed.sql", import.meta.url),
   "utf8",
 );
-const tests = ["constraints.sql", "rls.sql"]
+const tests = [
+  "constraints.sql",
+  "rls.sql",
+  "registration.sql",
+  "profile.sql",
+  "jobs-moderation.sql",
+  "jobs-catalog.sql",
+  "jobs-bookmarks-directory.sql",
+]
   .map((file) =>
     readFileSync(new URL(`../supabase/tests/${file}`, import.meta.url), "utf8"),
   )

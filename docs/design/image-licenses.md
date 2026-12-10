@@ -13,9 +13,8 @@ depuis l'environnement de travail.
 
 **Date de récupération :** 2026-12-05.
 
-Les quatre autres photographies restent locales, ignorées par Git et ne sont
-pas utilisées par les pages actuelles. Leur publication attend une confirmation
-des droits correspondants.
+Les quatre autres photographies restent locales et ignorées par Git.
+Leur publication attend une confirmation des droits correspondants.
 
 ## Ressources
 
@@ -48,7 +47,8 @@ des droits correspondants.
   redistribution publique non confirmés.
 - **Modifications :** conversion et compression WebP via le CDN Pexels,
   redimensionnement à environ 1600 px de large.
-- **Statut :** local uniquement, non versionné.
+- **Statut :** prévisualisation locale avec `NEXORA_LOCAL_JOBS_PHOTO=1 pnpm dev`.
+  Les versions publiques affichent un fond vert profond.
 
 ### Services — `public/images/services/services-hero.webp`
 

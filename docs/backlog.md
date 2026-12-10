@@ -1,7 +1,7 @@
-# Registre du Sprint 0
+# Registre des sprints
 
-Les statuts suivent la branche d'intégration Sprint 0. Le suivi détaillé par
-sous-étape se trouve dans [docs/sprint-0.md](sprint-0.md).
+Le suivi détaillé de l'initialisation et du Sprint 0 se trouve dans
+[docs/sprint-0.md](sprint-0.md).
 
 ## Initialisation — 7 tâches
 
@@ -46,3 +46,25 @@ confirmées restent exclues.
 - L'ancienne branche publique `chris-ui` conserve des photos non confirmées
   dans son historique. Elles ne sont pas présentes dans la branche intégrée;
   l'historique distant n'a pas été réécrit.
+
+## Sprint 1 — Identité et profils
+
+Les six étapes ont été validées localement sur `chris-auth`. Le détail des
+vérifications est dans le [suivi du Sprint 1](sprint-1.md).
+L'ouverture publique de l'inscription reste soumise à l'approbation des CGU
+et à la configuration des e-mails. Le traitement définitif des demandes de
+suppression dépend de la politique de conservation validée.
+
+## Sprint 2 — Jobs
+
+| Ticket | Périmètre                               | État                                      |
+| ------ | --------------------------------------- | ----------------------------------------- |
+| S2-01  | Entreprises, référentiels et sources    | Validé                                    |
+| S2-02  | Administration et modération des offres | Validé                                    |
+| S2-03  | Accueil, catalogue et détail des offres | Livré                                     |
+| S2-04  | Recherche et filtres avancés            | Validé                                    |
+| S2-05  | Favoris et annuaire                     | Validé                                    |
+| S2-06  | Recette finale et staging               | Recette locale passée, staging en attente |
+
+Les routes et les contrôles locaux sont consignés dans le
+[suivi du Sprint 2](sprint-2.md).

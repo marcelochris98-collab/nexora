@@ -21,8 +21,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project context
 
 - Nexora is a modular monolith for Jobs, Services and Career, initially focused
-  on Cameroon. Follow the approved project documentation and work on one Sprint
-  0 ticket at a time.
+  on Cameroon. Follow the approved project documentation and work on one ticket
+  at a time in the active sprint.
 - Read the relevant guides under `node_modules/next/dist/docs/` before changing
   Next.js APIs. This installed Next.js version may differ from familiar Next.js
   conventions.
@@ -47,6 +47,19 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   secrets, real personal data, the full V4 PDF, or files under `docs/private/`.
 - Add only dependencies and abstractions required by the active ticket.
 
+## Authentication design
+
+- Use the shared fullscreen `AuthLayout` described in
+  `docs/design/brand-guidelines.md`. From 1024 px, use two equal columns
+  with the approved photograph and brand content on the left and the white
+  form on the right. Keep the page free of outer gutters, frames, shadows,
+  corner decorations, and the general header and footer.
+- Below 1024 px, show the back link, official logo and form on white.
+  Load the authentication photograph only at the desktop breakpoint and
+  allow the page to scroll naturally at every viewport height.
+- Use `AuthNavigation` above the form. Link to the homepage from login and
+  to login from the other public authentication routes.
+
 ## Workflow
 
 - Work only on the active ticket and its acceptance criteria. Report blockers
@@ -59,10 +72,20 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   use-case. Server Components are the default; use Client Components only for
   browser interaction.
 
+## Jobs acceptance
+
+- Use fictional records for browser tests and staging. Keep generated
+  screenshots in `test-results/` and review the approved photo status in
+  `docs/design/image-licenses.md` before publication.
+- The Sprint 2 Playwright suite captures the public, account and admin Jobs
+  screens at the six widths documented in `docs/design/brand-guidelines.md`.
+  Keep the fullscreen authentication layout covered by the same run.
+
 ## Project checks
 
 Install reproducibly with `pnpm install --frozen-lockfile`. Available checks:
 `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, and `pnpm test`.
 `pnpm test` runs unit tests and the local Supabase SQL suite; the database
-portion requires the local stack to be running. Integration and E2E scripts
-must be added by their respective tickets, not assumed to exist beforehand.
+portion requires the local stack to be running. The identity checks
+`pnpm test:integration` and `pnpm test:e2e` also use local Supabase and Mailpit.
+The browser suite needs a production build and Google Chrome.

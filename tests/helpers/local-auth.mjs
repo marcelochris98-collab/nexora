@@ -1,0 +1,67 @@
+import { execFileSync } from "node:child_process";
+
+export const localSupabaseUrl = "http://127.0.0.1:54321";
+const mailpitUrl = "http://127.0.0.1:54324";
+
+export function localPublishableKey() {
+  const output = execFileSync(
+    "pnpm",
+    ["exec", "supabase", "status", "--output", "json"],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    },
+  );
+  const { PUBLISHABLE_KEY } = JSON.parse(output);
+  if (typeof PUBLISHABLE_KEY !== "string" || !PUBLISHABLE_KEY) {
+    throw new Error(
+      "Start the local Supabase stack before running auth tests.",
+    );
+  }
+  return PUBLISHABLE_KEY;
+}
+
+export function localSql(sql) {
+  return execFileSync(
+    "docker",
+    [
+      "exec",
+      "supabase_db_nexora",
+      "psql",
+      "-U",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At",
+      "-c",
+      sql,
+    ],
+    {
+      encoding: "utf8",
+    },
+  ).trim();
+}
+
+export async function latestMail(address, subject, excludedId) {
+  const searchUrl = new URL("/api/v1/search", mailpitUrl);
+  searchUrl.searchParams.set("query", `to:${address}`);
+  const search = await fetch(searchUrl);
+  if (!search.ok) throw new Error("Mailpit search failed");
+  const { messages } = await search.json();
+  const match = messages.find(
+    (message) => message.Subject === subject && message.ID !== excludedId,
+  );
+  if (!match) return null;
+
+  const detail = await fetch(
+    new URL(`/api/v1/message/${match.ID}`, mailpitUrl),
+  );
+  if (!detail.ok) throw new Error("Mailpit message could not be read");
+  const body = await detail.json();
+  return { id: match.ID, html: body.HTML };
+}
+
+export const confirmationSubject = "Nexora — code de vérification";
+export const recoverySubject = "Nexora — réinitialisation du mot de passe";
+export const emailChangeSubject =
+  "Nexora — confirmation du changement d’adresse";
