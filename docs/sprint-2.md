@@ -202,11 +202,14 @@ staging à partir de ce build avec `--skipNextBuild`. La prévisualisation
 OpenNext locale a servi en HTTP 200 l’accueil, Jobs, Stages, l’annuaire,
 la connexion et l’inscription avec l’en-tête de non-indexation.
 
-Le build fournit l’en-tête `X-Robots-Tag: noindex, nofollow` pour le domaine
-de staging. Avant toute mise à jour, vérifier que Cloudflare Access protège le Worker,
-que la cible Supabase est réservée à la recette et que ses données sont
-fictives. Une fois les captures et le commit validés, ouvrir la PR
-`chris-jobs` vers `develop`, vérifier la CI et attendre l’autorisation de
-fusion. Le déploiement utilise ensuite l’environnement `staging` du
-workflow OpenNext et Wrangler existant. La recette distante vérifie le commit
-déployé, le contrôle d’accès et les parcours principaux.
+Le Worker de staging demande une authentification HTTP sur HTTPS, y compris
+pour les fichiers statiques. L’identifiant est `staging`. Le mot de passe
+aléatoire doit être fourni au Worker via le secret `STAGING_PASSWORD`.
+Le Worker refuse les requêtes si le secret est absent. Ses réponses portent
+l’en-tête `X-Robots-Tag: noindex, nofollow`.
+
+Avant la mise à jour, vérifier que le projet Supabase est dédié à la recette
+et contient uniquement des données fictives. Le build OpenNext doit cibler
+l’environnement `staging` pour activer le traitement des fichiers statiques
+par le Worker. La recette distante vérifie le commit déployé, le refus des
+visiteurs anonymes et les parcours principaux avec le compte de recette.
