@@ -30,7 +30,8 @@ $$;
 insert into auth.users (id)
 values
   ('20000000-0000-0000-0000-000000000001'),
-  ('20000000-0000-0000-0000-000000000002');
+  ('20000000-0000-0000-0000-000000000002'),
+  ('20000000-0000-0000-0000-000000000004');
 
 insert into public.profiles (id, first_name, last_name, status, updated_at)
 values
@@ -47,7 +48,8 @@ values
     'Provider',
     'ACTIVE',
     '2000-01-01T00:00:00Z'
-  );
+  ),
+  ('20000000-0000-0000-0000-000000000004', 'Fictional', 'Second provider', 'ACTIVE', now());
 
 insert into public.professional_profiles (
   id,
@@ -60,6 +62,12 @@ values (
   '20000000-0000-0000-0000-000000000003',
   '20000000-0000-0000-0000-000000000002',
   'Fictional provider',
+  'AVAILABLE',
+  'PRIVATE'
+), (
+  '20000000-0000-0000-0000-000000000005',
+  '20000000-0000-0000-0000-000000000004',
+  'Another fictional provider',
   'AVAILABLE',
   'PRIVATE'
 );
@@ -111,7 +119,7 @@ values
   (
     '20000000-0000-0000-0000-000000000022',
     '20000000-0000-0000-0000-000000000011',
-    '20000000-0000-0000-0000-000000000003',
+    '20000000-0000-0000-0000-000000000005',
     'Fictional proposal two',
     'PENDING'
   );

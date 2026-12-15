@@ -1920,6 +1920,14 @@ export type Database = {
           work_mode: string;
         }[];
       };
+      transition_service_request: {
+        Args: { reason?: string; request_id: string; target_status: string };
+        Returns: undefined;
+      };
+      withdraw_service_proposal: {
+        Args: { proposal_id: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

@@ -68,3 +68,16 @@ suppression dépend de la politique de conservation validée.
 
 Les routes et les contrôles locaux sont consignés dans le
 [suivi du Sprint 2](sprint-2.md).
+
+## Sprint 3 — Services
+
+| Ticket | Périmètre                          | État                     |
+| ------ | ---------------------------------- | ------------------------ |
+| S3-01  | Fondations et permissions          | En attente de validation |
+| S3-02  | Demandes et modération             | À faire                  |
+| S3-03  | Catalogue et détail des missions   | À faire                  |
+| S3-04  | Propositions et espaces personnels | À faire                  |
+| S3-05  | Présélection et attribution        | À faire                  |
+| S3-06  | Recette et staging                 | À faire                  |
+
+Voir le [suivi du Sprint 3](sprint-3.md).

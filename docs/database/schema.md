@@ -49,3 +49,12 @@ comme garanties par la seule documentation V4.
 
 Voir les [décisions d'architecture](../architecture/decisions.md) et le
 [backlog Sprint 0](../backlog.md).
+
+## Fondations Services
+
+S3-01 complète les migrations existantes avec l’unicité des propositions par
+demande et prestataire, la devise XAF et des contrôles de rôle, de propriété et
+de statut. Les RPC de soumission, de modération et de retrait enregistrent les
+décisions en audit et alimentent l’historique des demandes. La confirmation de
+réalisation relève du Sprint 4. Les permissions et transitions sont détaillées
+dans le [suivi du Sprint 3](../sprint-3.md).
