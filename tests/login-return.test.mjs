@@ -26,3 +26,17 @@ test("a login return rejects external or unrelated destinations", () => {
   ])
     assert.equal(loginReturnPath(input), undefined);
 });
+
+test("a client can return to the Services request workflow after signing in", () => {
+  const detail = "/espace/mes-demandes/59000000-0000-0000-0000-000000000021";
+  for (const input of [
+    "/services/nouvelle-demande",
+    "/espace/mes-demandes?statut=en-attente",
+    detail,
+    `${detail}/modifier`,
+  ]) {
+    assert.equal(loginReturnPath(input), input);
+  }
+  assert.equal(loginReturnPath(`${detail}/autre-action`), undefined);
+  assert.equal(loginReturnPath("/admin/services/demandes"), undefined);
+});

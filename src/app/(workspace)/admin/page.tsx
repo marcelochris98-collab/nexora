@@ -41,6 +41,12 @@ async function AdministrationGate() {
         >
           Administrer les référentiels Jobs
         </Link>
+        <Link
+          href="/admin/services/demandes"
+          className="w-fit text-sm font-semibold text-primary underline underline-offset-4"
+        >
+          Modérer les demandes de prestations
+        </Link>
       </div>
     );
   }

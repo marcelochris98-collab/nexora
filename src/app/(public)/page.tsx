@@ -71,13 +71,16 @@ const pillars = [
       "Consultez les offres d’emploi et de stage, puis postulez auprès de la source officielle.",
     icon: BriefcaseBusiness,
     href: "/jobs",
+    action: "Accéder à Jobs",
   },
   {
     id: "services",
     name: "Services",
     description:
-      "Un espace en préparation pour les prestations et les missions professionnelles.",
+      "Décrivez une prestation et suivez votre demande depuis votre espace client.",
     icon: Wrench,
+    href: "/services/nouvelle-demande",
+    action: "Déposer une demande",
   },
   {
     id: "career",
@@ -346,28 +349,33 @@ export default function HomePage() {
             description="Nexora réunit l’emploi, les services professionnels et l’évolution de carrière."
           />
           <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {pillars.map(({ id, name, description, icon: Icon, href }) => (
-              <article
-                key={id}
-                id={id}
-                className="scroll-mt-20 rounded-xl border bg-white p-5"
-              >
-                <Icon aria-hidden="true" className="mb-3 size-6 text-primary" />
-                <h3 className="font-heading text-xl font-bold">{name}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  {description}
-                </p>
-                {href && (
-                  <Link
-                    href={href}
-                    className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
-                  >
-                    Accéder à Jobs{" "}
-                    <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
-                )}
-              </article>
-            ))}
+            {pillars.map(
+              ({ id, name, description, icon: Icon, href, action }) => (
+                <article
+                  key={id}
+                  id={id}
+                  className="scroll-mt-20 rounded-xl border bg-white p-5"
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className="mb-3 size-6 text-primary"
+                  />
+                  <h3 className="font-heading text-xl font-bold">{name}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    {description}
+                  </p>
+                  {href && (
+                    <Link
+                      href={href}
+                      className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                    >
+                      {action}{" "}
+                      <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                  )}
+                </article>
+              ),
+            )}
           </div>
           <div
             id="entreprises"

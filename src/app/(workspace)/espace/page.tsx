@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   ArrowRight,
   Bookmark,
+  ClipboardList,
   Settings,
   ShieldCheck,
   UserRound,
@@ -91,6 +92,28 @@ async function AccountOverview() {
             className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1"
           />
         </Link>
+        {roles.includes("CLIENT") && (
+          <Link
+            href="/espace/mes-demandes"
+            className="group flex min-h-20 items-center gap-3 rounded-xl border border-border bg-background p-4 transition-all hover:border-primary/40 hover:shadow-sm"
+          >
+            <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <ClipboardList aria-hidden="true" className="size-5" />
+            </span>
+            <span className="flex-1">
+              <span className="block font-heading font-semibold">
+                Mes demandes
+              </span>
+              <span className="text-sm text-muted-foreground">
+                Brouillons et suivi des prestations
+              </span>
+            </span>
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1"
+            />
+          </Link>
+        )}
         {roles.includes("ADMIN") && (
           <Link
             href="/admin"
@@ -134,7 +157,9 @@ async function AccountOverview() {
                 >
                   {label}
                 </Link>
-                <span>À venir</span>
+                <span>
+                  {label === "Services" ? "Demandes clients" : "À venir"}
+                </span>
               </li>
             ))}
           </ul>

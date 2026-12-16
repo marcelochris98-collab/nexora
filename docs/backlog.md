@@ -73,8 +73,8 @@ Les routes et les contrôles locaux sont consignés dans le
 
 | Ticket | Périmètre                          | État                     |
 | ------ | ---------------------------------- | ------------------------ |
-| S3-01  | Fondations et permissions          | En attente de validation |
-| S3-02  | Demandes et modération             | À faire                  |
+| S3-01  | Fondations et permissions          | Validé                   |
+| S3-02  | Demandes et modération             | En attente de validation |
 | S3-03  | Catalogue et détail des missions   | À faire                  |
 | S3-04  | Propositions et espaces personnels | À faire                  |
 | S3-05  | Présélection et attribution        | À faire                  |

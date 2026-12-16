@@ -1274,6 +1274,13 @@ export type Database = {
             foreignKeyName: "reports_service_request_id_fkey";
             columns: ["service_request_id"];
             isOneToOne: false;
+            referencedRelation: "service_request_workspace";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_service_request_id_fkey";
+            columns: ["service_request_id"];
+            isOneToOne: false;
             referencedRelation: "service_requests";
             referencedColumns: ["id"];
           },
@@ -1355,6 +1362,13 @@ export type Database = {
             columns: ["proposal_id"];
             isOneToOne: true;
             referencedRelation: "service_proposals";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_request_workspace";
             referencedColumns: ["id"];
           },
           {
@@ -1470,6 +1484,13 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "professional_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_proposals_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_request_workspace";
             referencedColumns: ["id"];
           },
           {
@@ -1619,6 +1640,13 @@ export type Database = {
             foreignKeyName: "service_shortlists_request_id_fkey";
             columns: ["request_id"];
             isOneToOne: false;
+            referencedRelation: "service_request_workspace";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_shortlists_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
             referencedRelation: "service_requests";
             referencedColumns: ["id"];
           },
@@ -1673,6 +1701,13 @@ export type Database = {
             columns: ["changed_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_status_history_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_request_workspace";
             referencedColumns: ["id"];
           },
           {
@@ -1786,7 +1821,63 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      service_request_workspace: {
+        Row: {
+          beginner_accepted: boolean | null;
+          budget_max: number | null;
+          budget_min: number | null;
+          category_id: string;
+          category_name: string;
+          client_id: string;
+          client_name: string | null;
+          company_id: string | null;
+          company_name: string | null;
+          created_at: string;
+          currency: string;
+          deadline: string | null;
+          description: string;
+          expected_deliverables: string | null;
+          id: string;
+          location_id: string | null;
+          location_name: string | null;
+          published_at: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+          work_mode: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "service_requests_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_requests_client_id_fkey";
+            columns: ["client_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_requests_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_requests_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
       get_public_job_application: {
@@ -1862,6 +1953,15 @@ export type Database = {
         };
         Returns: string;
       };
+      save_service_request: {
+        Args: {
+          draft_id: string;
+          expected_updated_at?: string;
+          fields: Json;
+          submit_request: boolean;
+        };
+        Returns: string;
+      };
       search_company_directory: {
         Args: {
           category_query?: string;
@@ -1918,6 +2018,13 @@ export type Database = {
           title: string;
           total_count: number;
           work_mode: string;
+        }[];
+      };
+      service_request_companies: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          name: string;
         }[];
       };
       transition_service_request: {

@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { execFileSync } from "node:child_process";
 
 export const localSupabaseUrl = "http://127.0.0.1:54321";
@@ -65,3 +66,22 @@ export const confirmationSubject = "Nexora — code de vérification";
 export const recoverySubject = "Nexora — réinitialisation du mot de passe";
 export const emailChangeSubject =
   "Nexora — confirmation du changement d’adresse";
+
+export function makeTotp(secret) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...secret.toUpperCase().replace(/=+$/, "")]
+    .map((character) =>
+      alphabet.indexOf(character).toString(2).padStart(5, "0"),
+    )
+    .join("");
+  const key = Buffer.from(
+    (bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)),
+  );
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const digest = createHmac("sha1", key).update(counter).digest();
+  const offset = digest.at(-1) & 15;
+  return String(
+    (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000,
+  ).padStart(6, "0");
+}

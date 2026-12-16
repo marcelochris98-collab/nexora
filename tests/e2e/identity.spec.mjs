@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import {
@@ -6,6 +6,7 @@ import {
   emailChangeSubject,
   latestMail,
   localSql,
+  makeTotp,
   recoverySubject,
 } from "../helpers/local-auth.mjs";
 
@@ -642,25 +643,6 @@ test("les contrôles et les liens d’auth fonctionnent sur mobile au clavier", 
     await expect(page).toHaveURL(/\/connexion$/);
   }
 });
-
-function makeTotp(secret) {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  const bits = [...secret.toUpperCase().replace(/=+$/, "")]
-    .map((character) =>
-      alphabet.indexOf(character).toString(2).padStart(5, "0"),
-    )
-    .join("");
-  const key = Buffer.from(
-    (bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)),
-  );
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
-  const digest = createHmac("sha1", key).update(counter).digest();
-  const offset = digest.at(-1) & 15;
-  return String(
-    (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000,
-  ).padStart(6, "0");
-}
 
 async function addJobsReference(page, resource, fields) {
   await page.goto(`/admin/jobs/${resource}`);
