@@ -64,7 +64,8 @@ Leur publication attend une confirmation des droits correspondants.
   redistribution publique non confirmés.
 - **Modifications :** conversion et compression WebP via le CDN Pexels,
   redimensionnement à environ 1600 px de large.
-- **Statut :** local uniquement, non versionné.
+- **Statut :** prévisualisation locale avec `NEXORA_LOCAL_SERVICES_PHOTO=1 pnpm dev`.
+  Le hero public utilise un dégradé vert profond.
 
 ### Career — `public/images/career/career-hero.webp`
 

@@ -40,3 +40,13 @@ test("a client can return to the Services request workflow after signing in", ()
   assert.equal(loginReturnPath(`${detail}/autre-action`), undefined);
   assert.equal(loginReturnPath("/admin/services/demandes"), undefined);
 });
+
+test("a provider returns to the public mission after signing in", () => {
+  const detail = "/services/missions/5a000000-0000-0000-0000-000000000021";
+  assert.equal(
+    loginReturnPath(`${detail}?proposition=1`),
+    `${detail}?proposition=1`,
+  );
+  assert.equal(loginReturnPath(`${detail}/hors-catalogue`), undefined);
+  assert.equal(loginReturnPath("//example.test/services/missions"), undefined);
+});

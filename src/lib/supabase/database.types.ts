@@ -1274,6 +1274,13 @@ export type Database = {
             foreignKeyName: "reports_service_request_id_fkey";
             columns: ["service_request_id"];
             isOneToOne: false;
+            referencedRelation: "public_service_missions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_service_request_id_fkey";
+            columns: ["service_request_id"];
+            isOneToOne: false;
             referencedRelation: "service_request_workspace";
             referencedColumns: ["id"];
           },
@@ -1362,6 +1369,13 @@ export type Database = {
             columns: ["proposal_id"];
             isOneToOne: true;
             referencedRelation: "service_proposals";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "public_service_missions";
             referencedColumns: ["id"];
           },
           {
@@ -1484,6 +1498,13 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "professional_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_proposals_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "public_service_missions";
             referencedColumns: ["id"];
           },
           {
@@ -1640,6 +1661,13 @@ export type Database = {
             foreignKeyName: "service_shortlists_request_id_fkey";
             columns: ["request_id"];
             isOneToOne: false;
+            referencedRelation: "public_service_missions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_shortlists_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
             referencedRelation: "service_request_workspace";
             referencedColumns: ["id"];
           },
@@ -1701,6 +1729,13 @@ export type Database = {
             columns: ["changed_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_status_history_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "public_service_missions";
             referencedColumns: ["id"];
           },
           {
@@ -1821,6 +1856,27 @@ export type Database = {
       };
     };
     Views: {
+      public_service_missions: {
+        Row: {
+          beginner_accepted: boolean | null;
+          budget_max: number | null;
+          budget_min: number | null;
+          category_name: string | null;
+          category_slug: string | null;
+          city_id: string | null;
+          deadline: string | null;
+          description: string;
+          expected_deliverables: string | null;
+          id: string;
+          location_name: string | null;
+          published_at: string | null;
+          status: string;
+          title: string;
+          work_mode: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       service_request_workspace: {
         Row: {
           beginner_accepted: boolean | null;
@@ -2015,6 +2071,35 @@ export type Database = {
           salary_min: number;
           salary_period: string;
           slug: string;
+          title: string;
+          total_count: number;
+          work_mode: string;
+        }[];
+      };
+      search_public_service_missions: {
+        Args: {
+          filter_beginner?: string;
+          filter_category?: string;
+          filter_city?: string;
+          filter_work_mode?: string;
+          maximum_budget?: number;
+          minimum_budget?: number;
+          result_page?: number;
+          result_size?: number;
+          search_query?: string;
+          sort_mode?: string;
+        };
+        Returns: {
+          beginner_accepted: boolean;
+          budget_max: number;
+          budget_min: number;
+          category_name: string;
+          category_slug: string;
+          deadline: string;
+          id: string;
+          location_name: string;
+          published_at: string;
+          summary: string;
           title: string;
           total_count: number;
           work_mode: string;

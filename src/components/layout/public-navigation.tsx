@@ -10,7 +10,7 @@ import { SignOutButton } from "@/modules/identity/presentation/sign-out-button";
 const items = [
   { name: "Accueil", href: "/" },
   { name: "Jobs", href: "/jobs" },
-  { name: "Services", href: "/#services" },
+  { name: "Services", href: "/services" },
   { name: "Career", href: "/#career" },
   { name: "Entreprises", href: "/entreprises" },
 ];
@@ -23,7 +23,9 @@ export function PublicNavigation({ connected }: { connected: boolean }) {
       ? "/jobs"
       : pathname.startsWith("/entreprises/")
         ? "/entreprises"
-        : pathname;
+        : pathname.startsWith("/services/")
+          ? "/services"
+          : pathname;
   const itemClass =
     "flex min-h-11 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary";
   const links = (mobileMenu: boolean) =>

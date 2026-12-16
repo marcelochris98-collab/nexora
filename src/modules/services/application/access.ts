@@ -7,7 +7,7 @@ import { requireSession } from "@/modules/identity/application/session";
 
 type Session = Awaited<ReturnType<typeof requireSession>>;
 
-async function isActive({ supabase, user }: Session) {
+export async function isActiveServiceAccount({ supabase, user }: Session) {
   const { data, error } = await supabase
     .from("profiles")
     .select("status")
@@ -21,13 +21,13 @@ export async function getServiceClient(returnTo: string, readOnly = true) {
   const session = await requireSession({ readOnly, returnTo });
   const [roles, active] = await Promise.all([
     getAccountRoles(session),
-    isActive(session),
+    isActiveServiceAccount(session),
   ]);
   return active && roles.includes("CLIENT") ? session : null;
 }
 
 export async function requireServiceAdministrator(readOnly = true) {
   const session = await requireMfaAdministrator({ readOnly });
-  if (!(await isActive(session))) redirect("/espace");
+  if (!(await isActiveServiceAccount(session))) redirect("/espace");
   return session;
 }

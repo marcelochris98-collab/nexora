@@ -60,7 +60,7 @@ export function NewRequestLink({
 export function ClientAccessRequired() {
   return (
     <RequestLayout>
-      <RequestBackLink href="/#services">
+      <RequestBackLink href="/services">
         Retour à Nexora Services
       </RequestBackLink>
       <EmptyState

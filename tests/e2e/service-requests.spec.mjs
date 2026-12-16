@@ -1,62 +1,21 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import {
-  confirmationSubject,
-  latestMail,
   localPublishableKey,
   localSql,
   localSupabaseUrl,
   makeTotp,
 } from "../helpers/local-auth.mjs";
 
-const password = "Mot-de-passe-fictif-42";
+import {
+  captureServicesScreen,
+  createServiceAccount,
+  loginServiceAccount,
+} from "../helpers/services.mjs";
 const newRequest = "/services/nouvelle-demande";
 const clientRequests = "/espace/mes-demandes";
 const adminRequests = "/admin/services/demandes";
-
-async function createAccount(supabase, role, firstName) {
-  const email = `services-${randomUUID()}@example.test`;
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        registration: {
-          first_name: firstName,
-          last_name: "Fictif",
-          roles: [role],
-          terms_accepted: true,
-          terms_version: "local-test-v1",
-        },
-      },
-    },
-  });
-  expect(error).toBeNull();
-  let mail;
-  await expect
-    .poll(async () => {
-      mail = await latestMail(email, confirmationSubject);
-      return Boolean(mail);
-    })
-    .toBe(true);
-  const token = mail.html.match(/<strong>\s*(\d{6})\s*<\/strong>/)?.[1];
-  expect(token).toBeTruthy();
-  const verified = await supabase.auth.verifyOtp({
-    email,
-    token,
-    type: "email",
-  });
-  expect(verified.error).toBeNull();
-  return { email, id: verified.data.user.id };
-}
-
-async function login(page, { email }) {
-  await page.locator("#login-email").fill(email);
-  await page.locator("#login-password").fill(password);
-  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
-}
 
 async function fillRequest(page, title) {
   await page.getByLabel("Intitulé de la prestation").fill(title);
@@ -71,43 +30,6 @@ async function fillRequest(page, title) {
   await page.getByLabel("Acceptez-vous les débutants ?").selectOption("yes");
 }
 
-async function capture(page, testInfo, screen) {
-  const initial = page.viewportSize();
-  for (const [width, height] of [
-    [1920, 1080],
-    [1440, 900],
-    [1366, 768],
-    [768, 1024],
-    [390, 844],
-    [360, 640],
-  ]) {
-    await page.setViewportSize({ width, height });
-    await page.evaluate(() => window.scrollTo(0, 0));
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-      screen,
-    ).toBeLessThanOrEqual(width);
-    if (width === 1440 || width === 360) {
-      const audit = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .analyze();
-      expect(
-        audit.violations.map(({ id }) => id),
-        `${screen} à ${width}px`,
-      ).toEqual([]);
-    }
-    await page.screenshot({
-      path: testInfo.outputPath(
-        "recette-s3-02",
-        `${screen}-${width}x${height}.png`,
-      ),
-      animations: "disabled",
-      fullPage: true,
-    });
-  }
-  await page.setViewportSize(initial);
-}
-
 test("dépôt client, isolation et modération des demandes Services", async ({
   page,
   browser,
@@ -116,9 +38,9 @@ test("dépôt client, isolation et modération des demandes Services", async ({
   const supabase = createClient(localSupabaseUrl, localPublishableKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const client = await createAccount(supabase, "CLIENT", "Client");
-  const other = await createAccount(supabase, "CLIENT", "Autre client");
-  const admin = await createAccount(supabase, "CANDIDATE", "Admin");
+  const client = await createServiceAccount(supabase, "CLIENT", "Client");
+  const other = await createServiceAccount(supabase, "CLIENT", "Autre client");
+  const admin = await createServiceAccount(supabase, "CANDIDATE", "Admin");
   localSql(`insert into public.user_roles (user_id, role_id)
     select '${admin.id}', id from public.roles where code = 'ADMIN'`);
 
@@ -133,7 +55,7 @@ test("dépôt client, isolation et modération des demandes Services", async ({
   try {
     await page.goto(newRequest);
     await expect(page).toHaveURL(/\/connexion\?retour=/);
-    await login(page, client);
+    await loginServiceAccount(page, client);
     await expect(page).toHaveURL(newRequest);
     await expect(
       page.getByRole("heading", { name: "Déposer une demande" }),
@@ -142,7 +64,12 @@ test("dépôt client, isolation et modération des demandes Services", async ({
     await fillRequest(page, title);
     await page.getByLabel("Budget minimum").fill("50000");
     await page.getByLabel("Budget maximum").fill("80000");
-    await capture(page, testInfo, "01-formulaire");
+    await captureServicesScreen(
+      page,
+      testInfo,
+      "recette-s3-02",
+      "01-formulaire",
+    );
     await page.getByLabel("Budget maximum").fill("20000");
     await page
       .getByRole("button", { name: "Enregistrer le brouillon" })
@@ -177,19 +104,29 @@ test("dépôt client, isolation et modération des demandes Services", async ({
         .filter({ hasText: "Votre demande a été soumise." }),
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: edited })).toBeVisible();
-    await capture(page, testInfo, "02-suivi-client");
+    await captureServicesScreen(
+      page,
+      testInfo,
+      "recette-s3-02",
+      "02-suivi-client",
+    );
 
     await page.getByRole("link", { name: "Mes demandes", exact: true }).click();
     await page
       .getByRole("link", { name: "En attente de validation", exact: true })
       .click();
     await expect(page.getByRole("heading", { name: edited })).toBeVisible();
-    await capture(page, testInfo, "03-mes-demandes");
+    await captureServicesScreen(
+      page,
+      testInfo,
+      "recette-s3-02",
+      "03-mes-demandes",
+    );
 
     await review.goto(
       `/connexion?retour=${encodeURIComponent(clientRequests)}`,
     );
-    await login(review, other);
+    await loginServiceAccount(review, other);
     await expect(
       review.getByRole("heading", {
         name: "Vous n’avez pas encore de demande",
@@ -212,7 +149,7 @@ test("dépôt client, isolation et modération des demandes Services", async ({
     const rejectedId = new URL(page.url()).pathname.split("/").pop();
 
     await review.goto("/connexion");
-    await login(review, admin);
+    await loginServiceAccount(review, admin);
     await expect(review).toHaveURL("/espace");
     await review.goto(adminRequests);
     await expect(review).toHaveURL("/admin");
@@ -240,14 +177,24 @@ test("dépôt client, isolation et modération des demandes Services", async ({
       .getByRole("button", { name: "Rechercher", exact: true })
       .click();
     await expect(review.getByText("2 demandes", { exact: true })).toBeVisible();
-    await capture(review, testInfo, "04-administration");
+    await captureServicesScreen(
+      review,
+      testInfo,
+      "recette-s3-02",
+      "04-administration",
+    );
     await review.getByRole("link", { name: `Ouvrir ${edited}` }).click();
     await expect(review).toHaveURL(`${adminRequests}/${draftId}`);
     await expect(review.getByRole("heading", { name: edited })).toBeVisible();
     await expect(
       review.getByRole("main").getByText("Client Fictif", { exact: true }),
     ).toBeVisible();
-    await capture(review, testInfo, "05-fiche-moderation");
+    await captureServicesScreen(
+      review,
+      testInfo,
+      "recette-s3-02",
+      "05-fiche-moderation",
+    );
     await review
       .getByRole("button", { name: "Valider la demande" })
       .press("Enter");

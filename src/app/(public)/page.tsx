@@ -48,18 +48,18 @@ const quickLinks = [
   },
   {
     title: "Réaliser des missions",
-    description: "Découvrez le futur espace de missions pour les prestataires.",
-    href: "#services",
+    description:
+      "Explorez les missions ouvertes et trouvez celles qui vous correspondent.",
+    href: "/services/missions",
     icon: Wrench,
-    action: "Découvrir Services",
+    action: "Voir les missions",
   },
   {
     title: "Trouver un prestataire",
-    description:
-      "Découvrez comment Nexora veut rapprocher besoins et compétences.",
-    href: "#services",
+    description: "Décrivez votre projet pour le confier à un professionnel.",
+    href: "/services/nouvelle-demande",
     icon: Search,
-    action: "Découvrir Services",
+    action: "Déposer une demande",
   },
 ];
 
@@ -79,8 +79,8 @@ const pillars = [
     description:
       "Décrivez une prestation et suivez votre demande depuis votre espace client.",
     icon: Wrench,
-    href: "/services/nouvelle-demande",
-    action: "Déposer une demande",
+    href: "/services",
+    action: "Accéder à Nexora Services",
   },
   {
     id: "career",

@@ -47,7 +47,7 @@ export async function RequestFormPage({
 
   return (
     <RequestLayout>
-      <RequestBackLink href={id ? detail : "/#services"}>
+      <RequestBackLink href={id ? detail : "/services"}>
         {id ? "Retour à la demande" : "Retour à Nexora Services"}
       </RequestBackLink>
       <PageHeader

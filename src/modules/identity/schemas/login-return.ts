@@ -1,5 +1,5 @@
 const allowedPath =
-  /^\/(?:stages|favoris|services\/nouvelle-demande|espace\/mes-demandes(?:\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:\/modifier)?)?|(?:jobs|entreprises)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?)?$/;
+  /^\/(?:stages|favoris|services\/(?:nouvelle-demande|missions(?:\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})?)|espace\/mes-demandes(?:\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:\/modifier)?)?|(?:jobs|entreprises)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?)?$/;
 
 export function loginReturnPath(input: unknown) {
   if (

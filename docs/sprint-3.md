@@ -78,3 +78,46 @@ vérifie le retour après connexion, l’isolation entre clients, la validation 
 budget, le MFA, les décisions et la visibilité publique. Il écrit les captures
 dans `test-results/` aux six dimensions de la charte et effectue les contrôles
 axe à 1440 et 360 px.
+
+## S3-03 — Accueil Services et catalogue public
+
+| Route                     | Usage                                          |
+| ------------------------- | ---------------------------------------------- |
+| `/services`               | Présentation, catégories, missions récentes    |
+| `/services/missions`      | Catalogue, recherche, filtres, tri et pages    |
+| `/services/missions/[id]` | Description et livrables d’une mission ouverte |
+
+Les liens Services du site ouvrent ce nouvel espace. L’accueil général donne
+accès aux missions et au dépôt d’une demande. Le lien Services dans le
+formulaire de dépôt revient désormais à `/services`.
+
+La migration `20261216170000_public_service_missions.sql` fournit une vue
+publique limitée aux demandes `OPEN` et aux informations de mission. Elle
+utilise les droits de lecture de la session. Les pages publiques lisent les
+missions avec le client Supabase anonyme. La projection ne comprend ni
+l'identité du client, ni les coordonnées de son profil, ni le rattachement
+à une entreprise. La recherche utilise le plein texte PostgreSQL sur
+l’intitulé, la description et la catégorie, avec la similarité `pg_trgm`
+pour les recherches d’un mot dans l’intitulé.
+
+Les filtres sont conservés dans l’URL. Pour une fourchette de budget, une
+mission est retenue si son budget renseigné recoupe le filtre. Une borne
+renseignée seule est traitée comme le montant connu. Un budget non renseigné
+et une valeur de zéro restent distincts, comme les réponses oui, non et
+non précisée pour les débutants. Le tri propose la récence, la pertinence
+et l’échéance.
+
+Le détail permet à un visiteur de se connecter avec un retour vers la
+mission. Il explique les conditions de rôle et de profil au compte
+connecté. L’envoi effectif des propositions est prévu en S3-04.
+
+Le hero public utilise le dégradé de la marque. La photographie Services
+est disponible en aperçu local avec `NEXORA_LOCAL_SERVICES_PHOTO=1 pnpm dev`,
+selon le [statut de publication des images](design/image-licenses.md).
+
+La suite pgTAP `service-catalog.sql` vérifie la projection, la recherche, les
+filtres, le tri et la pagination. Le parcours
+`pnpm test:e2e service-catalog.spec.mjs` vérifie aussi la navigation, le
+retour après connexion et les accès prestataire. Les captures sont écrites
+dans `test-results/` aux six dimensions de la charte, avec des contrôles
+axe à 1440 et 360 px.
