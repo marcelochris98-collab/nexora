@@ -47,7 +47,13 @@ export async function loginServiceAccount(page, { email }) {
   await page.getByRole("button", { name: "Se connecter", exact: true }).click();
 }
 
-export async function captureServicesScreen(page, testInfo, folder, screen) {
+export async function captureServicesScreen(
+  page,
+  testInfo,
+  folder,
+  screen,
+  { fullPage = true, checkImages = false } = {},
+) {
   const initial = page.viewportSize();
   for (const [width, height] of [
     [1920, 1080],
@@ -63,6 +69,23 @@ export async function captureServicesScreen(page, testInfo, folder, screen) {
       await page.evaluate(() => document.documentElement.scrollWidth),
       screen,
     ).toBeLessThanOrEqual(width);
+    if (checkImages) {
+      const broken = await page.evaluate(async () => {
+        const visible = [...document.images].filter((image) => {
+          const bounds = image.getBoundingClientRect();
+          return (
+            bounds.width > 0 && bounds.height > 0 && bounds.top < innerHeight
+          );
+        });
+        const results = await Promise.allSettled(
+          visible.map((image) => image.decode()),
+        );
+        return visible
+          .filter((_, index) => results[index].status === "rejected")
+          .map((image) => image.alt || image.currentSrc);
+      });
+      expect(broken, `${screen} à ${width}px`).toEqual([]);
+    }
     if (width === 1440 || width === 360) {
       const audit = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -81,7 +104,7 @@ export async function captureServicesScreen(page, testInfo, folder, screen) {
     await page.screenshot({
       path: testInfo.outputPath(folder, `${screen}-${width}x${height}.png`),
       animations: "disabled",
-      fullPage: true,
+      fullPage,
     });
   }
   await page.setViewportSize(initial);

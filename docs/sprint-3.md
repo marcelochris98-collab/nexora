@@ -204,3 +204,44 @@ rollback en cas d’échec intermédiaire. Le scénario
 `pnpm test:e2e service-selection.spec.mjs` utilise des données fictives
 locales et vérifie le parcours complet ainsi que deux attributions
 concurrentes sur deux connexions PostgreSQL.
+
+## S3-06 — Recette fonctionnelle, graphique et staging
+
+La recette finale reprend le parcours complet avec quatre comptes fictifs :
+un client, deux prestataires et un administrateur. Le client dépose une
+demande, absente du catalogue tant qu’elle n’est pas publiée. L’administrateur
+configure son TOTP, vérifie et publie la demande, qui apparaît alors dans le
+catalogue. Les deux prestataires envoient chacun une proposition.
+L’administrateur les compare, les présélectionne, consigne l’accord
+commercial applicable puis attribue la mission au prestataire retenu. Le
+client retrouve l’attribution sur sa fiche, le prestataire retenu dans son
+espace, l’autre n’en voit aucune. La mission attribuée quitte le catalogue
+et refuse toute nouvelle proposition. L’historique des statuts et les
+événements d’audit sont vérifiés en base, y compris l’acteur de chaque
+événement.
+
+Le scénario `pnpm test:e2e service-receipt.spec.mjs` capture seize
+situations — accueil général, accueil Services, catalogue, détail d’une
+mission, dépôt d’une demande, tableaux de bord, espaces privés,
+administration des demandes, des propositions, des présélections et des
+attributions, dialogue d’attribution et formulaire de proposition — aux
+six dimensions de la charte (1920 × 1080, 1440 × 900, 1366 × 768,
+768 × 1024, 390 × 844 et 360 × 640), soit 96 images dans `test-results/`.
+Chaque taille contrôle l’absence de débordement horizontal et le chargement
+des images visibles. Les contrôles axe sont exécutés à 1440 et 360 px.
+Les données fictives sont retirées en fin d’exécution.
+
+Les contrôles techniques `pnpm format:check`, `pnpm lint`, `pnpm typecheck`
+et `pnpm build` passent. `pnpm test` (unitaires et pgTAP) et
+`pnpm test:integration` passent également. La recette s’exécute après un
+build de production avec Google Chrome.
+
+Le staging reste préparé sans fusion : la branche `chris-services` regroupe
+les cinq commits des tickets et le commit de recette. La Pull Request vers
+`develop` attend l’autorisation du propriétaire avant fusion, puis le
+workflow Cloudflare actualisera le Worker sur le projet Supabase de
+staging. Les parcours distants, les migrations et les variables
+d’environnement seront vérifiés depuis un autre appareil.
+
+La confirmation de réalisation, le suivi des commissions et les règlements
+relèvent du Sprint 4.
