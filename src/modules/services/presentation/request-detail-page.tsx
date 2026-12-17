@@ -18,11 +18,13 @@ import {
   statusLabel,
   workModeLabel,
 } from "../domain/request";
+import { getClientAssignments } from "../infrastructure/provider-workspace";
 import {
   getRequest,
   requestHistory,
   type ServiceRequest,
 } from "../infrastructure/requests";
+import { AssignmentFacts } from "./provider-missions";
 import {
   ClientAccessRequired,
   RequestBackLink,
@@ -141,7 +143,10 @@ export async function RequestDetailPage({
     admin ? undefined : session.user.id,
   );
   if (!request) notFound();
-  const history = await requestHistory(session.supabase, id);
+  const [history, assignments] = await Promise.all([
+    requestHistory(session.supabase, id),
+    admin ? [] : getClientAssignments(session.supabase, id),
+  ]);
   const { confirmation } = await searchParams;
   const confirmed =
     typeof confirmation === "string" &&
@@ -206,6 +211,26 @@ export async function RequestDetailPage({
         </Link>
       )}
       <RequestContent request={request} admin={admin} />
+      {assignments.length > 0 && (
+        <section className="grid gap-4 rounded-xl border bg-card p-5 sm:p-6">
+          <h2 className="font-heading text-xl font-semibold">
+            Attributions de la mission
+          </h2>
+          <ul className="grid gap-4">
+            {assignments.map((assignment) => (
+              <li
+                key={assignment.id}
+                className="grid gap-3 rounded-lg border p-4"
+              >
+                <div>
+                  <RequestStatus status={assignment.status} />
+                </div>
+                <AssignmentFacts assignment={assignment} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="rounded-xl border bg-card p-5 sm:p-6">
         <h2 className="font-heading text-xl font-semibold">Historique</h2>
         {history.length ? (

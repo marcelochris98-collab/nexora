@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loginReturnPath } from "../schemas/login-return";
 import { loginSchema } from "../schemas/registration";
+import { getAccountRoles, isActiveAccount } from "./access";
 
 export async function signIn(
   input: unknown,
@@ -13,9 +14,11 @@ export async function signIn(
   if (!result.success)
     return { message: "Vérifie les informations du formulaire." };
 
+  const requestedPath = loginReturnPath(returnTo);
+  let landing = "/espace";
   try {
     const supabase = await createSupabaseServerClient();
-    const { error } = await supabase.auth.signInWithPassword(result.data);
+    const { data, error } = await supabase.auth.signInWithPassword(result.data);
     if (error) {
       if (error.code === "email_not_confirmed") {
         return { message: "Vérifie ton adresse e-mail avant de te connecter." };
@@ -27,11 +30,20 @@ export async function signIn(
         message: "La connexion n’a pas abouti. Réessaie dans un instant.",
       };
     }
+    if (!requestedPath && data.user?.email_confirmed_at) {
+      const session = { supabase, user: data.user };
+      const roles = await getAccountRoles(session).catch((): string[] => []);
+      if (
+        roles.includes("ADMIN") &&
+        (await isActiveAccount(session).catch(() => false))
+      )
+        landing = "/admin";
+    }
   } catch {
     return { message: "La connexion est temporairement indisponible." };
   }
 
-  redirect(loginReturnPath(returnTo) ?? "/espace");
+  redirect(requestedPath ?? landing);
 }
 
 export async function signOut(): Promise<string | null> {

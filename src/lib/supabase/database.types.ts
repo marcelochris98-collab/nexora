@@ -201,6 +201,13 @@ export type Database = {
             foreignKeyName: "commercial_agreements_proposal_id_fkey";
             columns: ["proposal_id"];
             isOneToOne: true;
+            referencedRelation: "service_proposal_workspace";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commercial_agreements_proposal_id_fkey";
+            columns: ["proposal_id"];
+            isOneToOne: true;
             referencedRelation: "service_proposals";
             referencedColumns: ["id"];
           },
@@ -310,6 +317,13 @@ export type Database = {
           status?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "commissions_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: true;
+            referencedRelation: "service_assignment_workspace";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "commissions_assignment_id_fkey";
             columns: ["assignment_id"];
@@ -1063,6 +1077,13 @@ export type Database = {
             foreignKeyName: "professional_references_assignment_id_fkey";
             columns: ["assignment_id"];
             isOneToOne: false;
+            referencedRelation: "service_assignment_workspace";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "professional_references_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
             referencedRelation: "service_assignments";
             referencedColumns: ["id"];
           },
@@ -1315,6 +1336,7 @@ export type Database = {
       service_assignments: {
         Row: {
           agreed_amount: number;
+          assigned_at: string | null;
           assigned_by: string;
           completed_at: string | null;
           completion_confirmed_at: string | null;
@@ -1330,6 +1352,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           agreed_amount: number;
+          assigned_at?: string | null;
           assigned_by: string;
           completed_at?: string | null;
           completion_confirmed_at?: string | null;
@@ -1344,6 +1367,7 @@ export type Database = {
         };
         Update: {
           agreed_amount?: number;
+          assigned_at?: string | null;
           assigned_by?: string;
           completed_at?: string | null;
           completion_confirmed_at?: string | null;
@@ -1362,6 +1386,13 @@ export type Database = {
             columns: ["assigned_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_proposal_id_fkey";
+            columns: ["proposal_id"];
+            isOneToOne: true;
+            referencedRelation: "service_proposal_workspace";
             referencedColumns: ["id"];
           },
           {
@@ -1391,6 +1422,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "service_requests";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_request_proposal_fk";
+            columns: ["request_id", "proposal_id"];
+            isOneToOne: true;
+            referencedRelation: "service_proposal_workspace";
+            referencedColumns: ["request_id", "id"];
           },
           {
             foreignKeyName: "service_assignments_request_proposal_fk";
@@ -1437,6 +1475,13 @@ export type Database = {
           submitted_by?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "service_completion_records_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "service_assignment_workspace";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "service_completion_records_assignment_id_fkey";
             columns: ["assignment_id"];
@@ -1654,6 +1699,13 @@ export type Database = {
             foreignKeyName: "service_shortlists_proposal_id_fkey";
             columns: ["proposal_id"];
             isOneToOne: false;
+            referencedRelation: "service_proposal_workspace";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_shortlists_proposal_id_fkey";
+            columns: ["proposal_id"];
+            isOneToOne: false;
             referencedRelation: "service_proposals";
             referencedColumns: ["id"];
           },
@@ -1677,6 +1729,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "service_requests";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_shortlists_request_proposal_fk";
+            columns: ["request_id", "proposal_id"];
+            isOneToOne: true;
+            referencedRelation: "service_proposal_workspace";
+            referencedColumns: ["request_id", "id"];
           },
           {
             foreignKeyName: "service_shortlists_request_proposal_fk";
@@ -1876,6 +1935,83 @@ export type Database = {
         };
         ComputedFields: never;
         Relationships: [];
+      };
+      service_assignment_workspace: {
+        Row: {
+          agreed_amount: number;
+          assigned_at: string | null;
+          description: string;
+          expected_deliverables: string | null;
+          expected_end_at: string | null;
+          id: string;
+          is_client: boolean | null;
+          is_provider: boolean | null;
+          request_id: string;
+          request_title: string;
+          started_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "service_assignments_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "public_service_missions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_request_workspace";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      service_proposal_workspace: {
+        Row: {
+          created_at: string;
+          estimated_duration_days: number | null;
+          id: string;
+          message: string;
+          proposed_amount: number | null;
+          request_id: string;
+          request_status: string;
+          request_title: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "service_proposals_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "public_service_missions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_proposals_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_request_workspace";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_proposals_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_requests";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       service_request_workspace: {
         Row: {
@@ -2103,6 +2239,14 @@ export type Database = {
           title: string;
           total_count: number;
           work_mode: string;
+        }[];
+      };
+      service_proposal_access: {
+        Args: { mission_id: string };
+        Returns: {
+          profile_id: string;
+          proposal_id: string;
+          reason: string;
         }[];
       };
       service_request_companies: {

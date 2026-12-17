@@ -50,3 +50,16 @@ test("a provider returns to the public mission after signing in", () => {
   assert.equal(loginReturnPath(`${detail}/hors-catalogue`), undefined);
   assert.equal(loginReturnPath("//example.test/services/missions"), undefined);
 });
+
+test("a provider can return to the proposal and assignment pages", () => {
+  const id = "5a000000-0000-0000-0000-000000000021";
+  for (const path of [
+    `/services/missions/${id}/proposition`,
+    "/espace/mes-propositions?statut=en-attente",
+    `/espace/mes-propositions/${id}`,
+    "/espace/mes-missions",
+  ]) {
+    assert.equal(loginReturnPath(path), path);
+  }
+  assert.equal(loginReturnPath("/espace/mes-propositions/autrui"), undefined);
+});

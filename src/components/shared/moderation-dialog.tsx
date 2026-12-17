@@ -12,6 +12,7 @@ export function ModerationDialog({
   confirmationLabel = "Confirmer",
   action,
   requiresReason = false,
+  showReason = true,
   primary = false,
 }: {
   label: string;
@@ -19,6 +20,7 @@ export function ModerationDialog({
   confirmationLabel?: string;
   action: (previous: State, form: FormData) => Promise<State>;
   requiresReason?: boolean;
+  showReason?: boolean;
   primary?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -51,19 +53,23 @@ export function ModerationDialog({
           {description}
         </p>
         <form action={submit} className="mt-5 grid gap-3" aria-busy={pending}>
-          <Label htmlFor={`${id}-reason`}>
-            {requiresReason
-              ? "Motif obligatoire"
-              : "Note de modération facultative"}
-          </Label>
-          <textarea
-            id={`${id}-reason`}
-            name="reason"
-            rows={3}
-            maxLength={2000}
-            required={requiresReason}
-            className="rounded-lg border border-input bg-white px-3 py-2 text-sm"
-          />
+          {showReason && (
+            <>
+              <Label htmlFor={`${id}-reason`}>
+                {requiresReason
+                  ? "Motif obligatoire"
+                  : "Note de modération facultative"}
+              </Label>
+              <textarea
+                id={`${id}-reason`}
+                name="reason"
+                rows={3}
+                maxLength={2000}
+                required={requiresReason}
+                className="rounded-lg border border-input bg-white px-3 py-2 text-sm"
+              />
+            </>
+          )}
           {state.message && (
             <p role="alert" className="text-sm text-destructive">
               {state.message}

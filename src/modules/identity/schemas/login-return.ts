@@ -1,5 +1,16 @@
-const allowedPath =
-  /^\/(?:stages|favoris|services\/(?:nouvelle-demande|missions(?:\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})?)|espace\/mes-demandes(?:\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:\/modifier)?)?|(?:jobs|entreprises)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?)?$/;
+const id = "[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}";
+const returnRoutes = [
+  "",
+  "stages",
+  "favoris",
+  "(?:jobs|entreprises)(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?",
+  "services/nouvelle-demande",
+  `services/missions(?:/${id}(?:/proposition)?)?`,
+  `espace/mes-demandes(?:/${id}(?:/modifier)?)?`,
+  `espace/mes-propositions(?:/${id})?`,
+  "espace/mes-missions",
+];
+const allowedPath = new RegExp(`^/(?:${returnRoutes.join("|")})$`);
 
 export function loginReturnPath(input: unknown) {
   if (

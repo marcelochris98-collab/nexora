@@ -150,7 +150,7 @@ test("dépôt client, isolation et modération des demandes Services", async ({
 
     await review.goto("/connexion");
     await loginServiceAccount(review, admin);
-    await expect(review).toHaveURL("/espace");
+    await expect(review).toHaveURL("/admin");
     await review.goto(adminRequests);
     await expect(review).toHaveURL("/admin");
     await review

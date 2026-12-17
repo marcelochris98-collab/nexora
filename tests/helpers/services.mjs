@@ -15,7 +15,7 @@ export async function createServiceAccount(supabase, role, firstName) {
         registration: {
           first_name: firstName,
           last_name: "Fictif",
-          roles: [role],
+          roles: Array.isArray(role) ? role : [role],
           terms_accepted: true,
           terms_version: "local-test-v1",
         },
@@ -68,7 +68,13 @@ export async function captureServicesScreen(page, testInfo, folder, screen) {
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
       expect(
-        audit.violations.map(({ id }) => id),
+        audit.violations.map(({ id, nodes }) => ({
+          id,
+          nodes: nodes.map(({ target, failureSummary }) => ({
+            target,
+            failureSummary,
+          })),
+        })),
         `${screen} à ${width}px`,
       ).toEqual([]);
     }

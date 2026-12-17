@@ -121,3 +121,43 @@ filtres, le tri et la pagination. Le parcours
 retour après connexion et les accès prestataire. Les captures sont écrites
 dans `test-results/` aux six dimensions de la charte, avec des contrôles
 axe à 1440 et 360 px.
+
+## S3-04 — Propositions et espace prestataire
+
+| Route                                 | Accès et usage                                                |
+| ------------------------------------- | ------------------------------------------------------------- |
+| `/services/missions/[id]/proposition` | Aperçu du profil, proposition, récapitulatif et envoi         |
+| `/espace/mes-propositions`            | Propositions du prestataire, filtres et retrait autorisé      |
+| `/espace/mes-propositions/[id]`       | Message, montant, durée, statut et suivi                      |
+| `/espace/mes-missions`                | Attributions du prestataire retenu                            |
+| `/espace/mes-demandes/[id]`           | Le client retrouve son attribution sur la fiche de la demande |
+| `/espace`                             | Accès aux parcours de chaque rôle du même compte              |
+
+L’envoi exige un compte actif et confirmé avec le rôle `PROVIDER`, un
+profil professionnel propre avec intitulé et disponibilité renseignés, et
+une mission ouverte d’un tiers. Le message est obligatoire. Le montant en
+FCFA et la durée en jours sont facultatifs. Une opération réussie crée une
+proposition `PENDING`. La contrainte unique existante protège aussi les
+envois simultanés et continue de s’appliquer après un retrait. La base
+réutilise l’opération auditée `withdraw_service_proposal` pour passer
+de `PENDING` à `WITHDRAWN`.
+
+La migration `20261216190000_service_provider_workspace.sql` ajoute le
+contrôle de profil et d’éligibilité et ferme l’envoi sur les missions déjà
+attribuées, même si une demande est encore marquée ouverte. Les vues privées
+donnent accès à ses propositions et à ses attributions sans exposer les
+coordonnées du client ou les identifiants d’administration. Les nouvelles
+attributions enregistrent leur date en base. Une attribution historique
+sans date fiable affiche « Non renseignée ». La création des attributions
+depuis le back-office est prévue en S3-05.
+
+La connexion reste commune sur `/connexion`. Après authentification, la
+destination de retour autorisée est conservée. Par défaut un compte
+standard rejoint son espace et un administrateur actif rejoint `/admin`,
+qui exige le TOTP avant l’accès au back-office.
+
+`pnpm test:db` inclut la suite `service-provider.sql`. La recette
+`pnpm test:e2e service-provider.spec.mjs` utilise des données fictives
+locales et vérifie notamment deux envois simultanés, les accès multirôles
+et les vues d’attribution du client et du prestataire. Elle écrit les
+captures dans `test-results/` aux six tailles de la charte.

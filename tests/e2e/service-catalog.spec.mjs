@@ -274,14 +274,9 @@ test("catalogue Services public, recherche, filtres, détail et accès", async (
     localSql(`insert into public.professional_profiles (user_id, headline, availability, visibility)
       values ('${provider.id}', 'Profil fictif de recette', 'AVAILABLE', 'PRIVATE')`);
     await page.reload();
+    await expect(page).toHaveURL(`${detail}/proposition`);
     await expect(
-      page.getByRole("button", { name: "Envoyer une proposition" }),
-    ).toBeDisabled();
-    await expect(
-      main.getByText(
-        "L’envoi des propositions sera disponible prochainement.",
-        { exact: true },
-      ),
+      main.getByRole("heading", { name: "Proposer vos services" }),
     ).toBeVisible();
   } finally {
     localSql(`begin;

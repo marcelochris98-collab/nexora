@@ -49,6 +49,7 @@ const tests = [
   "service-foundations.sql",
   "service-requests.sql",
   "service-catalog.sql",
+  "service-provider.sql",
 ]
   .map((file) =>
     readFileSync(new URL(`../supabase/tests/${file}`, import.meta.url), "utf8"),

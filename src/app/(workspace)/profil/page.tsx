@@ -148,6 +148,7 @@ async function ProfileForms() {
       </SettingsForm>
 
       <SettingsForm
+        id="profil-professionnel"
         title="Profil professionnel"
         submitLabel="Enregistrer mon profil"
         action={updateProfessionalProfile}

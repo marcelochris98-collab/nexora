@@ -948,8 +948,7 @@ test("l’administration Jobs exige le TOTP et modère les emplois et référent
     await page.getByRole("button", { name: "Me déconnecter" }).click();
     await expect(page).toHaveURL(/\/connexion$/);
     await login(page, email, firstPassword);
-    await expect(page).toHaveURL(/\/espace$/);
-    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/admin$/);
     await expect(
       page.getByRole("button", { name: "Confirmer le code" }),
     ).toBeVisible();

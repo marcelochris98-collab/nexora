@@ -257,9 +257,8 @@ export function ServicesHome() {
             ))}
           </div>
           <p className="text-sm text-muted-foreground">
-            Le dépôt de demandes et la consultation des missions sont
-            disponibles. L’envoi des propositions et le suivi des attributions
-            ouvriront prochainement.
+            Le dépôt de demandes et l’envoi de propositions sont disponibles. La
+            sélection et l’attribution ouvriront prochainement.
           </p>
         </Container>
       </section>

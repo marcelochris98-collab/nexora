@@ -1,98 +1,12 @@
-import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/shared/page-header";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { getAccountRoles } from "@/modules/identity/application/access";
-import { getConfirmedPublicAccount } from "@/modules/identity/application/public-account";
-import { loginHref } from "@/modules/identity/schemas/login-return";
-import { isActiveServiceAccount } from "../application/access";
 import { missionsPath } from "../domain/catalog";
 import { formatBudget, formatDate, workModeLabel } from "../domain/request";
 import { getPublicMission } from "../infrastructure/public-missions";
-import { getRequest } from "../infrastructure/requests";
+import { MissionProposalAccess } from "./proposal-access";
 import { RequestBackLink } from "./request-layout";
-
-async function ProposalAccess({
-  id,
-  requested,
-}: {
-  id: string;
-  requested: boolean;
-}) {
-  const account = await getConfirmedPublicAccount();
-  const returnTo = `${missionsPath}/${id}?proposition=1`;
-  if (!account) {
-    if (requested) redirect(loginHref(returnTo));
-    return (
-      <div className="grid gap-2">
-        <Link
-          href={loginHref(returnTo)}
-          className={buttonVariants({ className: "min-h-11" })}
-        >
-          Envoyer une proposition
-        </Link>
-        <p className="text-xs leading-5 text-muted-foreground">
-          Connectez-vous pour vérifier votre accès au parcours prestataire.
-        </p>
-      </div>
-    );
-  }
-  const roles = await getAccountRoles(account);
-  if (!roles.includes("PROVIDER"))
-    return (
-      <p className="text-sm leading-6">
-        L’envoi d’une proposition est réservé aux comptes disposant du rôle
-        Prestataire.
-      </p>
-    );
-  if (!(await isActiveServiceAccount(account)))
-    return (
-      <p className="text-sm leading-6">
-        Un compte prestataire actif est nécessaire pour envoyer une proposition.
-      </p>
-    );
-  const [owned, { data: profile, error }] = await Promise.all([
-    getRequest(account.supabase, id, account.user.id),
-    account.supabase.rpc("read_own_professional_profile").maybeSingle(),
-  ]);
-  if (error) throw error;
-  if (owned)
-    return (
-      <p className="text-sm leading-6">
-        Vous êtes le client de cette mission. Seuls les autres prestataires
-        peuvent y répondre.
-      </p>
-    );
-  if (!profile)
-    return (
-      <div className="grid gap-2">
-        <p className="text-sm leading-6">
-          Un profil professionnel est nécessaire pour proposer vos services.
-        </p>
-        <Link
-          href="/profil"
-          className={buttonVariants({
-            variant: "outline",
-            className: "min-h-11",
-          })}
-        >
-          Compléter mon profil
-        </Link>
-      </div>
-    );
-  return (
-    <div className="grid gap-2">
-      <Button type="button" className="min-h-11" disabled>
-        Envoyer une proposition
-      </Button>
-      <p className="text-sm leading-6 text-muted-foreground">
-        L’envoi des propositions sera disponible prochainement.
-      </p>
-    </div>
-  );
-}
 
 export async function MissionDetail({
   params,
@@ -168,7 +82,7 @@ export async function MissionDetail({
                   ),
               )}
             </dl>
-            <ProposalAccess id={id} requested={requested} />
+            <MissionProposalAccess id={id} requested={requested} />
           </aside>
           <section className="min-w-0 rounded-2xl border bg-card p-5 sm:p-7 lg:col-start-1 lg:row-start-1">
             <h2 className="font-heading text-xl font-bold">

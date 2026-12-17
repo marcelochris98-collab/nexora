@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 type FormResult = { error?: string; message?: string };
 
 export function SettingsForm({
+  id,
   title,
   submitLabel,
   action,
   children,
 }: {
+  id?: string;
   title: string;
   submitLabel: string;
   action: (state: FormResult | null, data: FormData) => Promise<FormResult>;
@@ -19,9 +21,10 @@ export function SettingsForm({
   const [result, submit, pending] = useActionState(action, null);
   return (
     <form
+      id={id}
       action={submit}
       aria-busy={pending}
-      className="grid gap-4 border-t border-border pt-5"
+      className="grid scroll-mt-20 gap-4 border-t border-border pt-5"
     >
       <h2 className="font-heading text-lg font-semibold">{title}</h2>
       <fieldset disabled={pending} className="grid gap-4">
