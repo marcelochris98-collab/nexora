@@ -76,8 +76,8 @@ Les routes et les contrôles locaux sont consignés dans le
 | S3-01  | Fondations et permissions          | Validé                   |
 | S3-02  | Demandes et modération             | Validé                   |
 | S3-03  | Catalogue et détail des missions   | Validé                   |
-| S3-04  | Propositions et espaces personnels | En attente de validation |
-| S3-05  | Présélection et attribution        | À faire                  |
+| S3-04  | Propositions et espaces personnels | Validé                   |
+| S3-05  | Présélection et attribution        | En attente de validation |
 | S3-06  | Recette et staging                 | À faire                  |
 
 Voir le [suivi du Sprint 3](sprint-3.md).

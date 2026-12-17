@@ -161,3 +161,46 @@ qui exige le TOTP avant l’accès au back-office.
 locales et vérifie notamment deux envois simultanés, les accès multirôles
 et les vues d’attribution du client et du prestataire. Elle écrit les
 captures dans `test-results/` aux six tailles de la charte.
+
+## S3-05 — Présélection et attribution
+
+| Route                                        | Usage                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| `/admin/services/demandes/[id]/propositions` | Comparaison des propositions, présélection, rejet, accord et attribution |
+| `/admin/services/propositions`               | Ensemble des propositions reçues                                         |
+| `/admin/services/preselections`              | Propositions actuellement présélectionnées                               |
+| `/admin/services/attributions`               | Montants, dates et suivi des missions attribuées                         |
+
+La comparaison affiche le profil professionnel renseigné, les compétences,
+les expériences disponibles et le contenu de chaque proposition. Un
+administrateur actif et confirmé, authentifié en AAL2 avec un TOTP vérifié,
+peut présélectionner une proposition en attente, la remettre en attente
+ou la rejeter avec un motif. Ces décisions sont auditées.
+
+L’attribution exige un accord préalable associé à la proposition retenue.
+L’administration consigne le signataire et le payeur parmi les parties, le
+taux effectivement convenu, la date et la version des conditions. Aucun
+taux n’est prérempli. La preuve facultative est enregistrée dans le bucket
+privé `commercial-agreements`. Les administrateurs habilités accèdent
+au fichier lié par un lien de téléchargement temporaire. Les dates saisies
+dans ces formulaires utilisent l’heure de Douala.
+
+La migration `20261217110000_service_selection_and_assignment.sql` verrouille
+la demande publiée avant la proposition. Dans une seule transaction,
+elle vérifie les conditions d’attribution et l’accord, crée l’attribution,
+accepte la proposition retenue, rejette les autres propositions en attente
+ou présélectionnées et clôt leurs présélections. Les propositions retirées
+ou déjà rejetées gardent leur statut. La demande passe à `ASSIGNED`.
+L’historique et les événements d’audit associés sont écrits dans la même
+transaction. L’index d’attribution active unique de S3-01 protège aussi la
+base contre les doublons.
+
+Le client et le prestataire retenu retrouvent l’attribution dans leurs
+espaces privés. La mission attribuée quitte le catalogue. Les commissions
+et le suivi des règlements restent prévus au Sprint 4.
+
+`pnpm test:db` couvre les refus d’attribution, les droits d’accès et le
+rollback en cas d’échec intermédiaire. Le scénario
+`pnpm test:e2e service-selection.spec.mjs` utilise des données fictives
+locales et vérifie le parcours complet ainsi que deux attributions
+concurrentes sur deux connexions PostgreSQL.
