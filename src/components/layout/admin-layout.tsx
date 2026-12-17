@@ -6,36 +6,52 @@ import { brandConfig } from "@/config/brand";
 import { SignOutButton } from "@/modules/identity/presentation/sign-out-button";
 import { jobReferences, type ReferenceKey } from "@/modules/jobs/references";
 
-type AdminSection = ReferenceKey | "offres" | "signalements" | "demandes";
+const serviceSections = {
+  demandes: {
+    title: "Demandes de prestations",
+    href: "/admin/services/demandes",
+  },
+  propositions: {
+    title: "Propositions reçues",
+    href: "/admin/services/propositions",
+  },
+  preselections: {
+    title: "Présélections",
+    href: "/admin/services/preselections",
+  },
+  attributions: {
+    title: "Missions attribuées",
+    href: "/admin/services/attributions",
+  },
+} as const;
+
+type AdminSection =
+  ReferenceKey | "offres" | "signalements" | keyof typeof serviceSections;
 const sections = {
   offres: { title: "Offres d’emploi" },
   signalements: { title: "Signalements" },
   ...jobReferences,
-  demandes: { title: "Demandes de prestations" },
+  ...serviceSections,
 };
 
 function AdminNavigation({ current }: { current: AdminSection }) {
   return (
     <nav
       aria-label={
-        current === "demandes"
+        Object.hasOwn(serviceSections, current)
           ? "Rubriques du back-office"
           : "Référentiels Jobs"
       }
       className="grid gap-1"
     >
-      {Object.entries(sections).map(([key, { title }]) => (
+      {Object.entries(sections).map(([key, section]) => (
         <Link
           key={key}
-          href={
-            key === "demandes"
-              ? "/admin/services/demandes"
-              : `/admin/jobs/${key}`
-          }
+          href={"href" in section ? section.href : `/admin/jobs/${key}`}
           aria-current={current === key ? "page" : undefined}
           className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary"
         >
-          {title}
+          {section.title}
         </Link>
       ))}
     </nav>
@@ -49,8 +65,9 @@ export function AdminLayout({
   current: AdminSection;
   children: ReactNode;
 }) {
-  const sectionTitle =
-    current === "demandes" ? "Administration Services" : "Administration Jobs";
+  const sectionTitle = Object.hasOwn(serviceSections, current)
+    ? "Administration Services"
+    : "Administration Jobs";
   return (
     <>
       <header className="border-b bg-card">

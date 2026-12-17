@@ -81,6 +81,19 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   screens at the six widths documented in `docs/design/brand-guidelines.md`.
   Keep the fullscreen authentication layout covered by the same run.
 
+## Services acceptance
+
+- Run the four-account Services journey with
+  `pnpm test:e2e service-receipt.spec.mjs` on the local stack. Use fictional
+  data and keep the six-size capture matrix under `test-results/`.
+- Keep the catalogue projection public, participant workspaces private,
+  and administrative selection behind AAL2 with verified TOTP.
+- Preserve the request lock, prior commercial agreement and atomic audit
+  when changing attribution. Re-run the SQL and concurrent-browser checks.
+- Prepare the staging pull request without merging or deploying until the
+  owner authorizes those steps. Use the dedicated staging Supabase project
+  and protected Worker for the subsequent remote checks.
+
 ## Project checks
 
 Install reproducibly with `pnpm install --frozen-lockfile`. Available checks:

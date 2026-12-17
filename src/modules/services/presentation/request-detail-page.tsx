@@ -18,6 +18,7 @@ import {
   statusLabel,
   workModeLabel,
 } from "../domain/request";
+import { adminComparisonPath } from "../domain/selection";
 import { getClientAssignments } from "../infrastructure/provider-workspace";
 import {
   getRequest,
@@ -164,7 +165,22 @@ export async function RequestDetailPage({
         className="wrap-anywhere"
         title={request.title ?? "Demande de prestation"}
         description={request.category_name ?? undefined}
-        actions={<RequestStatus status={request.status} />}
+        actions={
+          <>
+            <RequestStatus status={request.status} />
+            {admin && (
+              <Link
+                href={adminComparisonPath(id)}
+                className={buttonVariants({
+                  variant: "outline",
+                  className: "min-h-11",
+                })}
+              >
+                Comparer les propositions
+              </Link>
+            )}
+          </>
+        }
       />
       {message && (
         <p

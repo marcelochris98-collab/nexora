@@ -161,3 +161,87 @@ qui exige le TOTP avant l’accès au back-office.
 locales et vérifie notamment deux envois simultanés, les accès multirôles
 et les vues d’attribution du client et du prestataire. Elle écrit les
 captures dans `test-results/` aux six tailles de la charte.
+
+## S3-05 — Présélection et attribution
+
+| Route                                        | Usage                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| `/admin/services/demandes/[id]/propositions` | Comparaison des propositions, présélection, rejet, accord et attribution |
+| `/admin/services/propositions`               | Ensemble des propositions reçues                                         |
+| `/admin/services/preselections`              | Propositions actuellement présélectionnées                               |
+| `/admin/services/attributions`               | Montants, dates et suivi des missions attribuées                         |
+
+La comparaison affiche le profil professionnel renseigné, les compétences,
+les expériences disponibles et le contenu de chaque proposition. Un
+administrateur actif et confirmé, authentifié en AAL2 avec un TOTP vérifié,
+peut présélectionner une proposition en attente, la remettre en attente
+ou la rejeter avec un motif. Ces décisions sont auditées.
+
+L’attribution exige un accord préalable associé à la proposition retenue.
+L’administration consigne le signataire et le payeur parmi les parties, le
+taux effectivement convenu, la date et la version des conditions. Aucun
+taux n’est prérempli. La preuve facultative est enregistrée dans le bucket
+privé `commercial-agreements`. Les administrateurs habilités accèdent
+au fichier lié par un lien de téléchargement temporaire. Les dates saisies
+dans ces formulaires utilisent l’heure de Douala.
+
+La migration `20261217110000_service_selection_and_assignment.sql` verrouille
+la demande publiée avant la proposition. Dans une seule transaction,
+elle vérifie les conditions d’attribution et l’accord, crée l’attribution,
+accepte la proposition retenue, rejette les autres propositions en attente
+ou présélectionnées et clôt leurs présélections. Les propositions retirées
+ou déjà rejetées gardent leur statut. La demande passe à `ASSIGNED`.
+L’historique et les événements d’audit associés sont écrits dans la même
+transaction. L’index d’attribution active unique de S3-01 protège aussi la
+base contre les doublons.
+
+Le client et le prestataire retenu retrouvent l’attribution dans leurs
+espaces privés. La mission attribuée quitte le catalogue. Les commissions
+et le suivi des règlements restent prévus au Sprint 4.
+
+`pnpm test:db` couvre les refus d’attribution, les droits d’accès et le
+rollback en cas d’échec intermédiaire. Le scénario
+`pnpm test:e2e service-selection.spec.mjs` utilise des données fictives
+locales et vérifie le parcours complet ainsi que deux attributions
+concurrentes sur deux connexions PostgreSQL.
+
+## S3-06 — Recette fonctionnelle, graphique et staging
+
+La recette finale reprend le parcours complet avec quatre comptes fictifs :
+un client, deux prestataires et un administrateur. Le client dépose une
+demande, absente du catalogue tant qu’elle n’est pas publiée. L’administrateur
+configure son TOTP, vérifie et publie la demande, qui apparaît alors dans le
+catalogue. Les deux prestataires envoient chacun une proposition.
+L’administrateur les compare, les présélectionne, consigne l’accord
+commercial applicable puis attribue la mission au prestataire retenu. Le
+client retrouve l’attribution sur sa fiche, le prestataire retenu dans son
+espace, l’autre n’en voit aucune. La mission attribuée quitte le catalogue
+et refuse toute nouvelle proposition. L’historique des statuts et les
+événements d’audit sont vérifiés en base, y compris l’acteur de chaque
+événement.
+
+Le scénario `pnpm test:e2e service-receipt.spec.mjs` capture seize
+situations — accueil général, accueil Services, catalogue, détail d’une
+mission, dépôt d’une demande, tableaux de bord, espaces privés,
+administration des demandes, des propositions, des présélections et des
+attributions, dialogue d’attribution et formulaire de proposition — aux
+six dimensions de la charte (1920 × 1080, 1440 × 900, 1366 × 768,
+768 × 1024, 390 × 844 et 360 × 640), soit 96 images dans `test-results/`.
+Chaque taille contrôle l’absence de débordement horizontal et le chargement
+des images visibles. Les contrôles axe sont exécutés à 1440 et 360 px.
+Les données fictives sont retirées en fin d’exécution.
+
+Les contrôles techniques `pnpm format:check`, `pnpm lint`, `pnpm typecheck`
+et `pnpm build` passent. `pnpm test` (unitaires et pgTAP) et
+`pnpm test:integration` passent également. La recette s’exécute après un
+build de production avec Google Chrome.
+
+Le staging reste préparé sans fusion : la branche `chris-services` regroupe
+les cinq commits des tickets et le commit de recette. La Pull Request vers
+`develop` attend l’autorisation du propriétaire avant fusion, puis le
+workflow Cloudflare actualisera le Worker sur le projet Supabase de
+staging. Les parcours distants, les migrations et les variables
+d’environnement seront vérifiés depuis un autre appareil.
+
+La confirmation de réalisation, le suivi des commissions et les règlements
+relèvent du Sprint 4.

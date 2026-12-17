@@ -58,3 +58,33 @@ de statut. Les RPC de soumission, de modération et de retrait enregistrent les
 décisions en audit et alimentent l’historique des demandes. La confirmation de
 réalisation relève du Sprint 4. Les permissions et transitions sont détaillées
 dans le [suivi du Sprint 3](../sprint-3.md).
+
+## Parcours Services
+
+| Migration                                             | Périmètre                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `20261215190000_service_foundations.sql`              | Permissions de base, unicité, XAF et RPC de transition                         |
+| `20261216150000_client_service_requests.sql`          | Dépôt avec verrou de version et suivi privé des demandes                       |
+| `20261216170000_public_service_missions.sql`          | Catalogue des demandes ouvertes et recherche                                   |
+| `20261216190000_service_provider_workspace.sql`       | Contrôle du profil prestataire, propositions privées et suivi des attributions |
+| `20261217110000_service_selection_and_assignment.sql` | Décisions de sélection, accord préalable et attribution atomique               |
+
+La projection publique exclut les identifiants privés du client. Les vues
+client et prestataire filtrent les lignes par compte, rôle et rattachement.
+Les vues administratives de comparaison et d’attribution exigent un compte
+actif et confirmé avec le rôle `ADMIN`, une session AAL2 et un facteur
+TOTP vérifié.
+
+L’attribution verrouille la demande puis la proposition. Elle exige un accord
+associé à la proposition et vérifie la cohérence de ses parties et de la
+preuve facultative. Elle met à jour les statuts et écrit l’historique et
+l’audit avec la création de l’attribution dans la même transaction.
+L’index partiel d’attribution active et les clés étrangères composites
+protègent aussi la cohérence des rattachements. La date d’une ancienne
+attribution reste inconnue lorsque la base ne la contient pas.
+
+Les tests SQL couvrent l’accès par rôle, les refus de modification directe
+des statuts et le rollback après une erreur d’audit. Deux connexions
+PostgreSQL distinctes vérifient la concurrence dans la suite Playwright
+locale. La confirmation de réalisation, les transitions de suivi après
+attribution et la gestion des commissions nécessitent le Sprint 4.

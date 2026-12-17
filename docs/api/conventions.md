@@ -26,3 +26,6 @@ paramétrées, limiter les champs de réponse, traiter les entrées comme non
 fiables et protéger les opérations sensibles contre les accès croisés. Toute
 nouvelle route doit inclure des tests d'autorisation adaptés à son niveau
 d'exposition.
+
+Les [interfaces Services du Sprint 3](services.md) décrivent les pages
+App Router, les projections et les opérations Supabase utilisées en interne.

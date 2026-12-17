@@ -24,7 +24,10 @@ import {
 export function AssignmentFacts({
   assignment,
 }: {
-  assignment: ServiceAssignment;
+  assignment: Pick<
+    ServiceAssignment,
+    "assigned_at" | "agreed_amount" | "started_at" | "expected_end_at"
+  >;
 }) {
   const dates = [
     ["Date d’attribution", assignment.assigned_at],

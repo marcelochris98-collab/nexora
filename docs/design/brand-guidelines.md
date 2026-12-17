@@ -100,3 +100,20 @@ La recette Playwright du Sprint 2 vérifie les écrans à 1920 × 1080,
 1440 × 900, 1366 × 768, 768 × 1024, 390 × 844 et 360 × 640.
 Les contrôles de connexion et d’inscription suivent les critères de la
 section Authentification plein écran.
+
+## Interfaces Services
+
+Le catalogue affiche les filtres dans une barre latérale à partir de
+1024 px. En dessous, un bouton ouvre le panneau de filtres au clavier.
+La fiche de mission affiche les informations et l’action de proposition
+dans la colonne secondaire sur ordinateur et les empile sur mobile.
+Les espaces privés réutilisent le statut textuel, les cartes et les
+dialogues du back-office. Les montants sont affichés en FCFA.
+
+La recette finale Services capture seize situations à 1920 × 1080,
+1440 × 900, 1366 × 768, 768 × 1024, 390 × 844 et 360 × 640. Elle contrôle
+le débordement horizontal et le chargement des images visibles à chaque
+taille et exécute axe à 1440 et 360 px. Les captures restent locales dans
+`test-results/`. Le hero Services public utilise le dégradé de marque.
+La [photographie existante](image-licenses.md) reste réservée à l’aperçu
+local jusqu’à confirmation de ses droits.

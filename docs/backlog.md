@@ -71,13 +71,13 @@ Les routes et les contrôles locaux sont consignés dans le
 
 ## Sprint 3 — Services
 
-| Ticket | Périmètre                          | État                     |
-| ------ | ---------------------------------- | ------------------------ |
-| S3-01  | Fondations et permissions          | Validé                   |
-| S3-02  | Demandes et modération             | Validé                   |
-| S3-03  | Catalogue et détail des missions   | Validé                   |
-| S3-04  | Propositions et espaces personnels | En attente de validation |
-| S3-05  | Présélection et attribution        | À faire                  |
-| S3-06  | Recette et staging                 | À faire                  |
+| Ticket | Périmètre                          | État                                      |
+| ------ | ---------------------------------- | ----------------------------------------- |
+| S3-01  | Fondations et permissions          | Validé                                    |
+| S3-02  | Demandes et modération             | Validé                                    |
+| S3-03  | Catalogue et détail des missions   | Validé                                    |
+| S3-04  | Propositions et espaces personnels | Validé                                    |
+| S3-05  | Présélection et attribution        | Validé                                    |
+| S3-06  | Recette et staging                 | Recette locale passée, staging en attente |
 
 Voir le [suivi du Sprint 3](sprint-3.md).
