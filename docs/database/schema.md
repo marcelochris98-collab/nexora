@@ -88,3 +88,10 @@ des statuts et le rollback après une erreur d’audit. Deux connexions
 PostgreSQL distinctes vérifient la concurrence dans la suite Playwright
 locale. La confirmation de réalisation, les transitions de suivi après
 attribution et la gestion des commissions nécessitent le Sprint 4.
+
+La migration `20261218100000_service_mission_completion.sql` complète les
+attributions existantes avec `actual_started_at`, la vue privée de suivi et le
+RPC transactionnel de réalisation. Le dossier de réalisation reste dans
+`service_completion_records` avec une seule déclaration en attente par
+attribution. Les permissions de lecture et l’immutabilité des preuves
+enregistrées sont appliquées à la base et à Supabase Storage.

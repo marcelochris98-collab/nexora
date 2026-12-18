@@ -19,6 +19,10 @@ const serviceSections = {
     title: "Présélections",
     href: "/admin/services/preselections",
   },
+  missions: {
+    title: "Suivi des missions",
+    href: "/admin/services/missions",
+  },
   attributions: {
     title: "Missions attribuées",
     href: "/admin/services/attributions",

@@ -346,6 +346,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "commissions_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: true;
+            referencedRelation: "service_mission_followup";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "commissions_payer_id_fkey";
             columns: ["payer_id"];
             isOneToOne: false;
@@ -1109,6 +1116,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "professional_references_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "service_mission_followup";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "professional_references_author_id_fkey";
             columns: ["author_id"];
             isOneToOne: false;
@@ -1356,6 +1370,7 @@ export type Database = {
       };
       service_assignments: {
         Row: {
+          actual_started_at: string | null;
           agreed_amount: number;
           assigned_at: string | null;
           assigned_by: string;
@@ -1372,6 +1387,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          actual_started_at?: string | null;
           agreed_amount: number;
           assigned_at?: string | null;
           assigned_by: string;
@@ -1387,6 +1403,7 @@ export type Database = {
           status: string;
         };
         Update: {
+          actual_started_at?: string | null;
           agreed_amount?: number;
           assigned_at?: string | null;
           assigned_by?: string;
@@ -1529,6 +1546,13 @@ export type Database = {
             columns: ["assignment_id"];
             isOneToOne: false;
             referencedRelation: "service_assignments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_completion_records_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "service_mission_followup";
             referencedColumns: ["id"];
           },
           {
@@ -2163,6 +2187,53 @@ export type Database = {
           },
         ];
       };
+      service_mission_followup: {
+        Row: {
+          actual_started_at: string | null;
+          agreed_amount: number;
+          assigned_at: string | null;
+          client_name: string | null;
+          completed_at: string | null;
+          completion_confirmed_at: string | null;
+          completion_status: string;
+          description: string;
+          expected_deliverables: string | null;
+          expected_end_at: string | null;
+          id: string;
+          is_admin: boolean | null;
+          is_client: boolean | null;
+          is_provider: boolean | null;
+          provider_name: string | null;
+          request_id: string;
+          request_title: string;
+          started_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "service_assignments_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "public_service_missions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_request_workspace";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_assignments_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "service_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       service_proposal_workspace: {
         Row: {
           created_at: string;
@@ -2476,6 +2547,16 @@ export type Database = {
           id: string;
           name: string;
         }[];
+      };
+      transition_service_mission: {
+        Args: {
+          action_reason?: string;
+          completion_id?: string;
+          mission_action: string;
+          mission_assignment_id: string;
+          proof_path?: string;
+        };
+        Returns: undefined;
       };
       transition_service_request: {
         Args: { reason?: string; request_id: string; target_status: string };

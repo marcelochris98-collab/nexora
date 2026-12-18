@@ -58,7 +58,7 @@ $$;
 create trigger test_reject_assignment_audit before insert on public.audit_logs
 for each row execute function pg_temp.reject_assignment_audit();
 
-select plan(35);
+select plan(70);
 set local role anon;
 select throws_ok($$select * from public.admin_service_proposals$$, '42501', null, 'Les propositions administratives ne sont pas publiques');
 select throws_ok($$select pg_temp.submit_test_assignment()$$, '42501', null, 'Le RPC d’attribution est inaccessible anonymement');
@@ -156,6 +156,92 @@ select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000003
 select is((select count(*) from public.service_assignment_workspace where is_provider), 1::bigint, 'Le prestataire retenu voit sa mission');
 select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000001', true);
 select is((select count(*) from public.service_assignment_workspace where is_client), 1::bigint, 'Le client voit son attribution');
+
+-- The preceding attribution is the fixture for the mission lifecycle.
+select set_config('test.followup.assignment', (select id::text from public.service_mission_followup where is_client), true);
+reset role;
+create function pg_temp.mission_action(action text, reason text default null)
+returns void language sql as $$
+  select public.transition_service_mission(current_setting('test.followup.assignment')::uuid, action,
+    (select id from public.service_completion_records where assignment_id = current_setting('test.followup.assignment')::uuid
+      order by submitted_at desc, id desc limit 1), reason);
+$$;
+create function pg_temp.reject_completion_audit()
+returns trigger language plpgsql as $$
+begin
+  if new.action = 'CONFIRM' then
+    raise exception 'Échec d’audit de recette' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+create trigger test_reject_completion_audit before insert on public.audit_logs
+for each row execute function pg_temp.reject_completion_audit();
+select set_config('test.followup.proof', '5c000000-0000-0000-0000-000000000003/' ||
+  current_setting('test.followup.assignment') || '/5c000000-0000-0000-0000-000000000099.pdf', true);
+insert into storage.objects (bucket_id, name, owner_id)
+values ('service-evidence', current_setting('test.followup.proof'), '5c000000-0000-0000-0000-000000000003');
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000004', true);
+select throws_ok($$select pg_temp.mission_action('CONFIRM')$$, '42501', null, 'Un tiers ne peut confirmer');
+select is((select count(*) from public.service_mission_followup), 0::bigint, 'Le suivi est privé');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000003', true);
+select throws_ok($$select pg_temp.mission_action('SUBMIT')$$, '23514', null, 'La déclaration exige un démarrage');
+select lives_ok($$select pg_temp.mission_action('START')$$, 'Le prestataire démarre la mission');
+select lives_ok($$select public.transition_service_mission(current_setting('test.followup.assignment')::uuid, 'SUBMIT',
+  proof_path => current_setting('test.followup.proof'))$$, 'Le prestataire soumet sa réalisation avec la preuve');
+select is((select evidence_path from public.service_completion_records), current_setting('test.followup.proof'), 'La déclaration associe la preuve privée');
+select is_empty($$update storage.objects set metadata = '{}' where name = current_setting('test.followup.proof') returning 1$$,
+  'Une preuve enregistrée ne peut être modifiée');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000004', true);
+select is((select count(*) from storage.objects where name = current_setting('test.followup.proof')), 0::bigint, 'Un tiers ne lit pas la preuve');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000003', true);
+select throws_ok($$select pg_temp.mission_action('CONFIRM')$$, '42501', null, 'Le prestataire ne confirme pas sa mission');
+select throws_ok($$select pg_temp.mission_action('SUBMIT')$$, '23514', null, 'Une seule déclaration en attente à la fois');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000001', true);
+select is((select count(*) from storage.objects where name = current_setting('test.followup.proof')), 1::bigint, 'Le client peut consulter la preuve soumise');
+select throws_ok($$select pg_temp.mission_action('REJECT')$$, '23514', null, 'Le rejet exige un motif');
+select lives_ok($$select pg_temp.mission_action('REJECT', 'Livrable incomplet')$$, 'Le client peut rejeter avec motif');
+select is((select reason from public.service_completion_records), 'Livrable incomplet', 'Le motif du client est conservé');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000003', true);
+select lives_ok($$select pg_temp.mission_action('SUBMIT')$$, 'Le prestataire peut corriger et redéclarer');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000001', true);
+select lives_ok($$select pg_temp.mission_action('DISPUTE', 'Livraison contestée')$$, 'Le client peut signaler un désaccord');
+select is((select status from public.service_mission_followup), 'DISPUTED'::varchar, 'La mission entre en désaccord');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000002', true);
+select set_config('request.jwt.claims', '{"aal":"aal1"}', true);
+select throws_ok($$select pg_temp.mission_action('RETURN', 'À corriger')$$, '42501', null, 'Un administrateur sans AAL2 ne tranche pas le désaccord');
+select set_config('request.jwt.claims', '{"aal":"aal2"}', true);
+select throws_ok($$select pg_temp.mission_action('CLOSE')$$, '23514', null, 'Une mission contestée ne peut être clôturée comme réalisée');
+select lives_ok($$select pg_temp.mission_action('RETURN', 'À corriger')$$, 'L’administrateur peut rouvrir avec un motif');
+select is((select count(*) from public.service_completion_records where decision = 'DISPUTED'), 1::bigint, 'La réouverture préserve la décision du client');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000003', true);
+select lives_ok($$select pg_temp.mission_action('SUBMIT')$$, 'Une nouvelle réalisation suit la réouverture');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000001', true);
+select throws_ok($$select pg_temp.mission_action('CONFIRM')$$, 'P0001', 'Échec d’audit de recette', 'Une erreur d’audit annule la confirmation');
+select is((select decision from public.service_completion_records order by submitted_at desc limit 1), 'PENDING'::varchar, 'Le rollback restaure la déclaration');
+select is((select completion_status from public.service_mission_followup), 'PENDING'::varchar, 'Le rollback restaure aussi l’attribution');
+reset role;
+drop trigger test_reject_completion_audit on public.audit_logs;
+set local role authenticated;
+select lives_ok($$select pg_temp.mission_action('CONFIRM')$$, 'Le client confirme la déclaration');
+select throws_ok($$select pg_temp.mission_action('CONFIRM')$$, '23514', null, 'Une confirmation répétée est refusée');
+select is((select status from public.service_mission_followup), 'IN_PROGRESS'::varchar, 'La confirmation précède la clôture');
+select set_config('request.jwt.claim.sub', '5c000000-0000-0000-0000-000000000002', true);
+select throws_ok($$select pg_temp.mission_action('CANCEL', 'Annulation')$$, '23514', null, 'Une réalisation confirmée demeure clôturable');
+select lives_ok($$select pg_temp.mission_action('CLOSE')$$, 'L’administrateur clôture la mission confirmée');
+select ok((select status = 'COMPLETED' and completed_at >= completion_confirmed_at and actual_started_at is not null from public.service_mission_followup), 'Les dates et le statut de clôture sont cohérents');
+select is((select status from public.service_requests where id = current_setting('test.selection.mission')::uuid), 'COMPLETED'::varchar, 'La demande est clôturée dans la même transaction');
+
+select set_config('test.followup.assignment', public.assign_service_mission(
+  '5c000000-0000-0000-0000-000000000022', '5c000000-0000-0000-0000-000000000034',
+  public.record_service_agreement('5c000000-0000-0000-0000-000000000022',
+    '5c000000-0000-0000-0000-000000000034', 'PROVIDER', 'CLIENT', 12, now(), 'recette', true), 25000)::text, true);
+select throws_ok($$select pg_temp.mission_action('CANCEL')$$, '23514', null, 'L’annulation exige un motif');
+select lives_ok($$select pg_temp.mission_action('CANCEL', 'Intervention devenue inutile')$$, 'L’administrateur peut annuler avant déclaration');
+select ok((select status = 'CANCELLED' and completion_confirmed_at is null from public.service_mission_followup
+  where id = current_setting('test.followup.assignment')::uuid), 'L’annulation ne crée aucune confirmation');
 
 select * from finish(true);
 rollback;
