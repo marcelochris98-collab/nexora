@@ -499,6 +499,7 @@ export type Database = {
         Row: {
           completed_on: string | null;
           degree: string;
+          description: string | null;
           field_of_study: string | null;
           id: string;
           institution: string;
@@ -509,6 +510,7 @@ export type Database = {
         Insert: {
           completed_on?: string | null;
           degree: string;
+          description?: string | null;
           field_of_study?: string | null;
           id?: string;
           institution: string;
@@ -518,6 +520,7 @@ export type Database = {
         Update: {
           completed_on?: string | null;
           degree?: string;
+          description?: string | null;
           field_of_study?: string | null;
           id?: string;
           institution?: string;
@@ -1024,6 +1027,7 @@ export type Database = {
           headline: string;
           id: string;
           portfolio_url: string | null;
+          professional_domain: string | null;
           updated_at: string;
           user_id: string;
           visibility: string;
@@ -1036,6 +1040,7 @@ export type Database = {
           headline: string;
           id?: string;
           portfolio_url?: string | null;
+          professional_domain?: string | null;
           updated_at?: string;
           user_id?: string;
           visibility?: string;
@@ -1047,6 +1052,7 @@ export type Database = {
           headline?: string;
           id?: string;
           portfolio_url?: string | null;
+          professional_domain?: string | null;
           updated_at?: string;
           user_id?: string;
           visibility?: string;
@@ -2350,6 +2356,19 @@ export type Database = {
         };
         Returns: undefined;
       };
+      edit_own_career_project: {
+        Args: {
+          p_change_image?: boolean;
+          p_completed_on?: string;
+          p_delete?: boolean;
+          p_description?: string;
+          p_id: string;
+          p_image_path?: string;
+          p_project_url?: string;
+          p_title?: string;
+        };
+        Returns: string;
+      };
       get_public_job_application: {
         Args: { job_slug: string };
         Returns: string;
@@ -2389,6 +2408,17 @@ export type Database = {
         };
         Returns: undefined;
       };
+      read_own_career_domain: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      read_own_career_portfolio_images: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          image_path: string;
+        }[];
+      };
       read_own_professional_profile: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2424,6 +2454,18 @@ export type Database = {
       };
       save_admin_job_offer: {
         Args: { expected_updated_at?: string; fields?: Json; job_id?: string };
+        Returns: string;
+      };
+      save_own_career_information: {
+        Args: {
+          p_availability: string;
+          p_bio: string;
+          p_headline: string;
+          p_location_id?: string;
+          p_portfolio_url: string;
+          p_professional_domain?: string;
+          p_visibility: string;
+        };
         Returns: string;
       };
       save_own_professional_profile: {

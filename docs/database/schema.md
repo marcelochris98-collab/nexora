@@ -95,3 +95,12 @@ RPC transactionnel de réalisation. Le dossier de réalisation reste dans
 `service_completion_records` avec une seule déclaration en attente par
 attribution. Les permissions de lecture et l’immutabilité des preuves
 enregistrées sont appliquées à la base et à Supabase Storage.
+
+La migration `20261218110000_career_profile_enrichment.sql` ajoute
+`professional_profiles.professional_domain` et `educations.description`.
+L’enrichissement utilise le profil unique du compte, avec contrôle des dates
+de formation et d’expérience ainsi que des liens de projets. La visibilité
+du profil continue de régir les champs déclaratifs déjà publics. Le domaine,
+les objectifs et les documents sont réservés au titulaire. Les illustrations
+sont dans le bucket privé `career-portfolio`. Leurs chemins sont lus via un
+RPC propriétaire et sont exclus de la projection des projets.

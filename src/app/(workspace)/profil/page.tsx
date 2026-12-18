@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoadingState } from "@/components/shared/loading-state";
+import { careerProfilePath } from "@/modules/career/domain/profile";
 import {
   updateAvatar,
   updatePersonalProfile,
@@ -72,6 +73,12 @@ async function ProfileForms() {
         className="text-sm font-medium text-primary underline underline-offset-4"
       >
         Retour à mon espace
+      </Link>
+      <Link
+        href={careerProfilePath}
+        className="text-sm font-medium text-primary underline underline-offset-4"
+      >
+        Gérer mon parcours professionnel
       </Link>
       <SettingsForm
         title="Informations personnelles"

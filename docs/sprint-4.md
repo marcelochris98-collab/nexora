@@ -37,3 +37,35 @@ Chrome réutilise les quatre comptes fictifs de `service-receipt.spec.mjs` et
 capture les écrans du suivi aux six dimensions de la charte dans
 `test-results/`. Le Worker distant doit encore servir les routes Services
 avant de pouvoir rejouer ce parcours en staging.
+
+## S4-02 — Enrichissement du profil professionnel
+
+Le tableau de bord et la page `/profil` donnent accès à
+`/espace/carriere/profil`. Cet espace réutilise le profil professionnel du
+Sprint 1, les localités, l’avatar privé et le catalogue de compétences. Une
+navigation latérale sur ordinateur et une navigation de sections sur mobile
+donnent accès aux informations, compétences, formations, expériences,
+portfolio, objectifs et documents.
+
+- Le profil conserve ses compétences quand ses informations sont mises à jour.
+  Le titulaire peut modifier la visibilité, la disponibilité, la localité,
+  le domaine, la présentation et la photo.
+- Le titulaire peut ajouter et retirer des compétences du catalogue. Les choix
+  sont uniques et n’attribuent aucun score. Les formations, expériences,
+  projets et objectifs peuvent être créés, modifiés et supprimés.
+- Une formation ou une expérience avec date de fin peut se terminer le jour de
+  son début ou après. L’expérience en cours garde une date de fin vide. Les
+  objectifs utilisent les états Prévu, En cours et Terminé.
+- Le contenu déclaré des formations, expériences et projets suit la visibilité
+  du profil existant. Le domaine, les objectifs, les documents, l’avatar et les
+  illustrations restent privés. Les formations et expériences sont déclaratives.
+- Le portfolio accepte une illustration JPEG, PNG ou WebP et un lien HTTP(S).
+  Les documents acceptent les PDF pour les CV, diplômes, certificats et autres
+  documents professionnels. Chaque fichier est limité à 750 Kio. Le serveur
+  vérifie le type et la signature du format. Les objets privés ont un chemin
+  aléatoire et les téléchargements utilisent un lien de deux minutes.
+
+La migration `20261218110000_career_profile_enrichment.sql` ajoute le domaine
+professionnel et la description des formations, renforce les contraintes de
+données et protège le chemin des illustrations. La publication du passeport et
+les références professionnelles sont traitées dans S4-03.
