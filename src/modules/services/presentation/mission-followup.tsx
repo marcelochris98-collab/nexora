@@ -1,3 +1,4 @@
+import { commissionPath, states, money } from "@/modules/business/commissions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -126,7 +127,11 @@ export async function MissionProgress({
 }) {
   const id = mission.id;
   if (!id) return null;
-  const declarations = await listCompletions(supabase, id);
+  const [declarations, summary] = await Promise.all([
+    listCompletions(supabase, id),
+    supabase.rpc("read_mission_commission", { p_assignment: id }).maybeSingle(),
+  ]);
+  const commission = summary.data;
   const latest = declarations[0];
   const actions = availableActions(mission, role, Boolean(latest));
 
@@ -142,6 +147,30 @@ export async function MissionProgress({
         <RequestStatus status={mission.status} />
       </div>
       <AssignmentFacts assignment={mission} />
+      {summary.error && <p role="alert">Suivi de commission indisponible.</p>}
+      {commission && (
+        <div className="rounded-lg bg-muted p-3 text-sm">
+          <h3 className="font-semibold">
+            Commission · {states[commission.state]}
+          </h3>
+          <p>
+            {commission.payer} · {commission.rate} % ·{" "}
+            {money(commission.amount)}
+          </p>
+          <p>
+            Reçu : {money(commission.received)} · Solde :{" "}
+            {money(commission.amount - commission.received)}
+          </p>
+        </div>
+      )}
+      {role === "admin" && mission.status !== "CANCELLED" && (
+        <Link
+          className="font-semibold text-primary underline"
+          href={commissionPath + "?id=" + id}
+        >
+          Suivre la commission
+        </Link>
+      )}
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div>
           <dt className="text-muted-foreground">Client</dt>

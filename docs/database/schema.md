@@ -86,8 +86,7 @@ attribution reste inconnue lorsque la base ne la contient pas.
 Les tests SQL couvrent l’accès par rôle, les refus de modification directe
 des statuts et le rollback après une erreur d’audit. Deux connexions
 PostgreSQL distinctes vérifient la concurrence dans la suite Playwright
-locale. La confirmation de réalisation, les transitions de suivi après
-attribution et la gestion des commissions nécessitent le Sprint 4.
+locale. Le Sprint 4 ajoute le suivi après attribution et les commissions.
 
 La migration `20261218100000_service_mission_completion.sql` complète les
 attributions existantes avec `actual_started_at`, la vue privée de suivi et le
@@ -121,3 +120,10 @@ actif et vérifié de publier ou retirer son profil via
 `20261218140000_career_public_passport_projection.sql` permet aux visiteurs
 de lire les colonnes `profile_id` et `skill_id` sous la politique RLS existante.
 Elle masque aussi la date de confirmation des références privées ou révoquées.
+
+La migration `20261229130000_business_commissions.sql` ajoute la clé
+d’opération unique des règlements, la vue protégée `admin_commissions` et
+les RPC `open_commission`, `record_commission_payment` et
+`read_mission_commission`. Le premier paiement et les suivants utilisent le
+même verrou sur la commission. Le solde est calculé sur les encaissements
+confirmés. La projection de mission exclut les références externes.

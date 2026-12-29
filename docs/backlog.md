@@ -90,7 +90,7 @@ Voir le [suivi du Sprint 3](sprint-3.md).
 | S4-02  | Enrichissement du profil professionnel   | Recette locale        |
 | S4-03  | Passeport et références professionnelles | Validé                |
 | S4-04  | Prospection commerciale                  | Validé                |
-| S4-05  | Commissions et règlements                | À faire               |
+| S4-05  | Commissions et règlements                | Recette locale passée |
 | S4-06  | Recette graphique et staging             | À faire               |
 
 Voir le [suivi du Sprint 4](sprint-4.md).

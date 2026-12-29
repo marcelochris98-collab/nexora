@@ -328,6 +328,13 @@ export type Database = {
             foreignKeyName: "commissions_assignment_id_fkey";
             columns: ["assignment_id"];
             isOneToOne: true;
+            referencedRelation: "admin_commissions";
+            referencedColumns: ["assignment_id"];
+          },
+          {
+            foreignKeyName: "commissions_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: true;
             referencedRelation: "admin_service_assignments";
             referencedColumns: ["id"];
           },
@@ -857,6 +864,7 @@ export type Database = {
           created_at: string;
           external_reference: string | null;
           id: string;
+          operation_id: string | null;
           paid_at: string | null;
           payment_method: string;
           recorded_by: string;
@@ -869,6 +877,7 @@ export type Database = {
           created_at?: string;
           external_reference?: string | null;
           id?: string;
+          operation_id?: string | null;
           paid_at?: string | null;
           payment_method: string;
           recorded_by: string;
@@ -880,12 +889,20 @@ export type Database = {
           created_at?: string;
           external_reference?: string | null;
           id?: string;
+          operation_id?: string | null;
           paid_at?: string | null;
           payment_method?: string;
           recorded_by?: string;
           status?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "payment_records_commission_id_fkey";
+            columns: ["commission_id"];
+            isOneToOne: false;
+            referencedRelation: "admin_commissions";
+            referencedColumns: ["commission_id"];
+          },
           {
             foreignKeyName: "payment_records_commission_id_fkey";
             columns: ["commission_id"];
@@ -1106,6 +1123,13 @@ export type Database = {
           visibility?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "professional_references_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "admin_commissions";
+            referencedColumns: ["assignment_id"];
+          },
           {
             foreignKeyName: "professional_references_assignment_id_fkey";
             columns: ["assignment_id"];
@@ -1539,6 +1563,13 @@ export type Database = {
           submitted_by?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "service_completion_records_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "admin_commissions";
+            referencedColumns: ["assignment_id"];
+          },
           {
             foreignKeyName: "service_completion_records_assignment_id_fkey";
             columns: ["assignment_id"];
@@ -2007,6 +2038,27 @@ export type Database = {
       };
     };
     Views: {
+      admin_commissions: {
+        Row: {
+          agreed_at: string;
+          assigned_at: string | null;
+          assignment_id: string;
+          base_amount: number;
+          commission_amount: number | null;
+          commission_id: string | null;
+          commission_rate: number;
+          due_at: string | null;
+          mission_status: string;
+          payer: string | null;
+          payer_name: string | null;
+          received: number | null;
+          status: string | null;
+          terms_version: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       admin_service_assignments: {
         Row: {
           agreed_amount: number;
@@ -2422,6 +2474,21 @@ export type Database = {
         };
         Returns: undefined;
       };
+      open_commission: {
+        Args: { p_assignment: string; p_due: string };
+        Returns: string;
+      };
+      read_mission_commission: {
+        Args: { p_assignment: string };
+        Returns: {
+          amount: number;
+          due_at: string;
+          payer: string;
+          rate: number;
+          received: number;
+          state: string;
+        }[];
+      };
       read_own_career_domain: {
         Args: Record<PropertyKey, never>;
         Returns: string;
@@ -2504,6 +2571,17 @@ export type Database = {
           portfolio_url: string;
           profile_id: string;
         }[];
+      };
+      record_commission_payment: {
+        Args: {
+          p_amount: number;
+          p_commission: string;
+          p_method: string;
+          p_operation: string;
+          p_paid: string;
+          p_reference?: string;
+        };
+        Returns: string;
       };
       record_prospect_activity: {
         Args: { p_data: Json; p_id?: string };

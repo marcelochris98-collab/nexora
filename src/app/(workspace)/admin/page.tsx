@@ -30,6 +30,12 @@ async function AdministrationGate() {
           Accès administratif confirmé.
         </p>
         <Link
+          href="/admin/commissions"
+          className="w-fit text-sm font-semibold text-primary underline underline-offset-4"
+        >
+          Commissions et règlements
+        </Link>
+        <Link
           href="/admin/prospects"
           className="w-fit text-sm font-semibold text-primary underline underline-offset-4"
         >

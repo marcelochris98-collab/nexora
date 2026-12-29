@@ -137,3 +137,22 @@ La recette locale a réussi avec 12 assertions SQL dans
 la redirection anonyme, la connexion avec TOTP, la création, le suivi,
 l’historique et le filtrage des relances. Les trois écrans sont capturés
 aux six dimensions de la charte avec contrôles axe à 360 et 1440 px.
+
+## S4-05 — Commissions et règlements
+
+Dans `/admin/commissions`, l’administrateur habilité retrouve les missions
+attribuées avec accord préalable et crée une commission en saisissant son
+échéance. Le montant est calculé en PostgreSQL sur le montant attribué au taux
+convenu, avec arrondi au franc XAF. L’accord détermine le payeur. L’état
+affiché passe de « En attente » à « À régler » à l’échéance tant qu’aucun
+versement n’a été enregistré. Les dates sont saisies à l’heure de Douala.
+
+Le formulaire consigne un règlement externe déjà reçu, sans transfert de
+fonds. Chaque opération a une clé unique. Le verrou sur la commission protège
+la somme encaissée. L’écriture, la mise à jour de l’état et l’audit sont
+atomiques. Les participants voient leur récapitulatif dans le suivi de
+mission. Les références des règlements restent réservées à l’administration.
+
+Les 16 contrôles de `business-commissions.sql` et la recette Chrome
+`business-commissions.spec.mjs` sont passés en local. Les écrans de liste,
+de règlement partiel et de solde sont capturés aux six dimensions de la charte.
