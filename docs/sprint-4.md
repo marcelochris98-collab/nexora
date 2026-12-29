@@ -156,3 +156,53 @@ mission. Les références des règlements restent réservées à l’administrat
 Les 16 contrôles de `business-commissions.sql` et la recette Chrome
 `business-commissions.spec.mjs` sont passés en local. Les écrans de liste,
 de règlement partiel et de solde sont capturés aux six dimensions de la charte.
+
+## S4-06 — Recette graphique et staging
+
+### Projet de pull request vers develop
+
+**Titre proposé** — `feat: suivi des missions, passeport Career et gestion commerciale`
+
+La branche `chris-career-business` complète les missions Services, le profil,
+le passeport et les références, puis ajoute les écrans privés de prospection,
+de commissions et de suivi des règlements externes. Aucun paiement intégré.
+Les migrations du sprint sont ordonnées de `20261218100000` à
+`20261229130000`. Les types générés concordent avec la base locale.
+
+### Recette locale
+
+- Formatage, ESLint, TypeScript, build Next.js, tests unitaires, SQL,
+  intégration et analyse PostgreSQL réussis.
+- Sur les 17 scénarios Chrome, 16 ont réussi au premier passage. Après
+  correction du sélecteur de confirmation, le parcours Services à quatre
+  comptes a réussi avec `pnpm test:e2e service-receipt.spec.mjs --output=test-results/s4-services`.
+- Les dossiers `recette-s4-01` à `recette-s4-06` sous `test-results/`
+  couvrent 15 écrans aux six dimensions de la charte, soit 90 captures
+  distinctes. Pour S4-01, retenir la relance dans `s4-services`. Les tests
+  contrôlent le débordement horizontal et exécutent axe à 360 et 1440 px.
+
+Le Worker de staging a été vérifié en local. Après chaque compilation,
+initialiser son cache statique avant les requêtes de contrôle.
+
+```sh
+pnpm hosting:build --env staging
+pnpm exec opennextjs-cloudflare populateCache local --env staging
+node scripts/test-staging-local.mjs
+```
+
+Sans authentification HTTP, la page Career et la photo d’accueil renvoient 401. Après authentification HTTP, elles renvoient 200. Sans session applicative,
+les routes du passeport, des prospects et des commissions renvoient 307.
+Les quatre photographies non approuvées renvoient 404. Les réponses testées
+sont privées, sans stockage ni indexation. OpenNext signale une prise en
+charge partielle des Cache Components et expérimentale du middleware Node.js.
+
+### À contrôler après autorisation
+
+- Vérifier le projet Supabase dédié au staging et les données fictives,
+  puis appliquer uniquement les migrations manquantes dans l’ordre.
+- Vérifier les variables de staging, le secret du Worker et le commit ciblé
+  avant toute publication. Ne pas réutiliser le build de recette locale.
+- Après déploiement autorisé, rejouer les contrôles HTTP, les parcours des
+  participants et les opérations AAL2 depuis un autre appareil. Vérifier
+  notamment le retrait du passeport et la confidentialité des règlements.
+- Consigner les résultats distants avant de clôturer S4-06.

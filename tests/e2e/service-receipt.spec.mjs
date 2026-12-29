@@ -527,7 +527,7 @@ test("recette Sprint 3 Services avec quatre comptes et 96 captures", async ({
       await adminPage.goto("/admin/services/missions");
       await adminPage.getByLabel("Intitulé", { exact: true }).fill(title);
       await adminPage
-        .getByLabel("Confirmation", { exact: true })
+        .getByRole("combobox", { name: "Confirmation", exact: true })
         .selectOption("CONFIRMED");
       await adminPage.getByRole("button", { name: "Filtrer" }).click();
       await expect(adminPage).toHaveURL(/confirmation=CONFIRMED/);
