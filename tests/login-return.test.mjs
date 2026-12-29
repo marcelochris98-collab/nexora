@@ -73,3 +73,11 @@ test("the Career profile keeps its skill search through login", () => {
     undefined,
   );
 });
+
+test("the Career passport can be reached after login", () => {
+  assert.equal(
+    loginReturnPath("/espace/carriere/passeport"),
+    "/espace/carriere/passeport",
+  );
+  assert.equal(loginReturnPath("/espace/carriere/passeport/autrui"), undefined);
+});

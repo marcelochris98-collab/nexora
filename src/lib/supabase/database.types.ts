@@ -1028,6 +1028,7 @@ export type Database = {
           id: string;
           portfolio_url: string | null;
           professional_domain: string | null;
+          slug: string;
           updated_at: string;
           user_id: string;
           visibility: string;
@@ -1041,6 +1042,7 @@ export type Database = {
           id?: string;
           portfolio_url?: string | null;
           professional_domain?: string | null;
+          slug: string;
           updated_at?: string;
           user_id?: string;
           visibility?: string;
@@ -1053,6 +1055,7 @@ export type Database = {
           id?: string;
           portfolio_url?: string | null;
           professional_domain?: string | null;
+          slug?: string;
           updated_at?: string;
           user_id?: string;
           visibility?: string;
@@ -1073,6 +1076,7 @@ export type Database = {
           author_id: string;
           confirmed_at: string | null;
           content: string;
+          created_at: string;
           id: string;
           revoked_at: string | null;
           status: string;
@@ -1084,6 +1088,7 @@ export type Database = {
           author_id: string;
           confirmed_at?: string | null;
           content: string;
+          created_at?: string;
           id?: string;
           revoked_at?: string | null;
           status: string;
@@ -1094,6 +1099,7 @@ export type Database = {
           author_id?: string;
           confirmed_at?: string | null;
           content?: string;
+          created_at?: string;
           id?: string;
           revoked_at?: string | null;
           status?: string;
@@ -2347,6 +2353,14 @@ export type Database = {
         };
         Returns: string;
       };
+      create_professional_reference: {
+        Args: { p_assignment_id: string; p_content: string };
+        Returns: string;
+      };
+      decide_professional_reference: {
+        Args: { p_action: string; p_reference_id: string };
+        Returns: undefined;
+      };
       decide_service_proposal: {
         Args: {
           candidate_id: string;
@@ -2419,6 +2433,22 @@ export type Database = {
           image_path: string;
         }[];
       };
+      read_own_mission_history: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          assignment_id: string;
+          category_name: string;
+          completed_at: string;
+          reference_confirmed_at: string;
+          reference_content: string;
+          reference_id: string;
+          reference_status: string;
+          reference_visibility: string;
+          request_id: string;
+          started_at: string;
+          title: string;
+        }[];
+      };
       read_own_professional_profile: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2428,6 +2458,51 @@ export type Database = {
           id: string;
           portfolio_url: string;
           visibility: string;
+        }[];
+      };
+      read_own_reference: {
+        Args: { p_assignment_id: string };
+        Returns: {
+          confirmed_at: string;
+          content: string;
+          id: string;
+          revoked_at: string;
+          status: string;
+          visibility: string;
+        }[];
+      };
+      read_own_referenceable_missions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          assignment_id: string;
+          category_name: string;
+          completed_at: string;
+          title: string;
+        }[];
+      };
+      read_public_mission_history: {
+        Args: { p_profile_id: string };
+        Returns: {
+          assignment_id: string;
+          category_name: string;
+          completed_at: string;
+          description: string;
+          reference_author: string;
+          reference_confirmed_at: string;
+          reference_content: string;
+          started_at: string;
+          title: string;
+        }[];
+      };
+      read_public_passport_identity: {
+        Args: { p_slug: string };
+        Returns: {
+          bio: string;
+          full_name: string;
+          headline: string;
+          location_name: string;
+          portfolio_url: string;
+          profile_id: string;
         }[];
       };
       record_service_agreement: {
@@ -2589,6 +2664,14 @@ export type Database = {
           id: string;
           name: string;
         }[];
+      };
+      set_own_passport_visibility: {
+        Args: { p_visibility: string };
+        Returns: undefined;
+      };
+      set_reference_visibility: {
+        Args: { p_reference_id: string; p_visibility: string };
+        Returns: undefined;
       };
       transition_service_mission: {
         Args: {

@@ -69,3 +69,46 @@ La migration `20261218110000_career_profile_enrichment.sql` ajoute le domaine
 professionnel et la description des formations, renforce les contraintes de
 données et protège le chemin des illustrations. La publication du passeport et
 les références professionnelles sont traitées dans S4-03.
+
+## S4-03 — Passeport professionnel et références confirmées
+
+Le passeport `/espace/carriere/passeport` projette les informations
+professionnelles du compte — identité, compétences, formations, expériences,
+portfolio — puis les missions réellement réalisées via Nexora Services et les
+références professionnelles. Il est accessible depuis le tableau de bord et la
+navigation principale, qui pointe désormais vers la page publique
+`/career` (Hero, avantages, parcours, opportunités et appel à l’action).
+
+- Une référence est créée par le client d’une mission terminée et confirmée,
+  depuis la section « Laisser une référence » de son passeport. Elle naît
+  `PENDING` et privée. L’administrateur AAL2 la confirme ou la révoque depuis
+  le suivi de la mission (`/admin/services/missions/[id]`). Un auteur ne peut
+  pas valider sa propre référence, et une seule référence existe par mission.
+- Le prestataire bénéficiaire contrôle la visibilité `PRIVATE`/`PUBLIC` d’une
+  référence confirmée. Seules les références confirmées et publiques
+  apparaissent dans le passeport public.
+- Le passeport public `/professionnels/[slug]` est privé par défaut. Le
+  titulaire l’active depuis son passeport, copie son lien et peut le retirer à
+  tout moment. Il expose le nom, le titre, la localité, la présentation, les
+  compétences, le parcours, les projets, les missions confirmées et les
+  références publiques. La photo, le domaine, les coordonnées, les documents,
+  les objectifs et les illustrations restent privés.
+- L’identifiant public est un slug aléatoire non identifiable, généré à la
+  création du profil. Les projections publiques passent par des RPC
+  security-definer qui ne renvoient rien tant que le profil n’est pas public.
+
+La migration `20261218120000_career_passport_and_references.sql` ajoute le
+slug, le champ de tri des références et les RPC de création, de décision, de
+visibilité et de lecture des missions et du passeport. La migration
+`20261218130000_career_passport_visibility.sql` ajoute le RPC de publication
+et de retrait du passeport par son titulaire. Les tests pgTAP sont
+dans `career-references.sql` et la recette Chrome dans
+`career-passport.spec.mjs`.
+
+La migration `20261218140000_career_public_passport_projection.sql` complète
+la lecture publique des compétences et masque la date de confirmation des
+références non publiques. Les 28 contrôles pgTAP du ticket et la recette Chrome
+ont réussi en local. Le parcours vérifie la création et la confirmation d’une
+référence, la publication, la copie du lien absolu (presse-papiers simulé),
+la consultation anonyme et le retrait du passeport. Les vues du titulaire et
+du visiteur sont capturées aux six dimensions de la charte.

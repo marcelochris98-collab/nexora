@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { AdminLayout } from "@/components/layout/admin-layout";
+import { AdminReference } from "@/modules/career/presentation/admin-reference";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ModerationDialog } from "@/components/shared/moderation-dialog";
 import { PageHeader } from "@/components/shared/page-header";
@@ -333,6 +334,13 @@ export async function MissionFollowupDetail({
         supabase={session.supabase}
         saved={query.suivi === "1"}
       />
+      {admin && (
+        <AdminReference
+          supabase={session.supabase}
+          assignmentId={mission.id}
+          missionId={id}
+        />
+      )}
       <section
         id="historique-mission"
         className="grid scroll-mt-6 gap-3 rounded-xl border bg-card p-5"

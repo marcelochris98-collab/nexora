@@ -9,6 +9,7 @@ const returnRoutes = [
   `espace/mes-demandes(?:/${id}(?:/modifier)?)?`,
   `espace/mes-propositions(?:/${id})?`,
   "espace/carriere/profil",
+  "espace/carriere/passeport",
   `espace/mes-missions(?:/${id})?`,
 ];
 const allowedPath = new RegExp(`^/(?:${returnRoutes.join("|")})$`);

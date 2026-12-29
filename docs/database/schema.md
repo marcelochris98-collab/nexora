@@ -104,3 +104,20 @@ du profil continue de régir les champs déclaratifs déjà publics. Le domaine,
 les objectifs et les documents sont réservés au titulaire. Les illustrations
 sont dans le bucket privé `career-portfolio`. Leurs chemins sont lus via un
 RPC propriétaire et sont exclus de la projection des projets.
+
+La migration `20261218120000_career_passport_and_references.sql` ajoute
+`professional_profiles.slug` (identifiant public aléatoire) et
+`professional_references.created_at`. Les références sont créées par le client
+d’une mission terminée et confirmée, confirmées ou révoquées par un
+administrateur, et leur visibilité est contrôlée par le prestataire concerné.
+Les RPC `read_own_mission_history`, `read_own_referenceable_missions`,
+`read_public_passport_identity` et `read_public_mission_history` projettent les
+données du passeport privé et public sans exposer les colonnes confidentielles
+(montants, identifiants d’administration, chemins de stockage).
+
+La migration `20261218130000_career_passport_visibility.sql` permet au titulaire
+actif et vérifié de publier ou retirer son profil via
+`set_own_passport_visibility`. La migration
+`20261218140000_career_public_passport_projection.sql` permet aux visiteurs
+de lire les colonnes `profile_id` et `skill_id` sous la politique RLS existante.
+Elle masque aussi la date de confirmation des références privées ou révoquées.
