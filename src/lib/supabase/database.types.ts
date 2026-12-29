@@ -2505,6 +2505,10 @@ export type Database = {
           profile_id: string;
         }[];
       };
+      record_prospect_activity: {
+        Args: { p_data: Json; p_id?: string };
+        Returns: string;
+      };
       record_service_agreement: {
         Args: {
           candidate_id: string;

@@ -112,3 +112,28 @@ ont réussi en local. Le parcours vérifie la création et la confirmation d’u
 référence, la publication, la copie du lien absolu (presse-papiers simulé),
 la consultation anonyme et le retrait du passeport. Les vues du titulaire et
 du visiteur sont capturées aux six dimensions de la charte.
+
+## S4-04 — Prospection commerciale
+
+La page privée `/admin/prospects` permet de créer un prospect et de suivre
+les échanges. Le créateur devient responsable de la fiche. L’entreprise et
+la catégorie sont facultatives. Le formulaire demande au moins un nom, une
+entreprise ou une coordonnée pour identifier la fiche.
+
+La liste affiche 20 fiches par page, avec les prochaines relances en premier.
+Les filtres par étape et par relance échue sont cumulables. Les heures sont
+affichées et saisies dans le fuseau de Douala. Les relances sont manuelles.
+L’accord de suivi peut être enregistré ou retiré. Aucune action ne contacte
+un tiers ou ne publie de demande de prestation.
+
+Les lectures exigent un compte administrateur actif et vérifié avec AAL2 et
+TOTP vérifié. La page appelle Supabase côté serveur. Le RPC
+`record_prospect_activity` verrouille la fiche, contrôle l’étape précédente
+et enregistre ensemble la mise à jour, l’activité et l’audit. Les coordonnées
+et notes libres ne sont pas recopiées dans l’audit.
+
+La recette locale a réussi avec 12 assertions SQL dans
+`business-prospects.sql`. Le scénario `business-prospects.spec.mjs` vérifie
+la redirection anonyme, la connexion avec TOTP, la création, le suivi,
+l’historique et le filtrage des relances. Les trois écrans sont capturés
+aux six dimensions de la charte avec contrôles axe à 360 et 1440 px.

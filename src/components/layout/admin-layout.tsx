@@ -7,6 +7,7 @@ import { SignOutButton } from "@/modules/identity/presentation/sign-out-button";
 import { jobReferences, type ReferenceKey } from "@/modules/jobs/references";
 
 const serviceSections = {
+  prospects: { title: "Prospection commerciale", href: "/admin/prospects" },
   demandes: {
     title: "Demandes de prestations",
     href: "/admin/services/demandes",
@@ -69,9 +70,12 @@ export function AdminLayout({
   current: AdminSection;
   children: ReactNode;
 }) {
-  const sectionTitle = Object.hasOwn(serviceSections, current)
-    ? "Administration Services"
-    : "Administration Jobs";
+  const sectionTitle =
+    current === "prospects"
+      ? "Administration Business"
+      : Object.hasOwn(serviceSections, current)
+        ? "Administration Services"
+        : "Administration Jobs";
   return (
     <>
       <header className="border-b bg-card">
