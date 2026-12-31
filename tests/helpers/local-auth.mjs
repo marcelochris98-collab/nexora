@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 export const localSupabaseUrl = "http://127.0.0.1:54321";
 const mailpitUrl = "http://127.0.0.1:54324";
 
-export function localPublishableKey() {
+function localSupabaseStatus() {
   const output = execFileSync(
     "pnpm",
     ["exec", "supabase", "status", "--output", "json"],
@@ -13,13 +13,25 @@ export function localPublishableKey() {
       stdio: ["ignore", "pipe", "ignore"],
     },
   );
-  const { PUBLISHABLE_KEY } = JSON.parse(output);
+  return JSON.parse(output);
+}
+
+export function localPublishableKey() {
+  const { PUBLISHABLE_KEY } = localSupabaseStatus();
   if (typeof PUBLISHABLE_KEY !== "string" || !PUBLISHABLE_KEY) {
     throw new Error(
       "Start the local Supabase stack before running auth tests.",
     );
   }
   return PUBLISHABLE_KEY;
+}
+
+export function localStorageServiceKey() {
+  const { SERVICE_ROLE_KEY } = localSupabaseStatus();
+  if (typeof SERVICE_ROLE_KEY !== "string" || !SERVICE_ROLE_KEY) {
+    throw new Error("The local Supabase service role key is unavailable.");
+  }
+  return SERVICE_ROLE_KEY;
 }
 
 export function localSql(sql) {

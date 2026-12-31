@@ -31,3 +31,11 @@ sont privées et accessibles à l’administration habilitée par lien temporair
 
 Voir les [migrations et invariants](../database/schema.md) et les
 [transitions du Sprint 3](../sprint-3.md).
+
+## Suivi de la réalisation
+
+Les Server Actions du suivi appellent `transition_service_mission` sous la
+session de l’acteur. La vue privée `service_mission_followup` alimente les
+espaces du client, du prestataire retenu et de l’administrateur AAL2 avec TOTP.
+Les décisions sur une réalisation ciblent l’identifiant de la déclaration
+courante. Voir le [cycle de vie S4-01](../sprint-4.md#s4-01--réalisation-confirmation-et-clôture-des-missions).

@@ -11,7 +11,7 @@ const items = [
   { name: "Accueil", href: "/" },
   { name: "Jobs", href: "/jobs" },
   { name: "Services", href: "/services" },
-  { name: "Career", href: "/#career" },
+  { name: "Career", href: "/career" },
   { name: "Entreprises", href: "/entreprises" },
 ];
 

@@ -92,6 +92,13 @@ export async function ProviderMissions({
                 <RequestStatus status={assignment.status} />
               </div>
               <AssignmentFacts assignment={assignment} />
+              <Link
+                className="w-fit text-sm font-semibold text-primary underline"
+                href={`${assignedMissionsPath}/${assignment.id}`}
+              >
+                Suivre la mission
+                <span className="sr-only"> {assignment.request_title}</span>
+              </Link>
               <details className="border-t pt-2">
                 <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-primary">
                   Détails de la mission

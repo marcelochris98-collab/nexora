@@ -413,6 +413,12 @@ export async function AdminServiceAssignments({
                 </p>
                 <AssignmentFacts assignment={assignment} />
                 <Link
+                  href={`/admin/services/missions/${assignment.id}`}
+                  className={outline}
+                >
+                  Suivre la mission
+                </Link>
+                <Link
                   href={`${adminComparisonPath(assignment.request_id)}?proposition=${assignment.proposal_id}#${assignment.proposal_id}`}
                   className={outline}
                 >

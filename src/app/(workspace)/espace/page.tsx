@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   ArrowRight,
+  BadgeCheck,
   Bookmark,
   BriefcaseBusiness,
   ClipboardList,
@@ -18,6 +19,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LoadingState } from "@/components/shared/loading-state";
 import { Card, CardContent } from "@/components/ui/card";
+import { careerPassportPath } from "@/modules/career/domain/passport";
+import { careerProfilePath } from "@/modules/career/domain/profile";
 import { getAccountRoles } from "@/modules/identity/application/access";
 import { requireSession } from "@/modules/identity/application/session";
 import { AuthPage } from "@/modules/identity/presentation/auth-page";
@@ -50,6 +53,18 @@ const accountLinks: WorkspaceLink[] = [
     label: "Mon profil",
     description: "Informations et compétences",
     icon: UserRound,
+  },
+  {
+    href: careerProfilePath,
+    label: "Mon profil professionnel",
+    description: "Compétences, parcours, portfolio et documents",
+    icon: GraduationCap,
+  },
+  {
+    href: careerPassportPath,
+    label: "Mon passeport professionnel",
+    description: "Synthèse, réalisations et références",
+    icon: BadgeCheck,
   },
   {
     href: "/parametres",

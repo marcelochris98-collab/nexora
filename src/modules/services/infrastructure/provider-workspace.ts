@@ -50,21 +50,6 @@ export async function getProposal(supabase: Database, id: string) {
   return data;
 }
 
-export async function getClientAssignments(
-  supabase: Database,
-  requestId: string,
-) {
-  const { data, error } = await supabase
-    .from("service_assignment_workspace")
-    .select("*")
-    .eq("is_client", true)
-    .eq("request_id", requestId)
-    .order("assigned_at", { ascending: false, nullsFirst: false })
-    .order("id");
-  if (error) throw error;
-  return data;
-}
-
 export async function listProviderAssignments(
   supabase: Database,
   page: number,

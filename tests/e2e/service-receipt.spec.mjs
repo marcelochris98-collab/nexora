@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   localPublishableKey,
   localSql,
+  localStorageServiceKey,
   localSupabaseUrl,
   makeTotp,
 } from "../helpers/local-auth.mjs";
@@ -91,6 +92,7 @@ test("recette Sprint 3 Services avec quatre comptes et 96 captures", async ({
   );
   const title = `Formation de recette ${randomUUID().slice(0, 8)}`;
   const contexts = [];
+  let uploadedProof;
   async function accountPage() {
     const context = await browser.newContext();
     contexts.push(context);
@@ -412,6 +414,154 @@ test("recette Sprint 3 Services avec quatre comptes et 96 captures", async ({
         ],
       });
     });
+    await test.step("Réalisation, confirmation concurrente et clôture", async () => {
+      const assignmentId = localSql(
+        `select id from public.service_assignments where request_id = '${missionId}'`,
+      );
+      const providerMission = `/espace/mes-missions/${assignmentId}`;
+      const adminMission = `/admin/services/missions/${assignmentId}`;
+      const folder = "recette-s4-01";
+      const openAction = async (participant, label) => {
+        await participant
+          .getByRole("button", { name: label, exact: true })
+          .click();
+        return participant.getByRole("dialog", { name: label });
+      };
+
+      await otherPage.goto(providerMission);
+      await expect(
+        otherPage.getByRole("button", { name: "Démarrer la mission" }),
+      ).toHaveCount(0);
+      await winnerPage.goto(providerMission);
+      await (
+        await openAction(winnerPage, "Démarrer la mission")
+      )
+        .getByRole("button", { name: "Confirmer", exact: true })
+        .click();
+      const declaration = await openAction(
+        winnerPage,
+        "Déclarer la mission réalisée",
+      );
+      await captureServicesScreen(winnerPage, testInfo, folder, "declaration", {
+        fullPage: false,
+      });
+      await declaration.getByLabel(/Preuve facultative/).setInputFiles({
+        name: "preuve-fictive.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF-1.4\n% Preuve fictive de recette\n%%EOF"),
+      });
+      await declaration
+        .getByRole("button", { name: "Envoyer la déclaration" })
+        .click();
+      await expect(
+        winnerPage.getByText("En attente", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        winnerPage.getByRole("button", { name: "Confirmer la réalisation" }),
+      ).toHaveCount(0);
+      await captureServicesScreen(
+        winnerPage,
+        testInfo,
+        folder,
+        "mission-prestataire",
+      );
+
+      const concurrentClient = await clientPage.context().newPage();
+      await Promise.all([
+        clientPage.goto(clientDetail),
+        concurrentClient.goto(clientDetail),
+      ]);
+      uploadedProof = localSql(
+        `select evidence_path from public.service_completion_records where assignment_id = '${assignmentId}'`,
+      );
+      const proofHref = await clientPage
+        .getByRole("link", { name: "Télécharger la preuve" })
+        .getAttribute("href");
+      const proof = await clientPage.request.get(proofHref);
+      expect(proof.ok()).toBe(true);
+      expect((await proof.body()).subarray(0, 5).toString()).toBe("%PDF-");
+      const firstDialog = await openAction(
+        clientPage,
+        "Confirmer la réalisation",
+      );
+      const secondDialog = await openAction(
+        concurrentClient,
+        "Confirmer la réalisation",
+      );
+      await captureServicesScreen(
+        clientPage,
+        testInfo,
+        folder,
+        "confirmation",
+        { fullPage: false },
+      );
+      await Promise.all(
+        [firstDialog, secondDialog].map((dialog) =>
+          dialog
+            .getByRole("button", { name: "Confirmer", exact: true })
+            .click(),
+        ),
+      );
+      await expect
+        .poll(() =>
+          localSql(
+            `select count(*) from public.audit_logs where entity_id = '${assignmentId}' and action = 'CONFIRM'`,
+          ),
+        )
+        .toBe("1");
+      await expect
+        .poll(async () =>
+          (
+            await Promise.all(
+              [clientPage, concurrentClient].map((participant) =>
+                participant
+                  .getByRole("alert")
+                  .filter({ hasText: "Cette action n’est plus disponible" })
+                  .count(),
+              ),
+            )
+          ).reduce((total, count) => total + count, 0),
+        )
+        .toBe(1);
+
+      await adminPage.goto("/admin/services/missions");
+      await adminPage.getByLabel("Intitulé", { exact: true }).fill(title);
+      await adminPage
+        .getByRole("combobox", { name: "Confirmation", exact: true })
+        .selectOption("CONFIRMED");
+      await adminPage.getByRole("button", { name: "Filtrer" }).click();
+      await expect(adminPage).toHaveURL(/confirmation=CONFIRMED/);
+      await expect(adminPage.getByRole("link", { name: title })).toBeVisible();
+      await captureServicesScreen(
+        adminPage,
+        testInfo,
+        folder,
+        "liste-administration",
+      );
+      await adminPage.getByRole("link", { name: title }).click();
+      await expect(adminPage).toHaveURL(adminMission);
+      await (
+        await openAction(adminPage, "Clôturer la mission")
+      )
+        .getByRole("button", { name: "Confirmer", exact: true })
+        .click();
+      await expect(
+        adminPage
+          .getByRole("status")
+          .filter({ hasText: "Le suivi de la mission a été mis à jour." }),
+      ).toBeVisible();
+      await captureServicesScreen(
+        adminPage,
+        testInfo,
+        folder,
+        "mission-cloturee",
+      );
+      expect(
+        localSql(
+          `select status || '/' || completion_status from public.service_assignments where id = '${assignmentId}'`,
+        ),
+      ).toBe("COMPLETED/CONFIRMED");
+    });
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     localSql(`begin;
@@ -424,6 +574,7 @@ test("recette Sprint 3 Services avec quatre comptes et 96 captures", async ({
         or entity_id in (select id from public.service_assignments where request_id in (select id from sprint3_requests))
         or entity_id in (select id from public.commercial_agreements where proposal_id in (select id from sprint3_proposals));
       delete from public.service_status_history where request_id in (select id from sprint3_requests);
+      delete from public.service_completion_records where assignment_id in (select id from public.service_assignments where request_id in (select id from sprint3_requests));
       delete from public.service_assignments where request_id in (select id from sprint3_requests);
       delete from public.commercial_agreements where proposal_id in (select id from sprint3_proposals);
       delete from public.service_shortlists where request_id in (select id from sprint3_requests);
@@ -432,5 +583,14 @@ test("recette Sprint 3 Services avec quatre comptes et 96 captures", async ({
       delete from public.professional_profiles where user_id in ('${winner.id}', '${other.id}');
       delete from public.user_roles where user_id = '${admin.id}' and role_id in (select id from public.roles where code = 'ADMIN');
       commit;`);
+    if (uploadedProof) {
+      const storage = createClient(localSupabaseUrl, localStorageServiceKey(), {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      expect(
+        (await storage.storage.from("service-evidence").remove([uploadedProof]))
+          .error,
+      ).toBeNull();
+    }
   }
 });

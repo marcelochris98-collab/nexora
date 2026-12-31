@@ -86,5 +86,44 @@ attribution reste inconnue lorsque la base ne la contient pas.
 Les tests SQL couvrent l’accès par rôle, les refus de modification directe
 des statuts et le rollback après une erreur d’audit. Deux connexions
 PostgreSQL distinctes vérifient la concurrence dans la suite Playwright
-locale. La confirmation de réalisation, les transitions de suivi après
-attribution et la gestion des commissions nécessitent le Sprint 4.
+locale. Le Sprint 4 ajoute le suivi après attribution et les commissions.
+
+La migration `20261218100000_service_mission_completion.sql` complète les
+attributions existantes avec `actual_started_at`, la vue privée de suivi et le
+RPC transactionnel de réalisation. Le dossier de réalisation reste dans
+`service_completion_records` avec une seule déclaration en attente par
+attribution. Les permissions de lecture et l’immutabilité des preuves
+enregistrées sont appliquées à la base et à Supabase Storage.
+
+La migration `20261218110000_career_profile_enrichment.sql` ajoute
+`professional_profiles.professional_domain` et `educations.description`.
+L’enrichissement utilise le profil unique du compte, avec contrôle des dates
+de formation et d’expérience ainsi que des liens de projets. La visibilité
+du profil continue de régir les champs déclaratifs déjà publics. Le domaine,
+les objectifs et les documents sont réservés au titulaire. Les illustrations
+sont dans le bucket privé `career-portfolio`. Leurs chemins sont lus via un
+RPC propriétaire et sont exclus de la projection des projets.
+
+La migration `20261218120000_career_passport_and_references.sql` ajoute
+`professional_profiles.slug` (identifiant public aléatoire) et
+`professional_references.created_at`. Les références sont créées par le client
+d’une mission terminée et confirmée, confirmées ou révoquées par un
+administrateur, et leur visibilité est contrôlée par le prestataire concerné.
+Les RPC `read_own_mission_history`, `read_own_referenceable_missions`,
+`read_public_passport_identity` et `read_public_mission_history` projettent les
+données du passeport privé et public sans exposer les colonnes confidentielles
+(montants, identifiants d’administration, chemins de stockage).
+
+La migration `20261218130000_career_passport_visibility.sql` permet au titulaire
+actif et vérifié de publier ou retirer son profil via
+`set_own_passport_visibility`. La migration
+`20261218140000_career_public_passport_projection.sql` permet aux visiteurs
+de lire les colonnes `profile_id` et `skill_id` sous la politique RLS existante.
+Elle masque aussi la date de confirmation des références privées ou révoquées.
+
+La migration `20261229130000_business_commissions.sql` ajoute la clé
+d’opération unique des règlements, la vue protégée `admin_commissions` et
+les RPC `open_commission`, `record_commission_payment` et
+`read_mission_commission`. Le premier paiement et les suivants utilisent le
+même verrou sur la commission. Le solde est calculé sur les encaissements
+confirmés. La projection de mission exclut les références externes.

@@ -25,7 +25,7 @@ export const pageBackgrounds = {
 export const primaryNavigation = [
   { label: "Jobs", href: "/#jobs" },
   { label: "Services", href: "/services" },
-  { label: "Career", href: "/#career" },
+  { label: "Career", href: "/career" },
 ] as const;
 
 export type NavigationItem = (typeof primaryNavigation)[number];

@@ -63,3 +63,21 @@ test("a provider can return to the proposal and assignment pages", () => {
   }
   assert.equal(loginReturnPath("/espace/mes-propositions/autrui"), undefined);
 });
+
+test("the Career profile keeps its skill search through login", () => {
+  const profile = "/espace/carriere/profil?competence=agile";
+  assert.equal(loginReturnPath(profile), profile);
+  assert.equal(loginReturnPath("/espace/carriere/profil/autrui"), undefined);
+  assert.equal(
+    loginReturnPath("//exemple.test/espace/carriere/profil"),
+    undefined,
+  );
+});
+
+test("the Career passport can be reached after login", () => {
+  assert.equal(
+    loginReturnPath("/espace/carriere/passeport"),
+    "/espace/carriere/passeport",
+  );
+  assert.equal(loginReturnPath("/espace/carriere/passeport/autrui"), undefined);
+});

@@ -36,6 +36,7 @@ export async function updatePersonalProfile(_state: unknown, data: FormData) {
     };
 
   revalidatePath("/profil");
+  revalidatePath("/espace/carriere/profil");
   return { message: "Informations personnelles enregistrées." };
 }
 
@@ -68,6 +69,7 @@ export async function updateProfessionalProfile(
     return { error: "Le profil professionnel n’a pas été enregistré." };
 
   revalidatePath("/profil");
+  revalidatePath("/espace/carriere/profil");
   return { message: "Profil professionnel enregistré." };
 }
 
@@ -126,5 +128,6 @@ export async function updateAvatar(_state: unknown, data: FormData) {
     await bucket.remove([previousPath]);
 
   revalidatePath("/profil");
+  revalidatePath("/espace/carriere/profil");
   return { message: "Photo de profil mise à jour." };
 }

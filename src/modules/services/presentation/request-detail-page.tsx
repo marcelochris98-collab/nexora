@@ -19,13 +19,13 @@ import {
   workModeLabel,
 } from "../domain/request";
 import { adminComparisonPath } from "../domain/selection";
-import { getClientAssignments } from "../infrastructure/provider-workspace";
+import { getClientMissions } from "../infrastructure/mission-followup";
 import {
   getRequest,
   requestHistory,
   type ServiceRequest,
 } from "../infrastructure/requests";
-import { AssignmentFacts } from "./provider-missions";
+import { MissionProgress } from "./mission-followup";
 import {
   ClientAccessRequired,
   RequestBackLink,
@@ -146,9 +146,9 @@ export async function RequestDetailPage({
   if (!request) notFound();
   const [history, assignments] = await Promise.all([
     requestHistory(session.supabase, id),
-    admin ? [] : getClientAssignments(session.supabase, id),
+    admin ? [] : getClientMissions(session.supabase, id),
   ]);
-  const { confirmation } = await searchParams;
+  const { confirmation, suivi } = await searchParams;
   const confirmed =
     typeof confirmation === "string" &&
     Object.hasOwn(confirmations, confirmation)
@@ -234,20 +234,22 @@ export async function RequestDetailPage({
           </h2>
           <ul className="grid gap-4">
             {assignments.map((assignment) => (
-              <li
-                key={assignment.id}
-                className="grid gap-3 rounded-lg border p-4"
-              >
-                <div>
-                  <RequestStatus status={assignment.status} />
-                </div>
-                <AssignmentFacts assignment={assignment} />
+              <li key={assignment.id}>
+                <MissionProgress
+                  mission={assignment}
+                  role="client"
+                  supabase={session.supabase}
+                  saved={suivi === "1"}
+                />
               </li>
             ))}
           </ul>
         </section>
       )}
-      <section className="rounded-xl border bg-card p-5 sm:p-6">
+      <section
+        id="historique-mission"
+        className="scroll-mt-6 rounded-xl border bg-card p-5 sm:p-6"
+      >
         <h2 className="font-heading text-xl font-semibold">Historique</h2>
         {history.length ? (
           <ol className="mt-3 divide-y">
@@ -255,7 +257,8 @@ export async function RequestDetailPage({
               <li key={event.id} className="grid gap-1 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold">
-                    {event.previous_status
+                    {event.previous_status &&
+                    event.previous_status !== event.new_status
                       ? `${statusLabel(event.previous_status)} → `
                       : ""}
                     {statusLabel(event.new_status)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useRef } from "react";
+import { useActionState, useId, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
@@ -14,6 +14,7 @@ export function ModerationDialog({
   requiresReason = false,
   showReason = true,
   primary = false,
+  children,
 }: {
   label: string;
   description: string;
@@ -22,6 +23,7 @@ export function ModerationDialog({
   requiresReason?: boolean;
   showReason?: boolean;
   primary?: boolean;
+  children?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -70,6 +72,7 @@ export function ModerationDialog({
               />
             </>
           )}
+          {children}
           {state.message && (
             <p role="alert" className="text-sm text-destructive">
               {state.message}

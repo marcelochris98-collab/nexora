@@ -3,13 +3,27 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { sessionCookieOptions } from "@/lib/supabase/session-cookies";
+import { careerPassportPath } from "@/modules/career/domain/passport";
+import { careerProfilePath } from "@/modules/career/domain/profile";
+import {
+  loginHref,
+  loginReturnPath,
+} from "@/modules/identity/schemas/login-return";
+
+const returnablePaths = new Set([careerProfilePath, careerPassportPath]);
 
 export async function proxy(request: NextRequest) {
-  const redirectToLogin = () =>
-    NextResponse.redirect(
-      new URL("/connexion", request.url),
-      request.method === "GET" || request.method === "HEAD" ? 307 : 303,
+  const redirectToLogin = () => {
+    const canReturn = request.method === "GET" || request.method === "HEAD";
+    const returnTo =
+      canReturn && returnablePaths.has(request.nextUrl.pathname)
+        ? loginReturnPath(request.nextUrl.pathname + request.nextUrl.search)
+        : undefined;
+    return NextResponse.redirect(
+      new URL(returnTo ? loginHref(returnTo) : "/connexion", request.url),
+      canReturn ? 307 : 303,
     );
+  };
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
